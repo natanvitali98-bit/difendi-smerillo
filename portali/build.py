@@ -1,0 +1,138 @@
+# Crea le versioni per i portali di giochi senza SDK (Y8, GameJolt, Newgrounds) partendo dalla beta.
+# Uso: python3 portali/build.py y8 gamejolt newgrounds
+# Stessa base della versione CrazyGames (niente account, niente link esterni, inglese + italiano),
+# Stessa base di CrazyGames/GameDistribution (niente account, niente link esterni, inglese + italiano), ma senza pubblicità.
+import re, os, sys, zipfile
+QUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(QUI, '..', 'crazygames'))
+PORTALI = sys.argv[1:] or ['y8', 'gamejolt', 'newgrounds']
+NOMI = {'y8':'Y8', 'gamejolt':'Game Jolt', 'newgrounds':'Newgrounds'}
+GDID = ''
+s = open(os.path.join(QUI, '..', 'beta', 'index.html'), encoding='utf-8').read()
+
+def sost(vecchio, nuovo, n=1):
+    global s
+    c = s.count(vecchio)
+    if c != n: sys.exit(f'ERRORE: trovato {c} volte (attese {n}): {vecchio[:90]}')
+    s = s.replace(vecchio, nuovo)
+
+TESTA = r'''<script>
+/* ===== versione per i portali di giochi ===== */
+window.CG_BUILD = true; window.GD_BUILD = true;
+(() => {
+  // al server vanno solo il multiplayer (stanze) e il conteggio anonimo delle visite; account, classifiche, diario e aggiornamenti restano spenti
+  const permesso = u => /supabase\.co\/rest\/v1\/rpc\/(ds_stanza_[a-z_]+|ds_traccia)$/.test(u);
+  const blocca = u => { u = String(u); return permesso(u) ? false : /supabase\.co|version\.json|unpkg\.com|jsdelivr\.net|github\.io/.test(u); };
+  const f0 = window.fetch.bind(window);
+  window.fetch = (u, o) => blocca(u && u.url || u) ? Promise.resolve(new Response('null', {status: 503, headers: {'Content-Type': 'application/json'}})) : f0(u, o);
+  window.open = () => null;
+  try { localStorage.setItem('difendi-smerillo-home', '1'); localStorage.setItem('difendi-smerillo-voto', 'cg'); } catch(e){}
+})();
+</script>
+<style id="cgNascondi">
+/* parti che non servono sui portali */
+.cr-tab[data-tab="classifica"], #pfAcc, .fd-inv, .st-cond, .cl-card, #hmProf .pf-acc, [onclick*="privacy"], .acc-priv, #amInv { display: none !important; }
+</style>
+'''
+sost('<meta charset="utf-8">', '<meta charset="utf-8">\n' + TESTA)
+# niente manifest / icona da app installabile (il gioco gira dentro la pagina di CrazyGames)
+s = re.sub(r'<link rel="manifest"[^>]*>', '', s)
+
+# 1) schermata d'ingresso: niente account, solo il tocco per entrare (serve anche per accendere la musica)
+sost("else { try { ACC.cancello(ld, () => { if (uscito) return; uscito = true; clearInterval(tiT); ld.classList.add('via'); setTimeout(() => ld.remove(), 420); }); } catch(e){ console.error(e); if (via){ via.hidden = false; via.onclick = esci; } } }",
+     "else { if (via){ via.hidden = false; via.onclick = esci; } else esci(); }")
+# 2) nessun obbligo di creare l'account, nessuna finestra account
+sost("function devRegistrarsi(){ try { if (ACC.account) return false; }", "function devRegistrarsi(){ if (window.CG_BUILD) return false; try { if (ACC.account) return false; }")
+sost("  function apri(tab, op = {}){ if (provaAttiva()){", "  function apri(tab, op = {}){ if (window.CG_BUILD) return; if (provaAttiva()){")
+# 3) menu: niente schede Amici e Classifica
+sost("['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]];", "['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]].filter(x => !window.CG_BUILD || x[0] !== 'classifica');")
+
+sost("pgs = [...c.querySelectorAll('.cr-pg')];", "pgs = [...c.querySelectorAll('.cr-pg')].filter(p => !window.CG_BUILD || p.dataset.tab !== 'classifica' || (p.remove(), false));")
+
+# 4) conteggio delle visite da CrazyGames (anonimo: un numero a caso per dispositivo, nessun dato personale)
+sost("const DA = (() => { const m = /[?&]da=", "const DA = (() => { if (window.CG_BUILD) return window.PORTALE || 'portale'; const m = /[?&]da=")
+sost("vero = /github\\.io$/.test(location.hostname) && !/\\/beta\\//.test(location.pathname);", "vero = !!window.CG_BUILD || (/github\\.io$/.test(location.hostname) && !/\\/beta\\//.test(location.pathname));")
+
+# 5) pulsante lingua nel pannello "Altro"
+sost('''<button class="big alt" data-p="home">Indietro</button></div>`;
+  } else if (pannello === 'profilo')''', '''<button class="big alt" onclick="cgPrivacy()">Privacy</button>
+      ${window.CG_LINGUA === 'it' ? '<button class="big alt" onclick="cambiaLingua()">🌐 English</button>' : '<button class="big alt" onclick="cambiaLingua()">🌐 Italiano</button>'}
+      <button class="big alt" data-p="home">Indietro</button></div>`;
+  } else if (pannello === 'profilo')''')
+sost('window.CG_BUILD = true;', '''window.CG_BUILD = true; window.CG_LINGUA = '@@LINGUA@@';
+/* versione per i portali: niente pubblicità, niente SDK */
+window.PORTALE = '@@PORTALE@@'; window.GD_PUB = () => {}; window.GD_FRA = () => {}; window.CG_GP = () => {}; window.CG_CARICATO = () => {};
+
+/* privacy dentro il gioco (CrazyGames non permette link esterni) */
+window.cgPrivacy = () => {
+  const it = window.CG_LINGUA === 'it';
+  const T = it ? {
+    t: 'Privacy', agg: 'Ultimo aggiornamento: 23 novembre 2026',
+    p: [['Chi è il responsabile', 'Natan Vitali, che ha creato il gioco. Per domande o richieste: Instagram <b>@smerillo_portal</b>.'],
+        ['Progressi', 'I progressi e le impostazioni si salvano solo sul tuo dispositivo.'],
+        ['Statistiche anonime', 'Contiamo le visite in modo anonimo: un codice casuale creato dal dispositivo, quando apri il gioco, le partite giocate, i passi della guida, la larghezza dello schermo e da quale sito di giochi arrivi (@@NOMEP@@). Niente nome. Le teniamo sul nostro server (Supabase, Francoforte, UE) al massimo 24 mesi, per capire cosa migliorare.'],
+        ['Partite con gli amici', 'Solo quando giochi online con il codice stanza, le mosse passano dal nostro server, legate solo al codice della stanza. Si cancellano da sole dopo alcune ore.'],
+        ['Cosa non facciamo', 'Non chiediamo email, telefono, età o posizione. Non vendiamo né regaliamo dati a nessuno. Il gioco non mostra pubblicità.'],
+        ['I tuoi diritti', 'Puoi chiederci di vedere, correggere o cancellare i dati, o di non usare le statistiche: scrivici su Instagram <b>@smerillo_portal</b>. Puoi anche fare reclamo al Garante per la protezione dei dati personali.']],
+    ok: 'Chiudi' } : {
+    t: 'Privacy', agg: 'Last updated: 23 November 2026',
+    p: [['Who is responsible', 'Natan Vitali, who made the game. For questions or requests: Instagram <b>@smerillo_portal</b>.'],
+        ['Progress', 'Your progress and settings are saved only on your device.'],
+        ['Anonymous statistics', 'We count visits anonymously: a random code created by your device, when you open the game, matches played, guide steps, screen width and which game site you came from (@@NOMEP@@). No name. We keep them on our server (Supabase, Frankfurt, EU) for at most 24 months, to understand what to improve.'],
+        ['Playing with friends', 'Only when you play online with a room code, the moves pass through our server, linked only to the room code. They are deleted automatically after a few hours.'],
+        ['What we don\\'t do', 'We don\\'t ask for email, phone, age or location. We don\\'t sell or give data to anyone. The game shows no ads.'],
+        ['Your rights', 'You can ask us to see, correct or delete data, or to stop using statistics: message us on Instagram <b>@smerillo_portal</b>. You can also complain to your data protection authority.']],
+    ok: 'Close' };
+  const o = document.createElement('div');
+  o.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,10,30,.82);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif');
+  o.innerHTML = `<div style="background:#1b1f4b;color:#fff;border:3px solid #141433;border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:20px 20px 16px;box-shadow:0 8px 0 #141433;line-height:1.45;font-size:15px">
+    <h2 style="margin:0 0 2px;font-size:24px">${T.t}</h2><div style="opacity:.65;font-size:12px;margin-bottom:10px">Difendi Smerillo · ${T.agg}</div>
+    ${T.p.map(([h, x]) => `<h3 style="margin:12px 0 3px;font-size:15px;color:#ffd03a">${h}</h3><p style="margin:0">${x}</p>`).join('')}
+    <button type="button" style="margin-top:16px;width:100%;font:700 17px system-ui,sans-serif;color:#141433;background:#ffd03a;border:3px solid #141433;border-radius:14px;padding:10px;cursor:pointer">${T.ok}</button></div>`;
+  o.querySelector('button').onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); };
+  document.body.appendChild(o);
+};
+window.cambiaLingua = () => { try { localStorage.setItem('difendi-smerillo-lingua', window.CG_LINGUA === 'it' ? 'en' : 'it'); } catch(e){} location.reload(); };''')
+
+sost("localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };\n})();", "localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };\n})();\nwindow.SUONI_CG = SUONI;")
+
+# 5c) avvisi a CrazyGames: fine caricamento, inizio e fine partita; il loro "muto" vince sul nostro
+sost("else { if (via){ via.hidden = false; via.onclick = esci; } else esci(); }", "else { if (via){ via.hidden = false; via.onclick = () => { try { window.GD_PUB && GD_PUB(); } catch(e){} esci(); }; } else esci(); }")
+sost("function mostraMenu(", "function mostraMenu(){ try { window.GD_FRA && GD_FRA(); } catch(e){} return mostraMenu0.apply(this, arguments); }\nfunction mostraMenu0(")
+sost("function nuovaPartita(", "function nuovaPartita(){ try { window.CG_GP && CG_GP(true); } catch(e){} return nuovaPartita0.apply(this, arguments); }\nfunction nuovaPartita0(")
+sost("function apri(modo){ provenienza = 'menu';", "function apri(modo){ try { window.CG_GP && CG_GP(true); } catch(e){} provenienza = 'menu';")
+sost("function apri(dopo){ APRI_DOPO = dopo || null;", "function apri(dopo){ try { window.CG_GP && CG_GP(true); } catch(e){} APRI_DOPO = dopo || null;")
+
+sost("set muto(v){ muto = v;", "set muto(v){ if (!v && window.CG_MUTO) return; muto = v;")
+
+# 6) testi in inglese (CrazyGames chiede l'inglese come lingua principale)
+from traduci import traduci_html
+s_en, n = traduci_html(s)
+print('testi tradotti:', n)
+BASE_IT, BASE_EN = s, s_en
+import base64
+b64 = lambda x: base64.b64encode(x.encode('utf-8')).decode('ascii')
+VIEW = re.search(r'<meta name="viewport"[^>]*>', BASE_IT).group()
+for P in PORTALI:
+  rep = lambda t, L: t.replace('@@LINGUA@@', L).replace('@@PORTALE@@', P).replace('@@NOMEP@@', NOMI.get(P, P))
+  s_it, s_en2 = rep(BASE_IT, 'it'), rep(BASE_EN, 'en')
+  doc = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">{VIEW}<title>Difendi Smerillo</title></head>
+<body style="margin:0;background:#0b0f2e">
+<script type="text/plain" id="v-it">{b64(s_it)}</script>
+<script type="text/plain" id="v-en">{b64(s_en2)}</script>
+<script>
+(function(){{
+  var L = null; try {{ L = localStorage.getItem('difendi-smerillo-lingua'); }} catch(e){{}}
+  if (L !== 'it' && L !== 'en'){{ var n = (navigator.languages && navigator.languages[0]) || navigator.language || ''; L = /^it/i.test(n) ? 'it' : 'en'; }}
+  var b = atob(document.getElementById('v-' + L).textContent), u = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  var html = new TextDecoder('utf-8').decode(u);
+  setTimeout(function(){{ document.open(); document.write(html); document.close(); }}, 0);
+}})();
+</script>
+</body></html>'''
+  d = os.path.join(QUI, P); os.makedirs(d, exist_ok=True)
+  open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(doc)
+  with zipfile.ZipFile(os.path.join(QUI, f'difendi-smerillo-{P}.zip'), 'w', zipfile.ZIP_DEFLATED) as z: z.write(os.path.join(d, 'index.html'), 'index.html')
+  print('ok', P, round(len(doc.encode()) / 1e6, 2), 'MB')
