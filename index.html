@@ -891,6 +891,24 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 .fx-ban.boss b{color:#ff4d4d;text-shadow:0 4px 0 #141433;font-size:clamp(28px,8vw,46px)}
 @keyframes fxBanEntra{0%{transform:translateX(-110%) skewX(-12deg)}18%{transform:translateX(4%) skewX(-4deg)}26%{transform:none}78%{transform:none;opacity:1}100%{transform:translateX(110%) skewX(-12deg);opacity:0}}
 @keyframes fxBanSfondo{0%,100%{background:transparent}20%,80%{background:rgba(0,0,0,.25)}}
+/* inizio missione */
+.mi-ov{position:absolute;inset:0;z-index:58;overflow:hidden;cursor:pointer}
+.mi-velo{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(8,8,26,.15) 0,rgba(8,8,26,.85) 75%)}
+.mi-tit{position:absolute;left:0;right:0;top:27%;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.mi-scudo{position:relative;width:96px;height:110px;display:grid;place-items:center;z-index:2;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+.mi-scudo::before{content:'';position:absolute;inset:0;background:#ffd03a;clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.mi-scudo::after{content:'';position:absolute;inset:6px 6px 8px;background:linear-gradient(160deg,#3b4bb8,#1a2266 70%);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+.mi-scudo b{position:relative;z-index:1;margin-top:-14px;font-family:var(--f-big),sans-serif;font-weight:400;font-size:54px;line-height:1;color:#fff;-webkit-text-stroke:2px #141433;text-shadow:0 4px 0 #0b0f30}
+.mi-nastro{position:relative;margin-top:-22px;padding:26px 44px 12px;min-width:min(78%,300px);max-width:94%;box-sizing:border-box;text-align:center;filter:drop-shadow(0 6px 0 rgba(0,0,0,.45))}
+.mi-nastro::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#e0383f 0,#b81f2a 55%,#8e1520 100%);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
+.mi-nastro::after{content:'';position:absolute;left:22px;right:22px;top:5px;bottom:5px;border-top:2px dashed rgba(255,214,120,.65);border-bottom:2px dashed rgba(255,214,120,.65);pointer-events:none}
+.mi-k{position:relative;display:block;font-family:'Pixelify Sans',var(--f-big),sans-serif;font-weight:700;font-size:15px;letter-spacing:4px;color:#ffe9a8;text-transform:uppercase;text-shadow:0 2px 0 #5a0a10}
+.mi-t{position:relative;display:block;font-family:var(--f-big),sans-serif;font-weight:400;font-size:clamp(28px,8.6vw,44px);line-height:1;color:#fff;-webkit-text-stroke:1.5px #4a0810;text-shadow:0 4px 0 #5a0a10;white-space:nowrap}
+.mi-t i{display:inline-block;font-style:normal;white-space:pre}
+.mi-luce{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);pointer-events:none}
+.mi-luce::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:miLuce 2.9s ease-in-out .9s 1 both}
+@keyframes miLuce{0%{left:-40%}30%,100%{left:130%}}
+.mi-go{position:absolute;left:50%;top:50%;font-family:var(--f-big),sans-serif;font-weight:400;font-size:clamp(38px,12vw,64px);color:#fff;-webkit-text-stroke:2px #141433;text-shadow:0 5px 0 #2a7a2a,0 9px 0 #000;white-space:nowrap;pointer-events:none}
 /* annuncio del capo (missioni a turni): velo, bande da cinema, il capo che sbatte giù, nome in due colpi */
 .capo{position:absolute;inset:0;z-index:61;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;--cc:#ff4d4d;--cd:#3a0a0a}
 .capo-velo{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,color-mix(in srgb,var(--cc) 34%,transparent) 0,rgba(8,8,26,.55) 38%,rgba(8,8,26,.88) 78%)}
@@ -982,6 +1000,40 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 .sc-es{font-weight:800;font-size:14px;color:#3a3f60}
 .scr-carta.nuovo .sc-es{font-family:var(--f-big),sans-serif;font-size:26px;color:#ff4d4d;-webkit-text-stroke:1px #141433;animation:scTimbro .45s cubic-bezier(.2,1.8,.4,1) both}
 @keyframes scTimbro{0%{transform:scale(3) rotate(-12deg);opacity:0}100%{transform:rotate(-6deg);opacity:1}}
+/* carte rare: raggi dietro la carta, luce che scorre sul fronte, scritta della rarità che sbatte */
+.scr-carta .sc-raggi{position:absolute;left:50%;top:50%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;opacity:0;z-index:-1;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 60%,transparent) 0 10deg,transparent 10deg 24deg);-webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);animation:fxGira 7s linear infinite}
+.scr-carta.rara.girata .sc-raggi{opacity:.8;transition:opacity .25s .15s}
+.scr-carta.r2.girata .sc-raggi,.scr-carta.r3.girata .sc-raggi{opacity:1;width:760px;height:760px;margin:-380px 0 0 -380px}
+.scr-carta .sc-luce{position:absolute;inset:0;border-radius:15px;overflow:hidden;pointer-events:none}
+.scr-carta .sc-luce::after{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-14deg);opacity:0}
+.scr-carta.rara.girata .sc-luce::after{animation:scLuce 2.2s ease-in-out .45s infinite}
+@keyframes scLuce{0%{left:-60%;opacity:1}45%{left:130%;opacity:1}46%,100%{left:130%;opacity:0}}
+.scr-carta.rara.girata{animation:scGalleggia 2.4s ease-in-out .7s infinite}
+@keyframes scGalleggia{50%{translate:0 -8px}}
+.scr-carta.attesa .sc-dorso{box-shadow:0 0 0 4px var(--rc),0 0 46px 14px color-mix(in srgb,var(--rc) 75%,transparent);transition:box-shadow .45s}
+.sc-slam{position:absolute;left:50%;top:-66px;transform:translateX(-50%);white-space:nowrap;font-family:var(--f-big),sans-serif;font-weight:400;font-size:46px;color:var(--rc);-webkit-text-stroke:2px #141433;text-shadow:0 5px 0 #141433,0 0 24px color-mix(in srgb,var(--rc) 80%,transparent);pointer-events:none;z-index:9}
+.sc-onda{position:absolute;left:50%;top:50%;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;border:8px solid var(--rc);pointer-events:none}
+.scr-stage.carte .scr-zona{transition:transform .38s cubic-bezier(.55,0,.9,.45),opacity .1s linear .3s;transform:translateY(var(--cy,600px)) scale(.8);opacity:0}
+.scr-stage.carte .scr-cassa.px .scr-luce{opacity:.45!important}
+.scr-stage.carte .scr-cassa.px::before,.scr-stage.carte .scr-cassa.px::after{display:none}
+@media (prefers-reduced-motion: reduce){ .scr-carta .sc-raggi,.scr-carta.rara.girata,.scr-carta.rara.girata .sc-luce::after{animation:none!important} }
+/* fase carte: sfondo scuro e neutro, poi il colore della carta appena girata; lo scrigno e i raggi dello scrigno spariscono */
+.scr-stage.carte{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc,#2a2f6a) 42%,#0d0d22) 0%,#0b0b1e 55%,#05050f 100%)!important;transition:background .3s}
+.scr-stage.carte .scr-raggi{opacity:0!important}
+.scr-stage.carte .scr-tit{opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s} /* durante le carte il titolo sparisce: sugli schermi piccoli la scritta RARO! ci finiva sopra */
+.scr-stage.carte::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 20%,rgba(0,0,0,var(--buio,0)) 75%);opacity:0;transition:opacity .2s;z-index:7}
+.scr-stage.carte.buio::after{opacity:1}
+/* carica: luce dai bordi del dorso che cresce a ogni tocco */
+.sc-dorso .sc-bordo{position:absolute;inset:-5px;border-radius:20px;pointer-events:none;opacity:0;box-shadow:0 0 0 4px var(--qc,#fff),0 0 calc(20px + var(--q,0)*60px) calc(4px + var(--q,0)*22px) var(--qc,#fff),inset 0 0 calc(10px + var(--q,0)*40px) var(--qc,#fff);transition:opacity .15s,box-shadow .2s}
+.scr-carta.carica .sc-bordo{opacity:1}
+/* carta più ricca: riflesso olografico e scintille */
+.scr-carta .sc-olo{position:absolute;inset:0;border-radius:15px;pointer-events:none;opacity:0;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 20%,rgba(255,0,170,.55) 35%,rgba(255,230,0,.55) 45%,rgba(0,255,200,.55) 55%,rgba(80,120,255,.55) 65%,transparent 80%);background-size:250% 250%}
+.scr-carta.rara.girata .sc-olo{opacity:.45;animation:scOlo 3s linear infinite}.scr-carta.r3.girata .sc-olo{opacity:.85}
+@keyframes scOlo{from{background-position:120% 0}to{background-position:-120% 0}}
+.scr-carta .sc-stella{position:absolute;width:14px;height:14px;margin:-7px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 4px var(--rc));animation:scStella 1.6s ease-in-out infinite;opacity:0}
+@keyframes scStella{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
+.scr-carta.rara .sc-img img,.scr-carta.rara .sc-img canvas{filter:drop-shadow(0 4px 0 rgba(0,0,0,.25)) drop-shadow(0 0 10px color-mix(in srgb,var(--rc) 60%,transparent))}
+@media (prefers-reduced-motion: reduce){ .scr-carta .sc-olo,.scr-carta .sc-stella{animation:none!important} }
 .sc-conta{position:absolute;left:0;right:0;bottom:-34px;text-align:center;color:#c8d0ff;font-weight:700}
 @media (max-height:600px){ .scr-carta{transform:scale(.8)} .scr-zona{transform:scale(.8)} }
 body.scr-on #pcTasti{display:none!important}
@@ -2896,7 +2948,7 @@ body:has(#title:not([hidden])) #profToast{top:auto!important;bottom:calc(96px + 
     <div class="tbr"><span id="tbPorta" title="Vite della Porta Nord" aria-label="Vite della Porta Nord"></span><span id="tbNem"></span><button id="tbMenu" class="hbtn" aria-label="Pausa">II</button></div></header><section id="tbOv" class="overlay" hidden></section>
   <div id="tbStage"><canvas id="tbCv" aria-label="Mappa della missione"></canvas><div id="tbBanner" aria-live="polite"></div><div id="olBar" hidden></div><button id="tbCentra" class="box" aria-label="Rivedi tutta la mappa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button><button id="tbZp" class="box tbzoom" aria-label="Ingrandisci">+</button><button id="tbZm" class="box tbzoom" aria-label="Rimpicciolisci">−</button><div id="tbHint" class="tbhint" aria-live="polite"></div><button type="button" id="tbAiuto" class="tb-aiuto" hidden>💡 Aiuto</button></div>
   <div id="tbInfo" class="box"></div>
-  <nav id="tbBar"><button id="tbUndo" class="big alt">↶ Annulla</button><button id="tbShop" class="big alt" aria-label="Bottega: spendi le monete" title="Bottega: spendi le monete">0</button><button id="tbFine" class="big">Fine turno ▶</button></nav>
+  <nav id="tbBar"><button id="tbUndo" class="big alt">↶ Annulla</button><button id="tbShop" class="big alt" aria-label="Bottega: spendi le monete" title="Bottega: spendi le monete">0</button><button id="tbFine" class="big">Fine turno ▶︎</button></nav>
 </section>
 <div id="caricamento" role="status" aria-live="polite">
   <div class="ld-cielo"><i class="ld-stelle"></i><i class="ld-luna"></i><i class="ld-nuv n1"></i><i class="ld-nuv n2"></i><i class="ld-nuv n3"></i>
@@ -4902,7 +4954,7 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
   // guida corta in 3 passi: metti una torre (un tocco), VIA!, colpisci
   if (!costruite){ k = 'pallino'; n = 1; t = '<b>Tocca qui</b>'; sub = ''; mappa = pallino;
     if (!ORIZ && !(S.modo && S.modo.tipo === 'costruisci')){ NEG = false; S.sel = null; S.modo = {tipo:'costruisci', t:'vedetta', guida:true}; POSTI = calcolaPosti(); costruisciTorri(); setTimeout(ui, 0); } }
-  else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶ VIA!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
+  else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶︎ VIA!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
   else if (S.inCorso && S.ondata === 1 && !S.toccoNem){ k = 'nem'; n = 3; t = '<b>Colpisci!</b>'; sub = '';
     mappa = () => { const r = cv.getBoundingClientRect(), x = S.nemici.find(m => !m.morto); if (!x) return null; const [a, b] = P(x.e, x.n, x.z || 0), sx = r.left + a*scale + ox, sy = r.top + b*scale + oy; if (sx < 0 || sx > innerWidth || sy < 60 || sy > innerHeight - 120) return null; return {x: sx, y: sy - 10, r: 28}; }; }
   else { k = 'fine'; n = 0; t = '<b>Bravo!</b> 👍'; sub = ''; ok = false; }
@@ -6716,11 +6768,12 @@ function dopoAzione(evs){
   ritardoFx = imp;
   for (const e of evs) if (e.k === 'armatura') testo(e.nodo, 'Armatura!', '#c8d0dc', -20);
   { const ks = new Set(evs.map(e => e.k)), sv = evs.find(e => e.k === 'suono'), fai = () => { SUONI.suona(ks.has('rupe') ? 'rupe' : ks.has('speciale') ? 'boom' : ks.has('cade') ? 'cade' : sv ? (sv.s === 'tiro' && imp ? 'colpo' : sv.s) : ks.has('colpo') ? 'colpo' : 'passo'); if (ks.has('rupe')) scossa = 8; if (ks.has('speciale')) scossa = 8; if (ks.has('colpo')) scossa = Math.max(scossa, ks.has('cade') ? 5 : 3); }; imp ? setTimeout(fai, imp*1000) : fai(); }
+  for (const e of evs) if (e.k === 'cade' && e.chi === 'nem'){ const c = evs.find(x => x.k === 'colpo' && x.a === e.id && x.da); if (c && S.dif.some(q => q.id === c.da)) reagisci(c.da, 'evviva', .8, imp + .12); } // chi abbatte un nemico saltella con la stella
   { const k = evs.filter(e => e.k === 'cade' && e.chi === 'nem').length; if (k){ uccisiT += k; const N = evs.find(e => e.k === 'cade' && e.chi === 'nem').nodo; if (uccisiT >= 2) testo(N, ['', '', 'DOPPIO!', 'TRIPLO!', 'QUADRUPLO!'][uccisiT] || 'INARRESTABILE!', '#ffd84a', -62, true); } }
   for (const e of evs) if (e.k === 'colpo' && e.a !== 'porta') scintille(e.nodo, ['#ffffff','#f8d048','#ffe9a8'], 8);
   for (const e of evs){ if (e.k === 'colpo') testo(e.nodo, '−' + e.danno, '#ff6a4a'); if (e.k === 'cade'){ scintille(e.nodo, e.chi === 'nem' ? ['#9ad0ff','#f8f8f0','#4a4a58'] : ['#e04830','#f8d048']); effettoCaduta(e); } if (e.k === 'urto') testo(e.nodo, 'Urto!', '#f8d048', -14); if (e.k === 'spinta') testo(e.a, 'Spinto!', '#f8f0d0', -14); if (e.k === 'pesante') testo(e.nodo, 'Troppo pesante!', '#f8f0d0', -14); if (e.k === 'balzo') testo(e.nodo, 'BALZO!', '#ffb84a', -18); if (e.k === 'lontano') testo(e.nodo, 'Fermato lontano! +1🪙', '#9cf27a', -40); if (e.k === 'spine') testo(e.nodo, 'Punte! −1', '#f8d048', -30); if (e.k === 'cade' && e.chi === 'nem'){ testo(e.nodo, '+🪙', '#f8d048', -26); scossa = Math.max(scossa, 3); } if (e.k === 'incanto') testo(e.nodo, 'Fermo!', '#e0b8ff', -14); if (e.k === 'rupe'){ testo(e.nodo, 'Giù dalla rupe!', '#ffd27a', -24); } if (e.k === 'speciale') testo(e.nodo, SPECIALI[e.s].nome + '!', '#ffe08a', -30); if (e.k === 'boom') testo(e.nodo, 'BOOM!', '#ff9a4a', -14); }
   ritardoFx = 0;
-  aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); if (S.esito) setTimeout(fine, 650 + imp*1000);
+  aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); if (S.esito){ festaVittoria(); setTimeout(fine, 650 + imp*1000 + (S.esito === 'vinto' ? 600 : 0)); }
 }
 function tocca(cx, cy){
   if (!S || ev || ovAperto || S.esito) return;
@@ -6786,23 +6839,29 @@ function fineTurno(){
 function tempoTurno(){ if (RUN || online() || MI < 2 || M.evento || !S) return 0; const base = 10 + 4*S.dif.length; return Math.round(S.difficile ? base*.75 : base); }
 function nuovoTempo(){ tempoMax = tempoTurno(); tempoT = tempoMax; tempoUlt = -1; const f = el('tbFine'); if (f){ f.classList.toggle('tempo', !!tempoMax); f.classList.remove('poco'); f.style.setProperty('--t', 1); f.dataset.s = tempoMax ? tempoMax + ' s' : ''; } }
 function aggiornaTempo(dt){ const f = el('tbFine'); if (!f || !tempoMax){ if (f) f.classList.remove('tempo', 'poco'); return; }
-  const corre = S && !S.esito && !ev && !V && (!ovAperto || inBottega) && !document.hidden && mioTurno();
+  const corre = S && !S.esito && !ev && !V && (!ovAperto || inBottega) && !document.hidden && mioTurno() && performance.now() > introFino;
   if (corre){ tempoT = Math.max(0, tempoT - dt); const s = Math.ceil(tempoT); if (s !== tempoUlt){ tempoUlt = s; if (s <= 5 && s > 0) SUONI.suona('tocco'); }
     if (tempoT <= 0){ suggerisci('Tempo scaduto! Tocca ai nemici.'); if (inBottega){ inBottega = false; chiudiOv(); } fineTurno(); } }
   const vis = !(S && S.esito) && !V; f.classList.toggle('tempo', vis); f.classList.toggle('poco', vis && tempoT <= 5); f.style.setProperty('--t', tempoT/tempoMax); const s = Math.ceil(tempoT) + ' s'; if (f.dataset.s !== s) f.dataset.s = s; }
 function prossimo(){
   ev = coda.shift() || null; evT = 0;
-  if (!ev){ V = null; nuovoTempo(); aggiornaAnteprima(); render(); if (S.esito) setTimeout(fine, 500); }
+  if (!ev){ V = null; nuovoTempo(); aggiornaAnteprima(); render(); if (S.esito){ festaVittoria(); setTimeout(fine, S.esito === 'vinto' ? 1100 : 500); } }
 }
 const DUR = {masso:.45, boom:.3, passo:.34, colpo:.34, cade:.32, cura:.25, arriva:.3, aspetta:.12, bloccato:.3};
+// reazioni dei personaggi: evviva (saltella), festa (salta di gioia a fine missione), paura (trema con il punto esclamativo)
+const REAZ = new Map(); let ULT_DA = null;
+function reagisci(id, k, d = .8, ritardo = 0){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; REAZ.set(id, {k, t0:adesso() + ritardo, d}); }
+function festaVittoria(){ if (S && S.esito === 'vinto') S.dif.forEach((d, i) => reagisci(d.id, 'festa', 1.5, i*.07)); }
 function applica(e){ // aggiorna la copia che si vede durante l'animazione
   const suona = n => SUONI.suona(n);
   if (e.k === 'passo'){ const x = V.nem.find(q => q.id === e.id); if (x) x.nodo = e.a; }
-  else if (e.k === 'colpo'){ suona(e.a === 'porta' ? 'allarme' : 'colpo'); fermoColpo(.06); if (e.a === 'porta'){ scossa = 6; } if (e.a === 'porta') V.porta = Math.max(0, V.porta - e.danno); else { const u = [...V.dif, ...V.nem, ...V.bar].find(q => q.id === e.a); if (u) u.hp -= e.danno; } testo(e.nodo, e.a === 'porta' ? 'Porta −' + e.danno : '−' + e.danno, '#ff6a4a'); { const N = NODI[e.nodo]; if (N && !riduci) fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:0}); scintille(e.nodo, ['#ffffff','#ff9a7a'], 8); } }
+  else if (e.k === 'colpo'){ if (e.da) ULT_DA = e.da; suona(e.a === 'porta' ? 'allarme' : 'colpo'); fermoColpo(.06); if (e.a === 'porta'){ scossa = 6; } if (e.a === 'porta') V.porta = Math.max(0, V.porta - e.danno); else { const u = [...V.dif, ...V.nem, ...V.bar].find(q => q.id === e.a); if (u) u.hp -= e.danno; } testo(e.nodo, e.a === 'porta' ? 'Porta −' + e.danno : '−' + e.danno, '#ff6a4a'); { const N = NODI[e.nodo]; if (N && !riduci) fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:0}); scintille(e.nodo, ['#ffffff','#ff9a7a'], 8); } }
   else if (e.k === 'cade'){ effettoCaduta(e);
+    if (e.chi === 'nem' && ULT_DA && V.dif.some(q => q.id === ULT_DA)) reagisci(ULT_DA, 'evviva', .8, .1);
+    if (e.chi === 'dif'){ for (const q of V.dif) if (q.id !== e.id && NODI[q.nodo] && gdist(q.nodo, e.nodo) <= 2) reagisci(q.id, 'paura', .9); if (ULT_DA && V.nem.some(q => q.id === ULT_DA)) reagisci(ULT_DA, 'evviva', .7, .1); }
     suona('cade'); V.dif = V.dif.filter(q => q.id !== e.id); V.nem = V.nem.filter(q => q.id !== e.id); V.bar = V.bar.filter(q => q.id !== e.id); scintille(e.nodo, e.chi === 'dif' ? ['#e04830','#f8d048'] : ['#c8a060','#5c3818']); }
   else if (e.k === 'cura'){ suona('cura'); const u = V.dif.find(q => q.id === e.id); if (u) u.hp++; testo(e.nodo, '+1', '#7ee070'); }
-  else if (e.k === 'arriva'){ const boss = e.x.tipo === 'nero' || e.x.tipo === 'mammone'; suona(boss ? 'boss' : 'arriva'); V.nem.push(clona(e.x)); testo(e.x.nodo, 'Arriva!', '#f8b8a8', -16); if (boss){ scossa = 10; const nero = e.x.tipo === 'nero'; EPICO.capo(nero ? SPR.cavaliere_nero : SPR.gatto_mammone, nero ? 'Il Cavaliere Nero' : 'Il Gatto Mammone', TIPI[e.x.tipo].corto, nero ? '#ff4d4d' : '#ff9a3a', nero ? '#3a0a0a' : '#4a2200'); } }
+  else if (e.k === 'arriva'){ const boss = e.x.tipo === 'nero' || e.x.tipo === 'mammone'; suona(boss ? 'boss' : 'arriva'); V.nem.push(clona(e.x)); testo(e.x.nodo, 'Arriva!', '#f8b8a8', -16); if (boss){ scossa = 10; V.dif.forEach(q => reagisci(q.id, 'paura', 1.2, .3)); const nero = e.x.tipo === 'nero'; EPICO.capo(nero ? SPR.cavaliere_nero : SPR.gatto_mammone, nero ? 'Il Cavaliere Nero' : 'Il Gatto Mammone', TIPI[e.x.tipo].corto, nero ? '#ff4d4d' : '#ff9a3a', nero ? '#3a0a0a' : '#4a2200'); } }
   else if (e.k === 'bloccato'){} // ingresso occupato: il nemico aspetta (niente scritta, era solo confusione)
   else if (e.k === 'boom'){ suona('boom'); scossa = 7; testo(e.nodo, 'BOOM!', '#ff9a4a', -16); scintille(e.nodo, ['#ff9a4a','#f8d048','#4a4a58']); }
   else if (e.k === 'masso'){ suona('boom'); scossa = 9; testo(e.nodo, 'Masso!', '#d8c8a8', -16); for (const n of [e.nodo, ...ADJ[e.nodo]]) scintille(n, ['#a8a090','#d8c8a8','#4a4a58']); }
@@ -6852,25 +6911,28 @@ function disegnaUnita(u, k, T){
   if (ev && ev.k === 'passo' && ev.id === u.id){ const tq = Math.min(1, evT/DUR.passo), te = riduci ? tq : tq*tq*(3 - 2*tq); const q = lungoVia(ev.da, ev.a, te); e = q.e; n = q.n; z = q.z; if (!riduci) saltello = Math.abs(Math.sin(tq*Math.PI*2))*4; }
   else { const N = NODI[u.nodo]; e = N.e; n = N.n; z = N.z; }
   let [x,y] = scr(e, n, z); y -= saltello;
-  const ora_ = adesso(), PA = POS.get(u.id);
+  const ora_ = adesso(), PA = POS.get(u.id); let cadeOff = 0, cadeSq = 1; // cade: il soldato scende dall'alto (intro della missione), l'ombra resta a terra e cresce
   if (PA){ const q = (ora_ - PA.t0)/PA.d; if (q >= 1) POS.delete(u.id);
+    else if (PA.k === 'cade'){ if (q < 0){ cadeOff = 4000; } else { const f = q < .62 ? (q/.62)*(q/.62) : 1; cadeOff = (1 - f)*240 + (q >= .62 ? Math.sin((q - .62)/.38*Math.PI)*12 : 0); if (q >= .62 && q < .8) cadeSq = 1 - .28*Math.sin((q - .62)/.18*Math.PI); else if (q < .62) cadeSq = 1.08; } y -= cadeOff; }
     else if (PA.k === 'mossa'){ const N0 = NODI[PA.da]; if (N0){ const [x0, y0] = scr(N0.e, N0.n, N0.z), qq = Math.max(0, q), f = 1 - (1 - qq)*(1 - qq); x = x0 + (x - x0)*f; y = y0 + (y - y0)*f - Math.sin(qq*Math.PI)*10; } }
     else if (q >= 0){ const N1 = NODI[PA.a]; if (N1){ const [tx, ty] = scr(N1.e, N1.n, N1.z), f = PA.k === 'affondo' ? (q < .35 ? -Math.sin(q/.35*Math.PI/2)*.12 : Math.sin((q - .35)/.65*Math.PI)*.5) : -Math.sin(q*Math.PI)*.12; x += (tx - x)*f; y += (ty - y)*f; } } }
   if (ev && ev.k === 'colpo' && ev.da === u.id){ const N = NODI[ev.nodo], [tx,ty] = scr(N.e, N.n, N.z), q = Math.min(1, evT/DUR.colpo), f = q < .35 ? -Math.sin(q/.35*Math.PI/2)*.08 : Math.sin((q - .35)/.65*Math.PI)*.45; x += (tx-x)*f; y += (ty-y)*f; }
-  let squash = 1; if (ev && ev.k === 'colpo' && ev.a === u.id && ev.da){ const A = [...(V || S).dif, ...(V || S).nem].find(q => q.id === ev.da); if (A){ const NA = NODI[A.nodo], [ax, ay] = scr(NA.e, NA.n, NA.z), q = Math.min(1, evT/DUR.colpo); if (q > .45){ const k2 = Math.sin((q - .45)/.55*Math.PI), dl = Math.hypot(x - ax, y - ay) || 1; x += (x - ax)/dl*7*k2; y += (y - ay)/dl*4*k2; squash = 1 - .18*k2; } } }
+  let squash = cadeSq; if (ev && ev.k === 'colpo' && ev.a === u.id && ev.da){ const A = [...(V || S).dif, ...(V || S).nem].find(q => q.id === ev.da); if (A){ const NA = NODI[A.nodo], [ax, ay] = scr(NA.e, NA.n, NA.z), q = Math.min(1, evT/DUR.colpo); if (q > .45){ const k2 = Math.sin((q - .45)/.55*Math.PI), dl = Math.hypot(x - ax, y - ay) || 1; x += (x - ax)/dl*7*k2; y += (y - ay)/dl*4*k2; squash = 1 - .18*k2; } } }
   let flashC = false; { const CA = COLP.get(u.id); if (CA){ const q = (ora_ - CA.t0)/.34; if (q >= 1) COLP.delete(u.id); else if (q >= 0){ const NA = NODI[CA.da]; if (NA){ const [ax, ay] = scr(NA.e, NA.n, NA.z), k2 = Math.sin(Math.min(1, q*1.6)*Math.PI)*(1 - q*.4), dl = Math.hypot(x - ax, y - ay) || 1; x += (x - ax)/dl*16*k2; y += (y - ay)/dl*7*k2; squash = Math.min(squash, 1 - .3*k2); } flashC = q < .14 || (q > .24 && q < .36); } } } // colpito: spinto indietro, schiacciato e lampeggia due volte
   const flash = flashC || (ev && ev.k === 'colpo' && ev.a === u.id && evT > DUR.colpo*.45 && evT < DUR.colpo*.75);
   const nuovo = ev && ev.k === 'arriva' && ev.x.id === u.id; let pop = 1; if (nuovo){ const qa = Math.min(1, evT/DUR.arriva); g.globalAlpha = qa; if (!riduci) pop = 1 + .55*(1 - qa)*(1 - qa); } // chi arriva entra con un piccolo balzo
   // anello sotto i piedi: giallo = può ancora agire, grigio = ha finito
   const amico = online() && NET.modo === 'coop' && k === 'dif' && u.own && u.own !== NET.io;
   const base = k === 'nem' ? '#e04830' : k === 'bar' ? '#8c643c' : amico ? '#3d8bfd' : online() && NET.modo === 'coop' ? '#f5b301' : '#3d8bfd';
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x + 2, y + 4, 15, 7, 0, 0, 7); g.fill(); // ombra
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); if (cadeOff && cadeOff < 4000){ const k3 = Math.max(.25, 1 - cadeOff/240); g.ellipse(x + 2, y + 4 + cadeOff, 15*k3, 7*k3, 0, 0, 7); } else if (!cadeOff) g.ellipse(x + 2, y + 4, 15, 7, 0, 0, 7); g.fill(); // ombra
   g.fillStyle = base; g.strokeStyle = '#14141e'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, y + 1, 14, 6.5, 0, 0, 7); g.fill(); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - 3, y - 1, 7, 2.5, 0, 0, 7); g.fill();
   if (k === 'dif'){ const libero = !V && (!u.mosso || !u.agito); g.strokeStyle = sel && sel.id === u.id ? '#ffffff' : libero ? (amico ? '#9ad0ff' : '#f8d048') : 'rgba(0,0,0,0)'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 1, 18, 9, 0, 0, 7); g.stroke(); }
   if (k === 'nem' && sel && sel.id === u.id){ g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + 1, 17, 8.5, 0, 0, 7); g.stroke(); }
   const TT = TIPI[u.tipo] || {}, vola = k === 'nem' && TT.vola, celata = k === 'nem' && TT.nascosto && !visibileNem(V || S, u, null);
   const bob = (k === 'nem' && !riduci ? Math.round(Math.sin(T*3 + u.id.length)*1) : k === 'dif' && !riduci && !(sel && sel.id === u.id) ? Math.round(Math.sin(T*2.4 + u.id.charCodeAt(u.id.length - 1)*1.7)*.9) : 0) - (vola ? 14 + Math.round(Math.sin(T*5)*2) : 0) - (k === 'dif' && sel && sel.id === u.id && !riduci ? Math.round(Math.abs(Math.sin(T*7))*4) : 0);
+  const RZ = REAZ.get(u.id); let rzQ = -1; if (RZ){ const q = (ora_ - RZ.t0)/RZ.d; if (q >= 1) REAZ.delete(u.id); else if (q >= 0){ rzQ = q;
+      if (RZ.k === 'paura'){ x += Math.sin(ora_*70)*2.4*(1 - q); } else { const n = RZ.k === 'festa' ? 3 : 2, hop = Math.abs(Math.sin(q*Math.PI*n)); y -= hop*(RZ.k === 'festa' ? 15 : 11); if (hop < .15 && q > .05) squash = Math.min(squash, .86); } } }
   if (celata) g.globalAlpha = .35;
   const w = im.width*s, h = im.height*s, flip = k === 'nem';
   g.save(); g.translate(Math.round(x), Math.round(y + 2 + bob)); g.scale((flip ? -1 : 1)*(2 - squash)*pop, squash*pop); g.translate(0, -h);
@@ -6883,7 +6945,14 @@ function disegnaUnita(u, k, T){
   if (k === 'nem' && TT.arm){ const bx = x + w*.45, by = y - h + bob + 2; g.fillStyle = '#c8d0dc'; g.strokeStyle = '#14141e'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - 5, by); g.lineTo(bx + 5, by); g.lineTo(bx + 5, by + 6); g.lineTo(bx, by + 10); g.lineTo(bx - 5, by + 6); g.closePath(); g.fill(); g.stroke(); }
   if (u.fermo){ g.strokeStyle = '#c084fc'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y - h/2, w*.7, h*.6, 0, 0, 7); g.stroke(); }
   pips(x, Math.round(y - h - 6 + bob), u.hp, u.max || (TIPI[u.tipo] ? TIPI[u.tipo].hp : 2), k === 'nem' ? '#ff5a3c' : k === 'bar' ? '#d6aa6a' : '#58c838');
+  if (rzQ >= 0 && rzQ < .88) fumetto(x, Math.round(y - h - 20 + bob), RZ.k, rzQ);
 }
+// fumetto sopra la testa: ! rosso per la paura, stella gialla per la gioia (disegnati, niente emoji)
+function fumetto(x, y, k, q){ const p = q < .18 ? 1 + .35*Math.sin(q/.18*Math.PI) : 1, a = q > .75 ? 1 - (q - .75)/.13 : 1; g.save(); g.globalAlpha = Math.max(0, a); g.translate(Math.round(x + 12), Math.round(y)); g.scale(p, p);
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#14141e'; g.lineWidth = 2; g.beginPath(); g.roundRect(-9, -11, 18, 18, 5); g.moveTo(-5, 7); g.lineTo(-9, 12); g.lineTo(0, 7); g.fill(); g.stroke();
+  if (k === 'paura'){ g.fillStyle = '#e83a2e'; g.fillRect(-2, -8, 4, 8); g.fillRect(-2, 2, 4, 3); }
+  else { g.fillStyle = '#f5c518'; g.strokeStyle = '#a06a00'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 3 : 7, an = -Math.PI/2 + i*Math.PI/5; g.lineTo(Math.cos(an)*r, -2 + Math.sin(an)*r); } g.closePath(); g.fill(); g.stroke(); }
+  g.restore(); }
 function render(T = performance.now()/1000){
   if (!attivo) return; consiglioRupe();
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
@@ -6956,7 +7025,7 @@ function render(T = performance.now()/1000){
       if (f.falco && IMG.falco){ const im = IMG.falco, s2 = K*sc*.9*scalaU; for (let j = 3; j >= 0; j--){ const qj = Math.max(0, q - j*.06); g.globalAlpha = j ? .18 : 1; g.save(); g.translate(Math.round(px(qj)), Math.round(py(qj))); if (x1 < x) g.scale(-1, 1); g.drawImage(j ? (BIANCHI.falco || im) : im, -im.width*s2/2, -im.height*s2/2, im.width*s2, im.height*s2); g.restore(); } g.globalAlpha = 1; }
       else { g.save(); g.translate(Math.round(cx), Math.round(cy)); g.rotate(a); g.lineCap = 'round'; g.strokeStyle = '#14141e'; g.lineWidth = 5; g.beginPath(); g.moveTo(-12, 0); g.lineTo(8, 0); g.stroke(); g.strokeStyle = '#c8945a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-12, 0); g.lineTo(8, 0); g.stroke(); g.fillStyle = '#f4f4f0'; g.strokeStyle = '#14141e'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(13, 0); g.lineTo(6, -4); g.lineTo(6, 4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#e04830'; g.fillRect(-14, -3, 4, 6); g.restore(); g.lineCap = g.lineJoin = 'round'; }
       continue; }
-    if (f.k === 'ring'){ const q = f.t/.35, r = 8 + q*34; g.globalAlpha = Math.max(0, 1 - q); g.strokeStyle = '#ffffff'; g.lineWidth = 1 + 5*(1 - q); g.beginPath(); g.ellipse(x, y - 16, r, r*.6, 0, 0, 7); g.stroke();
+    if (f.k === 'ring'){ const q = f.t/.35, r = (8 + q*34)*(f.big || 1); g.globalAlpha = Math.max(0, 1 - q); g.strokeStyle = f.col || '#ffffff'; g.lineWidth = 1 + 5*(1 - q); g.beginPath(); g.ellipse(x, y - 16, r, r*.6, 0, 0, 7); g.stroke();
       if (q < .5){ g.strokeStyle = '#ffe9a8'; g.lineWidth = 3; g.beginPath(); for (let j = 0; j < 8; j++){ const an = j*Math.PI/4 + .4, r0 = 6 + q*30, r1 = 14 + q*52; g.moveTo(x + Math.cos(an)*r0, y - 16 + Math.sin(an)*r0*.7); g.lineTo(x + Math.cos(an)*r1, y - 16 + Math.sin(an)*r1*.7); } g.stroke(); }
       g.globalAlpha = 1; continue; }
     if (f.k === 't'){ const dan = /^−\d/.test(f.s), pop = f.t < .14 ? 1 + (1 - f.t/.14)*.9 : 1; g.globalAlpha = Math.max(0, 1 - f.t/1.1); etichetta(x + (dan ? Math.sin(f.t*40)*Math.max(0, 1 - f.t*6)*3 : 0), y - 40 - f.t*22 + f.dy, f.s.replace('🪙', ''), f.col, 'rgba(20,14,14,.85)', Math.round((f.big ? 24 : dan ? 17 : 13)*pop), f.s.includes('🪙') ? 'moneta' : null); /* la moneta in pixel, non l'emoji */ g.globalAlpha = 1; }
@@ -6972,7 +7041,7 @@ const GUIDAKEY = 'difendi-smerillo-guida';
 let guida = (() => { try { return localStorage.getItem(GUIDAKEY) ? -1 : 0; } catch(e){ return 0; } })();
 const dif = t => S && S.dif.find(d => d.tipo === t);
 const GUIDA = [
-  {get t(){ return `🛡️ <b>Difendi la Chiesa!</b>`; }, sub:'', punta:null, ok:() => false, bottone:'▶ VIA!'},
+  {get t(){ return `🛡️ <b>Difendi la Chiesa!</b>`; }, sub:'', punta:null, ok:() => false, bottone:'▶︎ VIA!'},
 ];
 function passoGuida(){ if (!S || guida < 0 || MI !== 0 || NET) return null; while (guida < GUIDA.length && GUIDA[guida].ok()) guida++; if (guida >= GUIDA.length){ fineGuida(); return null; } if (PROVA) return null; if (GUIDA[guida].quando && !GUIDA[guida].quando()) return null; return GUIDA[guida]; }
 let COACH_TB = -1;
@@ -7000,7 +7069,7 @@ function provaVia(k){ const P = PROVE[k]; PROVA = {k, vis:'', turno:false}; docu
 function provaFine(salta){ const era = PROVA; PROVA = null; document.body.classList.remove('tb-prova'); COACH_TB = -1; try { COACH.nascondi(); } catch(e){}
   try { RITORNO.traccia('prova', {k: salta ? 'salta' : 'fine', da: era ? era.k : null}); } catch(e){}
   moneteViste = null; S = nuovo(); piazza = null; V = null; storia = []; sel = null; fx = []; coda = []; ev = null; modoC = false; ultimoAnn = ''; nuovoTempo(); aggiornaAnteprima();
-  if (salta) fineGuida(); else { SUONI.suona('banner'); EPICO.banner('Missione ' + M.num, M.titolo); } render(); }
+  if (salta) fineGuida(); else { SUONI.suona('banner'); introMissione('Missione', M.titolo, M.num); } render(); }
 function provaCoach(){ if (!PROVA || !S) return; const P = PROVE[PROVA.k], u = S.dif[0], x = S.nem[0]; let f;
   if (!u){ provaFine(false); return; }
   if (PROVA.k === 2 && PROVA.turno) f = V || S.turno < 2 ? 'att' : 'ok'; // dopo il turno dei nemici la prova è finita
@@ -7287,23 +7356,52 @@ function mostraScrigno(tipo, poi){
   // --- 4. le carte escono una alla volta, coperte: tocca per girarle ---
   function prossima(i){ if (finito) return; if (i >= carte.length){ chiudi(); return; }
     const c = carte[i], rar = cartaRar(c), r = RARITA[rar]; zonaC.innerHTML = '';
+    st.style.setProperty('--cc', '#2a2f6a'); st.classList.remove('rivelata');   // sfondo neutro e scuro finché la carta non si gira
     const k = document.createElement('div'); k.className = 'scr-carta'; k.style.setProperty('--rc', r.col);
-    k.innerHTML = `<div class="sc-in"><div class="sc-dorso"><span>?</span></div><div class="sc-fronte"><div class="sc-testa"><span class="sc-rar">${r.nome}</span><span class="sc-modo sc-m-${c.m}">${cartaModo(c)}</span></div><div class="sc-img"></div><small class="sc-tipo">${cartaTipo(c)}</small><b>${cartaNome(c)}</b><span class="sc-es">${cartaEsito(c)}</span></div></div><small class="sc-conta">${carte.length - i - 1 ? 'Ancora ' + (carte.length - i - 1) : 'Ultima!'}</small>`;
-    k.querySelector('.sc-img').append(cartaImg(c, 6)); zonaC.append(k); hint.textContent = 'Tocca la carta'; hint.classList.add('su');
+    k.innerHTML = `<div class="sc-raggi"></div><div class="sc-in"><div class="sc-dorso"><span>?</span><i class="sc-bordo"></i></div><div class="sc-fronte"><div class="sc-luce"></div><div class="sc-olo"></div><div class="sc-testa"><span class="sc-rar">${r.nome}</span><span class="sc-modo sc-m-${c.m}">${cartaModo(c)}</span></div><div class="sc-img"></div><small class="sc-tipo">${cartaTipo(c)}</small><b>${cartaNome(c)}</b><span class="sc-es">${cartaEsito(c)}</span></div></div><small class="sc-conta">${carte.length - i - 1 ? 'Ancora ' + (carte.length - i - 1) : 'Ultima!'}</small>`;
+    k.querySelector('.sc-img').append(cartaImg(c, rar >= 1 ? 8 : 6)); zonaC.append(k); if (rar >= 1) k.classList.add('rara', 'r' + rar);
+    hint.textContent = 'Tocca la carta'; hint.classList.add('su');
     let dy = 80; try { const rz = zonaC.getBoundingClientRect(), rc = cassa.getBoundingClientRect(); dy = Math.round(rc.top + rc.height*.35 - rz.top + 25); } catch(e){}
     if (!calma) cassa.animate([{transform:'none'}, {transform:'scale(1.06,.92)', offset:.3}, {transform:'none'}], {duration:260, delay:40});
+    if (!st.classList.contains('carte')) setTimeout(() => { if (finito) return; const z = $('.scr-zona'), rz = z.getBoundingClientRect(), rs = st.getBoundingClientRect(), fondo = rs.height + 40;  // lo scrigno cade giù fuori dallo schermo dopo che è uscita la carta (prima il coperchio spuntava dietro la carta)
+      z.style.setProperty('--cy', Math.round(fondo - (rz.top - rs.top)) + 'px'); st.classList.add('carte'); }, calma ? 0 : 380);
     k.animate([{transform:`translateY(${dy}px) scale(.12) rotate(-12deg)`, opacity:0}, {transform:`translateY(${dy - 30}px) scale(.3) rotate(-8deg)`, opacity:1, offset:.18}, {transform:'translateY(-34px) scale(1.07) rotate(3deg)', opacity:1, offset:.72}, {transform:'translateY(4px) scale(.99) rotate(-1deg)', offset:.88}, {transform:'none', opacity:1}], {duration:calma ? 1 : 600, easing:'cubic-bezier(.25,.8,.35,1)', fill:'both'});
-    if (!calma){ const [cx, cy] = centro(); scoppio(cx, cy - 20, 14, [r.col, '#ffffff'], 6, .2, 40, 4); }
+    if (!calma){ const [cx, cy] = centro(); scoppio(cx, cy - 20, 14, ['#c8d0ff', '#ffffff'], 6, .2, 40, 4); }
     SUONI.suona('esce');
-    let girata = false, occupata = true, via = false; setTimeout(() => { occupata = false; }, calma ? 0 : 450); // la carta deve prima arrivare
-    k.onclick = async () => { if (occupata || via || finito) return; // tocchi troppo veloci: si ignorano, nessuna carta saltata
-      if (!girata){ girata = true; occupata = true; hint.classList.remove('su'); setTimeout(() => { occupata = false; }, calma ? 150 : (rar >= 2 ? 1150 : 650));
-        if (rar >= 2){ k.classList.add('attesa'); SUONI.suona('carica3'); await att(500); k.classList.remove('attesa'); } // per le rare un attimo di suspense
-        k.classList.add('girata'); SUONI.suona(rar >= 3 ? 'leggenda' : rar >= 2 ? 'epico' : rar >= 1 ? 'scrigno' : 'flip');
-        const b = k.getBoundingClientRect(), s = st.getBoundingClientRect(), x = b.left - s.left + b.width/2, y = b.top - s.top + b.height/2;
-        setTimeout(() => { scoppio(x, y, 20 + rar*35, [r.col, '#ffffff', rar >= 2 ? '#ffd03a' : r.col], 6 + rar*2.5, .2, 60, 5); if (rar >= 2){ flash(r.col, 500); trema(10, 400); } if (c.esito === 'nuovo') k.classList.add('nuovo'); }, calma ? 0 : 230);
+    // carica: le carte rare chiedono altri tocchi (1 per Raro, 2 per Epico, 3 per Leggendario); a ogni tocco la luce dai bordi cresce
+    const cariche = calma ? 0 : rar; let fatte = 0;
+    let girata = false, via = false, libera = performance.now() + (calma ? 0 : 450); const blocca = ms => { libera = Math.max(libera, performance.now() + ms); }; // la carta deve prima arrivare; i tocchi troppo veloci si ignorano
+    const centroK = () => { const b = k.getBoundingClientRect(), s = st.getBoundingClientRect(); return [b.left - s.left + b.width/2, b.top - s.top + b.height/2]; };
+    k.onclick = async () => { if (performance.now() < libera || via || finito) return; // tocchi troppo veloci: si ignorano, nessuna carta saltata
+      if (!girata && fatte < cariche){ fatte++; blocca(fatte >= cariche ? 1900 : 230);
+        const q = fatte/3, col = fatte >= cariche ? r.col : RARITA[Math.min(fatte, rar)].col;   // il colore svela la rarità un passo alla volta
+        k.style.setProperty('--qc', col); k.style.setProperty('--q', q.toFixed(2)); k.classList.add('carica'); st.style.setProperty('--buio', (.35 + q*.4).toFixed(2)); st.classList.add('buio');
+        try { SUONI.suona('carica' + Math.min(3, fatte)); } catch(e){} trema(2 + fatte*3, 200);
+        k.querySelector('.sc-in').animate([{transform:'none'}, {transform:`rotate(${fatte % 2 ? -4 - fatte*2 : 4 + fatte*2}deg) scale(${1 - fatte*.03},${1 + fatte*.02})`, offset:.3}, {transform:`rotate(${fatte % 2 ? 3 : -3}deg) scale(1.04)`, offset:.65}, {transform:'none'}], {duration:220, easing:'ease-out'});
+        const [x, y] = centroK(); scoppio(x, y, 8 + fatte*8, [col, '#ffffff'], 3 + fatte*1.5, .05, 36, 4);
+        hint.textContent = fatte < cariche ? 'Ancora!' : 'Ancora una volta!'; hint.classList.add('su');
+        if (fatte < cariche) return; await att(160); }
+      if (!girata){ girata = true; hint.classList.remove('su'); blocca(calma ? 150 : (rar >= 1 ? 1700 : 650));
+        const sin = k.querySelector('.sc-in');
+        if (rar >= 1 && !calma){ // si alza e vibra, si gira una volta sola in alto (veloce), poi sbatte giù: gli effetti partono sul colpo
+          const D = 760 + rar*60; sin.style.transition = 'none'; SUONI.suona('apri');
+          k.animate([{transform:'none'}, {transform:'translateY(-14px) scale(1.18)', offset:.34, easing:'cubic-bezier(.3,0,.6,1)'}, {transform:'translateY(-18px) scale(1.2)', offset:.56, easing:'cubic-bezier(.6,0,.9,.5)'}, {transform:'translateY(6px) scale(1.12,.86)', offset:.76, easing:'cubic-bezier(.2,.8,.3,1)'}, {transform:'translateY(-6px) scale(.97,1.04)', offset:.88}, {transform:'none'}], {duration:D, composite:'add'});
+          sin.animate([{transform:'rotateY(0) rotateZ(0)'}, {transform:'rotateY(0) rotateZ(-3deg)', offset:.12}, {transform:'rotateY(0) rotateZ(3deg)', offset:.22}, {transform:'rotateY(0) rotateZ(-2deg)', offset:.3}, {transform:'rotateY(0) rotateZ(0)', offset:.36, easing:'cubic-bezier(.5,0,.5,1)'}, {transform:'rotateY(180deg) rotateZ(0)', offset:.56}, {transform:'rotateY(180deg)'}], {duration:D, fill:'forwards'});
+          await att(D*.76); k.classList.add('girata'); requestAnimationFrame(() => { sin.getAnimations().forEach(a => a.cancel()); sin.style.transition = ''; });
+        } else k.classList.add('girata');
+        k.classList.remove('carica'); st.classList.remove('buio'); st.style.setProperty('--cc', rar >= 1 ? r.col : '#2a2f6a'); st.classList.add('rivelata');
+        SUONI.suona(rar >= 3 ? 'leggenda' : rar >= 2 ? 'epico' : rar >= 1 ? 'scrigno' : 'flip');
+        const [x, y] = centroK();
+        setTimeout(() => { if (!k.isConnected) return; scoppio(x, y, 20 + rar*40, [r.col, '#ffffff', rar >= 3 ? '#fff3a8' : r.col], 6 + rar*3, .18, 70, 5); if (rar >= 1){ flash(r.col, 380 + rar*80); trema(6 + rar*4, 420); } if (c.esito === 'nuovo') k.classList.add('nuovo');
+          if (rar >= 1 && !calma){
+            for (let j = 0; j < rar; j++){ const o = document.createElement('i'); o.className = 'sc-onda'; k.append(o); o.animate([{transform:'scale(.6)', opacity:.95}, {transform:`scale(${3.2 + j*.8})`, opacity:0}], {duration:620 + j*180, delay:j*110, easing:'cubic-bezier(.1,.7,.3,1)', fill:'both'}).onfinish = () => o.remove(); }
+            const t = document.createElement('b'); t.className = 'sc-slam'; t.textContent = ['', 'RARO!', 'EPICO!', 'LEGGENDARIO!'][rar]; k.append(t);
+            t.animate([{transform:'translateX(-50%) scale(3) rotate(-8deg)', opacity:0}, {transform:'translateX(-50%) scale(.9) rotate(-4deg)', opacity:1, offset:.6}, {transform:'translateX(-50%) scale(1) rotate(-4deg)', opacity:1}], {duration:380, easing:'cubic-bezier(.2,.9,.3,1.3)', fill:'both'});
+            for (let j = 0; j < 4 + rar*2; j++){ const sp = document.createElement('i'); sp.className = 'sc-stella'; const a = j/(4 + rar*2)*Math.PI*2 + Math.random()*.4, rr = 58 + Math.random()*14;
+              sp.style.left = (50 + Math.cos(a)*rr) + '%'; sp.style.top = (50 + Math.sin(a)*rr*1.1) + '%'; sp.style.animationDelay = (Math.random()*1.4).toFixed(2) + 's'; k.append(sp); } }
+        }, calma ? 0 : (rar >= 1 ? 0 : 230));
         setTimeout(() => { if (!k.isConnected) return; hint.textContent = i + 1 < carte.length ? 'Tocca per la prossima' : 'Tocca per continuare'; hint.classList.add('su'); }, 700);
-        setTimeout(() => { if (k.isConnected && !via && !finito) k.onclick(); }, calma ? 600 : (rar >= 2 ? 2600 : 1600)); // va avanti da sola
+        setTimeout(() => { if (k.isConnected && !via && !finito){ libera = 0; k.onclick(); } }, calma ? 600 : (rar >= 2 ? 3000 : rar ? 2400 : 1600)); // va avanti da sola
         return; }
       via = true;
       k.animate([{transform:'none', opacity:1}, {transform:'translateX(-120%) rotate(-20deg) scale(.6)', opacity:0}], {duration:calma ? 1 : 300, easing:'ease-in', fill:'forwards'}); await att(260); prossima(i + 1); };
@@ -7467,6 +7565,37 @@ function ruota(){
     }, ico(x.ic, 6), x.t); };
   try { decoraRuota(o.querySelector('#rtW'), n); } catch(e){}
 }
+// inizio missione: la mappa scende dall'alto, il titolo sbatte, i soldati cadono al loro posto, le entrate dei nemici pulsano, poi "Tocca a te!" (circa 2,5 s; un tocco lo salta)
+let introFino = 0; // durante l'intro il tempo del turno non scorre
+function introMissione(kicker, titolo, num = ''){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !S){ EPICO.banner(kicker, titolo); return; }
+  const host = el('tb'); host.querySelectorAll('.mi-ov').forEach(x => x.remove());
+  const o = document.createElement('div'); o.className = 'mi-ov';
+  o.innerHTML = `<div class="mi-velo"></div><div class="mi-tit"><div class="mi-scudo"><b>${num || '★'}</b></div><div class="mi-nastro"><span class="mi-luce"></span><span class="mi-k">${kicker}</span><b class="mi-t">${[...titolo].map(c => '<i>' + c + '</i>').join('')}</b></div></div><b class="mi-go">Tocca a te!</b>`;
+  host.append(o); const t0 = adesso(), A = [], D = Math.max(2900, Math.round((1.75 + S.dif.length*.12 + .1 + S.nem.length*.12 + .9)/.8*1000)); introFino = performance.now() + D;
+  const an = (q, k, opt) => { const a = o.querySelector(q).animate(k, Object.assign({duration:D, fill:'both'}, opt)); A.push(a); return a; };
+  A.push(cvt.animate([{transform:'translateY(-7%) scale(1.32)', filter:'brightness(.55)'}, {transform:'none', filter:'brightness(1)', offset:.42, easing:'cubic-bezier(.2,.7,.2,1)'}, {transform:'none', filter:'brightness(1)'}], {duration:D, easing:'cubic-bezier(.3,0,.2,1)'}));
+  an('.mi-velo', [{opacity:1}, {opacity:.75, offset:.35}, {opacity:0, offset:.55}, {opacity:0}]);
+  // lo scudo col numero cade e rimbalza girando, poi il nastro rosso si srotola e le lettere saltano fuori una dopo l'altra
+  an('.mi-scudo', [{transform:'translateY(-60vh) rotateY(0) scale(1)', opacity:1, easing:'cubic-bezier(.55,0,.9,.45)'}, {transform:'translateY(0) rotateY(540deg) scale(1.15,.85)', opacity:1, offset:.1, easing:'cubic-bezier(.2,.9,.3,1.3)'}, {transform:'translateY(0) rotateY(720deg) scale(1)', opacity:1, offset:.16}, {transform:'rotateY(720deg)', opacity:1, offset:.43, easing:'ease-in'}, {transform:'translateY(-40px) rotateY(720deg) scale(.7)', opacity:0, offset:.49}, {transform:'translateY(-40px) scale(.7)', opacity:0}]);
+  an('.mi-nastro', [{transform:'scaleX(0)', opacity:1}, {transform:'scaleX(0)', opacity:1, offset:.11, easing:'cubic-bezier(.2,.9,.3,1.25)'}, {transform:'scaleX(1)', opacity:1, offset:.19}, {transform:'scaleX(1)', opacity:1, offset:.43, easing:'ease-in'}, {transform:'translateY(-30px) scale(.8)', opacity:0, offset:.49}, {transform:'translateY(-30px) scale(.8)', opacity:0}]);
+  an('.mi-k', [{opacity:0}, {opacity:0, offset:.17}, {opacity:1, offset:.21}, {opacity:1}]);
+  o.querySelectorAll('.mi-t i').forEach((x, j) => { const a0 = .17 + j*.005; A.push(x.animate([{transform:'translateY(18px) scale(.2)', opacity:0}, {transform:'translateY(18px) scale(.2)', opacity:0, offset:Math.min(.9, a0), easing:'cubic-bezier(.2,.9,.3,1.6)'}, {transform:'none', opacity:1, offset:Math.min(.95, a0 + .035)}, {transform:'none', opacity:1}], {duration:D, fill:'both'})); });
+  setTimeout(() => { if (!o.isConnected) return; const r = o.querySelector('.mi-scudo').getBoundingClientRect(), h = o.getBoundingClientRect(); for (let j = 0; j < 14; j++){ const q = document.createElement('i'); q.className = 'pz'; Object.assign(q.style, {position:'absolute', width:'7px', height:'7px', left:(r.left - h.left + r.width/2) + 'px', top:(r.bottom - h.top - 20) + 'px', background:j % 2 ? '#ffd03a' : '#fff'}); o.append(q); const a = Math.random()*Math.PI*2, v = 50 + Math.random()*70; q.animate([{transform:'translate(-50%,-50%)', opacity:1}, {transform:`translate(calc(-50% + ${Math.cos(a)*v*1.5}px), calc(-50% + ${Math.sin(a)*v}px)) scale(.3)`, opacity:0}], {duration:520, easing:'cubic-bezier(.1,.7,.3,1)', fill:'forwards'}); } }, D*.1);
+  an('.mi-go', [{opacity:0, transform:'translate(-50%,-50%) scale(2.4)'}, {opacity:0, transform:'translate(-50%,-50%) scale(2.4)', offset:.8, easing:'cubic-bezier(.2,.9,.3,1.4)'}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.86}, {opacity:1, transform:'translate(-50%,-50%) scale(1)', offset:.94, easing:'ease-in'}, {opacity:0, transform:'translate(-50%,-50%) scale(.9)'}]);
+  setTimeout(() => { if (o.isConnected) SUONI.suona('tonfo'); }, D*.16);
+  // i soldati cadono uno dopo l'altro al loro posto
+  S.dif.forEach((d, i) => POS.set(d.id, {k:'cade', t0:t0 + 1.75 + i*.12, d:.42}));
+  S.dif.forEach((d, i) => setTimeout(() => { if (!o.isConnected || !NODI[d.nodo]) return; const N = NODI[d.nodo]; fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:0}); scintille(d.nodo, ['#c8b48a', '#e8dcc0', '#8a7a5a'], 10); scossa = Math.max(scossa, 3); try { SUONI.suona('passo'); } catch(e){} }, (1.75 + i*.12 + .26)*1000));
+  // poi cadono anche i nemici già sulla mappa, con polvere rossa
+  const t1 = 1.75 + S.dif.length*.12 + .1;
+  S.nem.forEach((d, i) => { POS.set(d.id, {k:'cade', t0:t0 + t1 + i*.12, d:.42}); setTimeout(() => { if (!o.isConnected || !NODI[d.nodo]) return; const N = NODI[d.nodo]; fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:0, col:'#ff4d4d'}); scintille(d.nodo, ['#ff6a4d', '#c8b48a', '#8a2a20'], 10); scossa = Math.max(scossa, 3); try { SUONI.suona('passo'); } catch(e){} }, (t1 + i*.12 + .26)*1000); });
+  // le entrate dei nemici pulsano in rosso tre volte
+  const ent = [...ARRIVO].filter(n => NODI[n]).slice(0, 6);
+  for (const n of ent){ const N = NODI[n]; for (let j = 0; j < 3; j++) fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:-(t1 + S.nem.length*.12 + .2 + j*.3), col:'#ff4d4d', big:1.5}); }
+  const fine = () => { if (!o.isConnected) return; introFino = 0; A.forEach(a => { try { a.cancel(); } catch(e){} }); for (const d of S ? [...S.dif, ...S.nem] : []){ const P = POS.get(d.id); if (P && P.k === 'cade') POS.delete(d.id); } o.remove(); };
+  o.addEventListener('pointerdown', fine, {once:true}); setTimeout(fine, D + 30);
+}
 function intro(){
   const visti = new Set(MISSIONI.slice(0, MI).flatMap(m => Object.values(m.arrivi).flat().map(a => a[0]).concat((m.extra || []).map(a => a[1]))).concat(['fante']));
   const sq = M.start.map((s, k) => (SQUADRA && SQUADRA[k]) || s[0]);
@@ -7526,7 +7655,7 @@ function intro(){
   { const di = o.querySelector('#dlgIc'); if (di) di.append(icona(M.dlg[0], 3)); }
   // se c'è un nemico nuovo, lo presento subito
   const primoNuovo = o.querySelector('.mis-pg.nuovo'); if (primoNuovo) primoNuovo.click();
-  o.querySelector('#tbVia').onclick = () => { chiudiOv(); if (prima){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} provaVia(0); return; } usaTalismano(); if (!RUN){ SUONI.suona('banner'); EPICO.banner(M.evento ? '🌰 Castagnata!' : SFIDA ? 'Sfida del giorno' : 'Missione ' + M.num, M.titolo); } };
+  o.querySelector('#tbVia').onclick = () => { chiudiOv(); if (prima){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} provaVia(0); return; } usaTalismano(); if (!RUN){ SUONI.suona('banner'); introMissione(M.evento ? 'Castagnata' : SFIDA ? 'Sfida del giorno' : 'Missione', M.titolo, M.evento || SFIDA ? '' : M.num); } };
   const bk = o.querySelector('#misBack'); if (bk) bk.onclick = () => { if (provenienza === 'missioni') scelta(M.evento ? undefined : (M.luogo || 'smerillo')); else esci(); };
   if (primaVolta){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} o.style.visibility = 'hidden'; setTimeout(() => { const v = o.querySelector('#tbVia'); if (v) v.click(); o.style.visibility = ''; }, 0); }
   const bq = o.querySelector('#tbSqC'); if (bq) bq.onclick = () => { chiudiOv(); squadra(MI); };
@@ -7670,7 +7799,7 @@ addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; 
 el('tbZp').onclick = () => zoomA(1.4, SW/2, SH/2); el('tbZm').onclick = () => zoomA(1/1.4, SW/2, SH/2);
 let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
 cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]); zoomA(e.deltaY < 0 ? 1.12 : 1/1.12, x, y); }, {passive:false});
-el('tbAiuto').onclick = aiuto; el('tbUndo').onclick = annulla; el('tbFine').onclick = fineTurno; el('tbShop').onclick = () => { if (!ev && S && !S.esito && !V) bottega(); }; el('tbMenu').onclick = () => { if (!ev) menuPausa(); };
+el('tbAiuto').onclick = () => aiuto(); /* senza freccia il clic arrivava come 'mossa' e il tasto Aiuto andava in errore */ el('tbUndo').onclick = annulla; el('tbFine').onclick = fineTurno; el('tbShop').onclick = () => { if (!ev && S && !S.esito && !V) bottega(); }; el('tbMenu').onclick = () => { if (!ev) menuPausa(); };
 el('tbCentra').onclick = fitCam; el('tbCentra').innerHTML = ico('centra', 3); el('tbUndo').innerHTML = ico('annulla') + ' Annulla'; el('tbFine').innerHTML = 'Fine turno ' + ico('play');
 new ResizeObserver(() => { if (attivo){ const s0 = sc/fitS; fitCam(); sc = fitS*s0; limitaCam(); } }).observe(stage);
 
@@ -9750,7 +9879,7 @@ function dlgMercato(g, scelta){ const F = S.fz[S.io], G = S.fz[g], v = amic(S.io
     ${sc.fatto ? `<p class="cq-mok">${ico('ok', 2)}<span>Fatto! Hai dato <b>${sc.fatto.n} ${NOMI[sc.fatto.d]}</b> e ricevuto <b>${sc.fatto.r} ${NOMI[sc.fatto.a]}</b>.</span></p>` : ''}
     <p class="cq-mq">1. Cosa ti serve?</p><div class="cq-mch">${RIS.map(k => `<button type="button" data-a="${k}" class="${k === sc.a ? 'on' : ''}">${ico(IC[k], 3)}<span>${NOMI[k]}</span></button>`).join('')}</div>
     <p class="cq-mq">2. Cosa dai in cambio?</p><div class="cq-mch cq-mch2">${RIS.filter(k => k !== sc.a).map(k => `<button type="button" data-d="${k}" class="${k === sc.d ? 'on' : ''}">${ico(IC[k], 3)}<span>${NOMI[k]}</span><small>${n} per ${quanto(k, sc.a)} ${NOMI[sc.a]}</small></button>`).join('')}</div>
-    <div class="cq-mprev"><div class="cq-mx"><span>Dai<b>${n}</b>${ico(IC[sc.d], 3)}</span><i>▶</i><span>Ricevi<b>${r}</b>${ico(IC[sc.a], 3)}</span></div>
+    <div class="cq-mprev"><div class="cq-mx"><span>Dai<b>${n}</b>${ico(IC[sc.d], 3)}</span><i>▶︎</i><span>Ricevi<b>${r}</b>${ico(IC[sc.a], 3)}</span></div>
       <small>Dopo lo scambio avrai: ${NOMI[sc.a]} ${F[sc.a]} → <b>${F[sc.a] + r}</b> · ${NOMI[sc.d]} ${F[sc.d]} → <b>${Math.max(0, F[sc.d] - n)}</b></small>
       <small>Prezzo <b>${prezzoT}</b>${perche ? ' (' + perche + ')' : ''}.${acc ? '' : ' Con un accordo commerciale riceveresti il 30% in più.'}</small></div>
     ${mot ? `<p class="cq-warn">${mot}</p>` : ''}
@@ -10498,7 +10627,7 @@ const ACC = window.ACC = (() => {
     const vai = nome => { FINE = null; chiudi(); entraAnim(CANC.ld, nome, entra); };
     if (tab === 'dentro' && A){ g.innerHTML = `<div class="acc-bt">Bentornato,</div><div class="acc-nome">${A.nome.replace(/[<>&]/g, '')}</div><button class="acc-entra" id="accGo">Entra nel portale</button><button type="button" class="acc-link" id="accAltro">Non sei tu? Cambia giocatore</button>`;
       g.querySelector('#accGo').onclick = () => vai(A.nome); g.querySelector('#accAltro').onclick = () => { A = null; salvaA(); segna('off'); disegnaCancello('entra'); }; return; }
-    if (tab === 'inizio' && !A){ g.innerHTML = `<button class="acc-entra" id="accGo">▶ Gioca subito</button><div class="acc-itch">Gratis · si gioca subito</div><button type="button" class="acc-link" id="accHo">Ho già un account</button><a class="acc-priv" href="https://natanvitali98-bit.github.io/difendi-smerillo/privacy.html" target="_blank" rel="noopener">Privacy e cookie</a>`;
+    if (tab === 'inizio' && !A){ g.innerHTML = `<button class="acc-entra" id="accGo">▶︎ Gioca subito</button><div class="acc-itch">Gratis · si gioca subito</div><button type="button" class="acc-link" id="accHo">Ho già un account</button><a class="acc-priv" href="https://natanvitali98-bit.github.io/difendi-smerillo/privacy.html" target="_blank" rel="noopener">Privacy e cookie</a>`;
       g.querySelector('#accGo').onclick = e => { e.preventDefault(); e.stopPropagation(); const bt = e.currentTarget; if (bt.disabled) return; bt.disabled = true; FINE = null; chiudi();
         // da itch si va dritti nella missione: una sola transizione (quella della missione), niente menu in mezzo
         // il telefono a volte manda un secondo tocco "fantasma" subito dopo: per un attimo si ignorano tutti i tocchi
@@ -10887,7 +11016,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261128134248';
+  const VERSIONE = window.DS_VER = '20261128205100';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
@@ -11106,7 +11235,7 @@ const RITORNO = window.RITORNO = (() => {
 })();
 
 // nessuna emoji nel gioco: ogni emoji scritta nei testi diventa l'icona in pixel del gioco (stesso stile ovunque)
-(() => { const M = {'⚔':'spade','✓':'ok','✔':'ok','✅':'ok','🏆':'coppa','🐴':'cavallo','🛡':'scudo','🌰':'castagna','🔒':'lucchetto','🔓':'aperto','🍀':'trifoglio','🪙':'moneta','⏳':'clessidra','🟢':'pallino','🔨':'martello','💡':'lampadina','🏹':'arco','📜':'pergamena','🎯':'spada','🟡':'pallino','🔵':'pallino','🧪':'provetta','🔇':'muto','🔊':'suono','💀':'teschio','👣':'passi','🏰':'torre','🔥':'fiamma','📍':'pin','⛪':'chiesa','🌳':'albero','🏠':'casa','🪨':'massi','⭐':'stella','⚠':'attenzione','🔔':'campana','❤':'cuore','🌫':'nebbia','🌙':'luna','🌐':'globo','💾':'salva','📥':'scarica','📋':'copia','🛒':'moneta','🤝':'amici','🚧':'martello','🎡':'trifoglio','⬆':'freccia','🎁':'scrigno','💥':'fiamma','👍':'ok','🦅':'freccia','🗺':'mappa','🎉':'stella','🏅':'coppa','🔑':'lucchetto','🐎':'cavallo','🗡':'spada','⚡':'fiamma','🌾':'albero','🍞':'castagna','🪵':'albero','👑':'coppa','🏳':'bandiera','🚩':'bandiera','⛰':'rupe'};
+(() => { const M = {'👆':'freccia','⚔':'spade','✓':'ok','✔':'ok','✅':'ok','🏆':'coppa','🐴':'cavallo','🛡':'scudo','🌰':'castagna','🔒':'lucchetto','🔓':'aperto','🍀':'trifoglio','🪙':'moneta','⏳':'clessidra','🟢':'pallino','🔨':'martello','💡':'lampadina','🏹':'arco','📜':'pergamena','🎯':'spada','🟡':'pallino','🔵':'pallino','🧪':'provetta','🔇':'muto','🔊':'suono','💀':'teschio','👣':'passi','🏰':'torre','🔥':'fiamma','📍':'pin','⛪':'chiesa','🌳':'albero','🏠':'casa','🪨':'massi','⭐':'stella','⚠':'attenzione','🔔':'campana','❤':'cuore','🌫':'nebbia','🌙':'luna','🌐':'globo','💾':'salva','📥':'scarica','📋':'copia','🛒':'moneta','🤝':'amici','🚧':'martello','🎡':'trifoglio','⬆':'freccia','🎁':'scrigno','💥':'fiamma','👍':'ok','🦅':'freccia','🗺':'mappa','🎉':'stella','🏅':'coppa','🔑':'lucchetto','🐎':'cavallo','🗡':'spada','⚡':'fiamma','🌾':'albero','🍞':'castagna','🪵':'albero','👑':'coppa','🏳':'bandiera','🚩':'bandiera','⛰':'rupe'};
   const RX = /(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B06}])\u{FE0F}?/gu, TEST = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B06}]/u, TIENI = /[✕★☆]/u, NO = 'script,style,textarea,input,select,option,svg,canvas,title,[contenteditable]';
   const cache = {}; const icona = k => { if (!cache[k]){ const t = document.createElement('template'); try { t.innerHTML = TB.ico(k, 2); } catch(e){ return null; } const im = t.content.firstElementChild; if (!im) return null; im.classList.add('emo'); im.alt = ''; cache[k] = im; } return cache[k].cloneNode(); };
   const conv = n => { const t = n.nodeValue; if (!t || !TEST.test(t)) return; const p = n.parentElement; if (!p || p.closest(NO)) return;
