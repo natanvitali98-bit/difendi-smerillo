@@ -3261,7 +3261,8 @@ const BESTIARIO = [
   ['cavaliere_nero','Cavaliere Nero','Capo dell’ondata 10. Ferito a metà chiama tre fanti.'],
   ['ombra_del_lago','Re della Nebbia','Il capo finale. Grande, lento, corazzato. Evoca le fate.'],
 ];
-const ONDATE = 12;
+const ONDATE = 8; // erano 12: la partita durava troppo e quasi tutti uscivano prima della fine
+const ONDA12 = n => Math.round(1 + (n - 1)*11/(ONDATE - 1)); // a che punto della vecchia scala di 12 corrisponde l'ondata n
 // missioni della difesa in tempo reale: la 2 si apre vincendo la 1
 let CMIS = 1;
 const CMISSIONI = {
@@ -3372,14 +3373,14 @@ const EVENTI = [
   {nome:'Fossili nella Fessa', desc:'Oggi spuntano molti più fossili da raccogliere.', fossili:3},
 ];
 const NESSUNO = {nome:'', desc:''};
-function componiOndata(n){
+function componiOndata(nv){ const n = ONDA12(nv);
   let budget = Math.round(9.5 * Math.pow(1.18, n-1) * (S.ev.budget || 1) * (S.miss >= 2 ? 1.05 : 1));
   const disp = (S.miss >= 2 ? POOL2 : POOL).filter(e => e[2] <= n), lista = [];
   while (budget > 0){ const acq = disp.filter(e => e[1] <= budget); if (!acq.length) break; const s = pesato(acq); lista.push(s[0]); budget -= s[1]; }
   if (S.ev.stormo){ let b2 = budget + lista.length*2; lista.length = 0; while (b2 >= 2){ if (n >= 6 && Math.random() < .35 && b2 >= 5){ lista.push('fata_sibillina'); b2 -= 5; } else { lista.push('corvo_nebbia'); b2 -= 2; } } }
   shuffle(lista);
-  if (S.miss >= 2){ if (n === ONDATE) lista.push('cavaliere', 'cavaliere_nero', 'cavaliere'); else if (n === 9) lista.push('lupo_della_rocca'); else if (n === 6) lista.push('cavaliere'); else if (n === 10) lista.push('cavaliere', 'cavaliere'); return lista; }
-  if (n === ONDATE) lista.push('ombra_del_lago'); else if (n === 10) lista.push('cavaliere_nero'); else if (n % 5 === 0) lista.push('lupo_della_rocca');
+  if (S.miss >= 2){ if (nv === ONDATE) lista.push('cavaliere', 'cavaliere_nero', 'cavaliere'); else if (nv === 6) lista.push('lupo_della_rocca'); else if (nv === 4) lista.push('cavaliere'); else if (nv === 7) lista.push('cavaliere', 'cavaliere'); return lista; }
+  if (nv === ONDATE) lista.push('ombra_del_lago'); else if (nv === 7) lista.push('cavaliere_nero'); else if (nv === 4) lista.push('lupo_della_rocca');
   return lista;
 }
 
@@ -4370,7 +4371,8 @@ function genera(id, from, via){
   if (from) Object.assign(x, {via:from.via, e:from.e, n:from.n, z:from.z, seg:from.seg, prog:from.prog});
   else { const v = via !== undefined ? via : (S.vieAttive.length ? S.vieAttive[Math.floor(Math.random()*S.vieAttive.length)] : 1), p0 = VIEZ[v][0]; Object.assign(x, {via:v, e:p0[0], n:p0[1], z:p0[2], seg:1, prog:0}); }
   S.nemici.push(x);
-  if (d.boss && !from){ S.shake = Math.max(S.shake, 5); try { SUONI.suona('boss'); } catch(e){}  S.banner = {t:0, titolo:'Arriva: ' + (BESTIARIO.find(q => q[0] === id) || [0,id])[1] + '!', testo:(BESTIARIO.find(q => q[0] === id) || [0,0,''])[2]}; }
+  if (d.boss && !from){ S.shake = Math.max(S.shake, 5); try { SUONI.suona('boss'); } catch(e){}  const BB = BESTIARIO.find(q => q[0] === id) || [0, id, ''], CB = {cavaliere_nero:['#ff4d4d', '#3a0a0a'], lupo_della_rocca:['#9fc3ff', '#1a2a4a'], ombra_del_lago:['#c08cff', '#2a1050']}[id] || ['#ff9a3a', '#4a2200'];
+    try { window.EPICO_.capo(SPR[id], BB[1], BB[2], CB[0], CB[1]); } catch(e){ S.banner = {t:0, titolo:'Arriva: ' + BB[1] + '!', testo:BB[2]}; } }
 }
 // particelle: scintille, fumo, polvere, piume
 function scoppio(e, n, z, quante, colori, vel, vita, grav){
@@ -4616,7 +4618,7 @@ function limita(){
 function fit(){
   const r = $('#stage').getBoundingClientRect(); dpr = Math.min(ORIZ ? 1.5 : 2, window.devicePixelRatio || 1); SW = r.width; SH = r.height; // a tutto schermo sul telefono: un po' meno pixel, più fluido
   cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cv.style.width = r.width+'px'; cv.style.height = r.height+'px';
-  if (primo){ primo = false; scale = Math.max(SW/330, SH/430); const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
+  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
   limita();
 }
 // da dove arrivano i nemici: un cartello rosso grande su ogni ingresso, con quanti ne arrivano.
@@ -5625,7 +5627,7 @@ function vittoria(){ S.fine = true; const e = $('#end'); try { RITORNO.partita('
   const rec = leggiRecord(), vecchio = rec[RK(S.diff)], nuovo = !vecchio || !vecchio.stelle || stelle > vecchio.stelle;
   if (nuovo){ rec[RK(S.diff)] = {stelle, ondata: ONDATE}; scriviRecord(rec); }
   const apre2 = S.miss !== 2 && nuovo && !Object.keys(DIFF).some(d => d !== S.diff && rec[d] && rec[d].stelle);
-  e.innerHTML = `<div class="dlg box"><span class="kicker">Missione ${S.miss || 1} · 12 ondate respinte · ${DIFF[S.diff].nome}</span><h2>${(CMISSIONI[S.miss] || {}).salvo || 'Smerillo è salva!'}</h2><div class="stelle">${'★'.repeat(stelle)}${'☆'.repeat(3-stelle)}</div><p>${S.miss >= 2 ? 'Il Cavaliere Nero è tornato alla Rocca.' : 'Il Re della Nebbia è tornato giù nella valle.'} Resistenza rimasta: ${S.vite} su ${S.viteMax}.${stelle < 3 ? ' Per 3 stelle non devi perdere quasi niente.' : ''}${nuovo ? ' Nuovo record!' : ''}</p>${apre2 ? '<p class="olavv">🔓 Hai aperto la <b>Missione 2: L’assalto della Rocca</b>!</p><button class="big" id="eM2">Gioca la Missione 2</button>' : ''}<button class="big ${apre2 ? 'alt' : ''}" id="eAgain">Gioca di nuovo</button><button class="big alt" id="eMenu">Le missioni</button></div>`;
+  e.innerHTML = `<div class="dlg box"><span class="kicker">Missione ${S.miss || 1} · ${ONDATE} ondate respinte · ${DIFF[S.diff].nome}</span><h2>${(CMISSIONI[S.miss] || {}).salvo || 'Smerillo è salva!'}</h2><div class="stelle">${'★'.repeat(stelle)}${'☆'.repeat(3-stelle)}</div><p>${S.miss >= 2 ? 'Il Cavaliere Nero è tornato alla Rocca.' : 'Il Re della Nebbia è tornato giù nella valle.'} Resistenza rimasta: ${S.vite} su ${S.viteMax}.${stelle < 3 ? ' Per 3 stelle non devi perdere quasi niente.' : ''}${nuovo ? ' Nuovo record!' : ''}</p>${apre2 ? '<p class="olavv">🔓 Hai aperto la <b>Missione 2: L’assalto della Rocca</b>!</p><button class="big" id="eM2">Gioca la Missione 2</button>' : ''}<button class="big ${apre2 ? 'alt' : ''}" id="eAgain">Gioca di nuovo</button><button class="big alt" id="eMenu">Le missioni</button></div>`;
   const m2 = e.querySelector('#eM2'); if (m2) m2.onclick = () => { e.hidden = true; CMIS = 2; nuovaPartita(); };
   e.querySelector('#eMenu').onclick = () => { e.hidden = true; mostraMenu('cmis'); };
   e.hidden = false; vestiFineRT(e, true, stelle); e.querySelector('#eAgain').onclick = () => { e.hidden = true; nuovaPartita(); }; }
@@ -6137,11 +6139,12 @@ const EPICO = (() => {
     (document.getElementById('tb') || document.body).append(b); setTimeout(() => b.remove(), calma() ? 1400 : 1900); }
   // annuncio di un capo: il capo in pixel art sbatte giù sul colpo, poi "ARRIVA" e il nome, poi esce veloce (circa 2,2 s, non blocca la partita)
   function capo(img, nome, sotto = '', col = '#ff4d4d', scuro = '#3a0a0a'){
-    const host = document.getElementById('tb') || document.body; host.querySelectorAll('.capo').forEach(x => x.remove());
+    const tbH = document.getElementById('tb'), host = tbH && !tbH.hidden ? tbH : document.body; document.querySelectorAll('.capo').forEach(x => x.remove());
     const b = document.createElement('div'); b.className = 'capo'; b.style.setProperty('--cc', col); b.style.setProperty('--cd', scuro);
     b.innerHTML = `<div class="capo-velo"></div><div class="capo-raggi"></div><div class="capo-bar su"></div><div class="capo-bar giu"></div><div class="capo-corpo" style="position:relative;display:flex;flex-direction:column;align-items:center"><div class="capo-ombra"></div><span class="capo-k">ARRIVA</span><b class="capo-n">${nome}</b>${sotto ? '<span class="capo-s">' + sotto + '</span>' : ''}</div><div class="capo-fl"></div>`;
     const corpo = b.querySelector('.capo-corpo');
     if (img){ const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); c.className = 'capo-pg'; corpo.prepend(c); }
+    if (host === document.body){ b.style.position = 'fixed'; b.style.zIndex = '9000'; }
     host.append(b);
     const $ = q => b.querySelector(q), pg = $('.capo-pg'), D = 2200;
     if (calma()){ b.animate([{opacity:0}, {opacity:1, offset:.12}, {opacity:1, offset:.85}, {opacity:0}], {duration:1800, fill:'both'}).onfinish = () => b.remove(); return; }
@@ -6166,6 +6169,7 @@ const EPICO = (() => {
   }
   return {coriandoli, banner, capo};
 })();
+window.EPICO_ = EPICO; /* serve anche al tempo reale, che sta fuori da questo blocco */
 let ARRIVO = new Set(), M = MISSIONI[0], MI = 0, NODI = {}, ARCHI = [], ADJ = {}, VIA = {}, DISTP = {}, NEXT = {}, META = 'porta';
 function caricaMissione(i){
   if (typeof i === 'object'){ MI = -1; M = i; } else { MI = i; M = MISSIONI[i]; } META = M.meta; ARCHI = M.archi; const SMA = M.luogo === 'sm', AZ = SMA ? SM.alt : M.luogo === 'ce' ? CE.alt : altB; NODI = {}; ADJ = {}; VIA = {}; DISTP = {[META]:0}; NEXT = {};
