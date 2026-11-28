@@ -5328,8 +5328,8 @@ function CARICA(fn, testo, ev){
       v.animate([{transform:'translateY(0)', easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'translateY(2.5%)', offset:.22, easing:'cubic-bezier(.55,0,.85,.35)'}, {transform:'translateY(-114%)'}], {duration:540, delay:40, fill:'forwards'}).onfinish = () => v.remove(); }, 130); }; // lo stendardo risale e scopre la partita
   // aspetta che le immagini si muovano lisce: 12 fotogrammi di fila sotto i 34 ms (al massimo 7 secondi)
   const aspetta = () => { const t0 = performance.now(); tMin = t0 + 550; let ult = t0, buoni = 0;
-    const giro = now => { if (fine) return; const dt = now - ult; ult = now; buoni = dt < 34 ? buoni + 1 : 0; const t = now - t0;
-      if ((now > tMin && buoni >= 12) || t > 7000) chiudi(); else requestAnimationFrame(giro); };
+    const giro = now => { if (fine) return; const dt = now - ult; ult = now; buoni = dt < 50 ? buoni + 1 : 0; const t = now - t0; /* prima: 12 fotogrammi sotto 34 ms o 7 secondi; su PC e telefoni lenti si aspettava sempre 7 s */
+      if ((now > tMin && buoni >= 6) || t > 2500) chiudi(); else requestAnimationFrame(giro); };
     requestAnimationFrame(giro); };
   const vai = () => { v.classList.add('ld2-vedi'); requestAnimationFrame(() => requestAnimationFrame(() => { try { fn(); } catch(e){ console.error(e); } aspetta(); })); };
   if (lento || !v.animate){ v.style.clipPath = 'none'; vai(); return; }
