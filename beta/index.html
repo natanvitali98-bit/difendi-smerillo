@@ -8392,7 +8392,7 @@ const missPronte = () => { try { leggiCas(); return CAS ? missDaRitirare() : 0; 
 // la cronaca della partita: i fatti importanti, scritti come in un libro
 function cron(txt, imp = 1){ if (!S || S.sim) return; S.cron = S.cron || []; S.cron.push({t:S.turno, txt, imp}); }
 let S = null, attivo = false, root = null, cv = null, ctx = null, dpr = 1, W = 0, H = 0;
-let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
+let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], BAND = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
 const rnd = Math.random;
 const pk = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 const el = id => document.getElementById(id);
@@ -9036,6 +9036,16 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
   for (let i = TAPS.length - 1; i >= 0; i--){ const p = TAPS[i]; p.t += dt; if (p.t > .45){ TAPS.splice(i, 1); continue; } const k = p.t/.45, r = 6 + k*26, a = 1 - k; ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeRect(Math.round(p.x - r), Math.round(p.y - r*.75), Math.round(r*2), Math.round(r*1.5)); ctx.strokeStyle = '#141433'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(p.x - r) - 2, Math.round(p.y - r*.75) - 2, Math.round(r*2) + 4, Math.round(r*1.5) + 4); ctx.globalAlpha = 1; }
   for (let i = FLASH.length - 1; i >= 0; i--){ const f = FLASH[i]; if (!f.t && TERRE[f.a]){ const T = TERRE[f.a]; spruzzo(T.x, T.y, 22, [f.col, '#ffd03a', '#fff', '#c8b898'], 90, 70, .9, 4); } f.t += dt; const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), r = 10 + f.t*80;
     ctx.strokeStyle = f.col; ctx.globalAlpha = Math.max(0, 1 - f.t/.6); ctx.lineWidth = 4; ctx.strokeRect(sx - r, sy - r*.7, r*2, r*1.4); ctx.globalAlpha = 1; if (f.t > .6) FLASH.splice(i, 1); }
+  // terra conquistata: una bandiera del tuo colore cade dal cielo, si pianta con un rimbalzo e sventola; sopra sale la scritta "Tua!"
+  for (let i = BAND.length - 1; i >= 0; i--){ const f = BAND[i]; f.t += dt; if (!TERRE[f.a] || f.t > 2.4){ BAND.splice(i, 1); continue; }
+    const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0), al = q > 2 ? 1 - (q - 2)/.4 : 1, P = 3;
+    ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.translate(Math.round(sx), Math.round(sy + drop)); ctx.imageSmoothingEnabled = false;
+    if (q >= .32 && q < .6){ ctx.globalAlpha = Math.max(0, al)*(1 - (q - .32)/.28); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 10 + (q - .32)*120, 4 + (q - .32)*40, 0, 0, 7); ctx.fill(); ctx.globalAlpha = Math.max(0, al); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-2*P, -P, 5*P, P); ctx.fillStyle = '#141433'; ctx.fillRect(-P/2 - 1, -14*P - 1, P + 2, 14*P + 1); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-P/2, -14*P, P, 14*P);
+    for (let c = 0; c < 6; c++){ const w = Math.round(Math.sin(f.t*9 - c*.8)*P*.8); ctx.fillStyle = '#141433'; ctx.fillRect(P/2 + c*P, -14*P - 1 + w, P, 5*P + 2); ctx.fillStyle = c % 2 ? f.col : f.col; ctx.fillRect(P/2 + c*P, -14*P + w, P, 5*P); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(P/2 + c*P, -14*P + w, P, P); }
+    if (q > .45){ const tq = Math.min(1, (q - .45)/.25), up = (q - .45)*14; ctx.font = '400 20px "Lilita One", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const sc = tq < 1 ? .6 + .5*Math.sin(tq*Math.PI/2) + (1 - tq)*.0 : 1;
+      ctx.save(); ctx.translate(0, -18*P - 8 - up); ctx.scale(sc, sc); ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText('Tua!', 0, 0); ctx.fillStyle = '#ffd03a'; ctx.fillText('Tua!', 0, 0); ctx.restore(); }
+    ctx.restore(); }
 }
 // le ombre delle nuvole che passano piano sulla mappa
 const NUV = [[0, 300, 260, 1], [500, 900, 340, .8], [1100, 200, 220, 1.2], [300, 1400, 300, .9], [900, 1600, 260, 1.1], [1400, 1100, 320, .7]];
@@ -9813,14 +9823,14 @@ function attaccaIo(da, t, n, cap){ const prima = JSON.parse(JSON.stringify(S.ter
   let missOk = null; if (r.vinto && own){ const i = (S.missioni || []).findIndex(mi => mi.contro === own); if (i >= 0){ const mi = S.missioni.splice(i, 1)[0]; setAmic(S.io, mi.f, amic(S.io, mi.f) + 25); S.rep[S.io] = Math.min(100, rep(S.io) + 6); S.fz[S.io].monete += 10; missOk = mi.f; } }
   if (vivi().length === 1) S.fine = 'vinto'; if (S.mp) mpAttacco(da, t, own, r, trad); salva();
   prima[da].sold -= n; VISTA = prima; GIOCA = {ev:[], i:0, dopo(){}, testo:'I tuoi soldati vanno all’attacco…'}; modo = null; aggiornaUI(); suona('carica1'); inquadra(da, t);
-  ANIM.push({pts: stradaVerso(da, t), t:0, dur:.8, col:FZ[S.io].col, fine: () => { FLASH.push({a:t, t:0, col: r.vinto ? FZ[S.io].col : '#f8f8f0'}); suona(r.vinto ? 'boom' : 'tonfo'); VISTA = null; tintKey = '';
+  ANIM.push({pts: stradaVerso(da, t), t:0, dur:.8, col:FZ[S.io].col, fine: () => { FLASH.push({a:t, t:0, col: r.vinto ? FZ[S.io].col : '#f8f8f0'}); if (r.vinto) BAND.push({a:t, t:0, col:FZ[S.io].col}); suona(r.vinto ? 'boom' : 'tonfo'); VISTA = null; tintKey = '';
     setTimeout(() => { GIOCA = null; sel = r.vinto ? t : da; aggiornaUI();
       const o = ov(`<div class="dlg box cq-dlg cq-esito ${r.vinto ? 'ok' : 'no'}"><span class="kicker">${trad ? 'Tradimento' : 'Battaglia'} · ${TERRE[t].nome}</span><h2>${r.vinto ? (r.borgo && own ? FZ[own].nome + ' è tuo!' : 'Conquistata!') : 'Respinti!'}</h2>
         <div class="cq-sold" style="--cc:${FZ[S.io].col}">${soldatini(n - r.persiA, n)}</div>
         <p>${r.vinto ? `Hai perso ${sol(r.persiA)} su ${n}. ${n - r.persiA === 1 ? '1 resta' : (n - r.persiA) + ' restano'} a guardia di ${TERRE[t].nome}.` : `Hai perso ${sol(r.persiA)} su ${n}. ${r.persiD ? `Anche loro ne hanno persi ${r.persiD}.` : ''} ${n - r.persiA ? (n - r.persiA === 1 ? '1 è tornato indietro.' : `${n - r.persiA} sono tornati indietro.`) : ''}`}</p>
         ${r.vinto && r.borgo && own ? `<p>${FZ[own].nome} è fuori dal gioco: le sue terre ora sono tue.</p>` : ''}${missOk ? `<p class="cq-ok">Missione compiuta: ${FZ[missOk].corto} ti ringrazia e ti dà 10 monete.</p>` : ''}${trad ? '<p class="cq-warn">Hai tradito: la tua reputazione è crollata.</p>' : ''}${r.dn ? `<p class="cq-warn">${ico('fiamma', 2)} ${dn2(r.dn, t)}</p>` : ''}${rc ? capCard(rc.c, `<span class="cq-capr"><b>+${rc.xp} esperienza</b>${rc.su ? ' · <b class="cq-nuovo">nuovo livello!</b>' : ''}${rc.bott.map(x => ' · ' + x).join('')}${rc.ferito ? ' · <b class="cq-nuovo">è ferito: riposa 2 stagioni</b>' : ''}${rc.morto ? ' · <b class="cq-morto">è caduto in battaglia: non tornerà più</b>' : ''}</span>`) : ''}${SERIO() ? '' : `<p class="cq-nota">La probabilità era ${Math.round(r.p*100)}%.</p>`}
         <button class="big" id="cqOk">${rc && rc.su ? 'Scegli la nuova abilità' : 'Continua'}</button></div>`, false);
-      o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, 450); }}); }
+      o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, r.vinto ? 1500 : 450); /* prima si vede la bandiera piantata, poi il riepilogo */ }}); }
 function soldatini(vivi, tot){ let h = ''; for (let i = 0; i < Math.min(tot, 24); i++) h += `<span class="${i < vivi ? '' : 'caduto'}"></span>`; return h; }
 // il mercato: cibo e legna che avanzano diventano monete. Più vendi nella stessa stagione, meno ti pagano
 const prezzoMerc = () => { const v = S.mercT === S.turno ? (S.mercN || 0) : 0; return Math.max(1, 4 - Math.floor(v/2)); };
