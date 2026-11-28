@@ -20,8 +20,8 @@ TESTA = r'''<script>
 /* ===== versione per i portali di giochi ===== */
 window.CG_BUILD = true; window.GD_BUILD = true;
 (() => {
-  // al server vanno solo il multiplayer (stanze) e il conteggio anonimo delle visite; account, classifiche, diario e aggiornamenti restano spenti
-  const permesso = u => /supabase\.co\/rest\/v1\/rpc\/(ds_stanza_[a-z_]+|ds_traccia)$/.test(u);
+  // sui portali funzionano anche account (facoltativo) e classifica; restano spenti solo gli aggiornamenti automatici e i link esterni
+  const permesso = u => /supabase\.co\/rest\/v1\/rpc\//.test(u);
   const blocca = u => { u = String(u); return permesso(u) ? false : /supabase\.co|version\.json|unpkg\.com|jsdelivr\.net|github\.io/.test(u); };
   const f0 = window.fetch.bind(window);
   window.fetch = (u, o) => blocca(u && u.url || u) ? Promise.resolve(new Response('null', {status: 503, headers: {'Content-Type': 'application/json'}})) : f0(u, o);
@@ -31,7 +31,7 @@ window.CG_BUILD = true; window.GD_BUILD = true;
 </script>
 <style id="cgNascondi">
 /* parti che non servono sui portali */
-.cr-tab[data-tab="classifica"], #pfAcc, .fd-inv, .st-cond, .cl-card, #hmProf .pf-acc, [onclick*="privacy"], .acc-priv, #amInv { display: none !important; }
+.fd-inv, .st-cond, [onclick*="privacy"], .acc-priv, #amInv { display: none !important; }
 </style>
 '''
 sost('<meta charset="utf-8">', '<meta charset="utf-8">\n' + TESTA)
@@ -43,11 +43,10 @@ sost("else { try { ACC.cancello(ld, () => { if (uscito) return; uscito = true; c
      "else { if (via){ via.hidden = false; via.onclick = esci; } else esci(); }")
 # 2) nessun obbligo di creare l'account, nessuna finestra account
 sost("function devRegistrarsi(){ try { if (ACC.account) return false; }", "function devRegistrarsi(){ if (window.CG_BUILD) return false; try { if (ACC.account) return false; }")
-sost("  function apri(tab, op = {}){ if (provaAttiva()){", "  function apri(tab, op = {}){ if (window.CG_BUILD) return; if (provaAttiva()){")
 # 3) menu: niente schede Amici e Classifica
-sost("['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]];", "['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]].filter(x => !window.CG_BUILD || x[0] !== 'classifica');")
+# menu: Amici e Classifica restano (la classifica funziona anche dai portali)
+sost("const rete = () => /github\\.io$/.test(location.hostname) ||", "const rete = () => !!window.CG_BUILD || /github\\.io$/.test(location.hostname) ||")
 
-sost("pgs = [...c.querySelectorAll('.cr-pg')];", "pgs = [...c.querySelectorAll('.cr-pg')].filter(p => !window.CG_BUILD || p.dataset.tab !== 'classifica' || (p.remove(), false));")
 
 # 4) conteggio delle visite da CrazyGames (anonimo: un numero a caso per dispositivo, nessun dato personale)
 sost("const DA = (() => { const m = /[?&]da=", "const DA = (() => { if (window.CG_BUILD) return window.PORTALE || 'portale'; const m = /[?&]da=")
@@ -69,7 +68,7 @@ window.cgPrivacy = () => {
   const T = it ? {
     t: 'Privacy', agg: 'Ultimo aggiornamento: 23 novembre 2026',
     p: [['Chi è il responsabile', 'Natan Vitali, che ha creato il gioco. Per domande o richieste: Instagram <b>@smerillo_portal</b>.'],
-        ['Progressi', 'I progressi e le impostazioni si salvano solo sul tuo dispositivo.'],
+        ['Progressi e account', 'I progressi si salvano sul tuo dispositivo. Se crei un account (facoltativo), il nome che scegli e i progressi si salvano anche sul nostro server, per non perderli e per la classifica. Puoi cancellarlo quando vuoi.'],
         ['Statistiche anonime', 'Contiamo le visite in modo anonimo: un codice casuale creato dal dispositivo, quando apri il gioco, le partite giocate, i passi della guida, la larghezza dello schermo e da quale sito di giochi arrivi (@@NOMEP@@). Niente nome. Le teniamo sul nostro server (Supabase, Francoforte, UE) al massimo 24 mesi, per capire cosa migliorare.'],
         ['Partite con gli amici', 'Solo quando giochi online con il codice stanza, le mosse passano dal nostro server, legate solo al codice della stanza. Si cancellano da sole dopo alcune ore.'],
         ['Cosa non facciamo', 'Non chiediamo email, telefono, età o posizione. Non vendiamo né regaliamo dati a nessuno. Il gioco non mostra pubblicità.'],
@@ -77,7 +76,7 @@ window.cgPrivacy = () => {
     ok: 'Chiudi' } : {
     t: 'Privacy', agg: 'Last updated: 23 November 2026',
     p: [['Who is responsible', 'Natan Vitali, who made the game. For questions or requests: Instagram <b>@smerillo_portal</b>.'],
-        ['Progress', 'Your progress and settings are saved only on your device.'],
+        ['Progress and account', 'Progress is saved on your device. If you create an account (optional), the name you choose and your progress are also saved on our server, so you don\\'t lose them and for the leaderboard. You can delete it any time.'],
         ['Anonymous statistics', 'We count visits anonymously: a random code created by your device, when you open the game, matches played, guide steps, screen width and which game site you came from (@@NOMEP@@). No name. We keep them on our server (Supabase, Frankfurt, EU) for at most 24 months, to understand what to improve.'],
         ['Playing with friends', 'Only when you play online with a room code, the moves pass through our server, linked only to the room code. They are deleted automatically after a few hours.'],
         ['What we don\\'t do', 'We don\\'t ask for email, phone, age or location. We don\\'t sell or give data to anyone. The game shows no ads.'],
