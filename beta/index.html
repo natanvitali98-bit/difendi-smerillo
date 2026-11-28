@@ -2136,6 +2136,13 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 @keyframes gpLuce{0%,78%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(610%) skewX(-18deg)}}
 .gp-tile.sf{position:relative}
 .gp-tile.sf.nov::after{content:'';position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#e04830;border:3px solid #141433}
+/* sfida del giorno da fare: cartellino NUOVA! che oscilla e bordo che pulsa piano */
+.gp-tile.sf.nov{position:relative;animation:sfPulsa 2.2s ease-in-out infinite}
+.gp-tile.sf.nov::after{display:none}
+.sf-tag{position:absolute;top:-11px;right:-6px;z-index:2;font-style:normal;font-family:var(--f-big),sans-serif;font-size:13px;letter-spacing:.5px;color:#fff;background:#e04830;border:2px solid #141433;border-radius:8px;padding:2px 7px;box-shadow:0 3px 0 #141433;transform-origin:50% 100%;animation:sfTag 2.2s ease-in-out infinite}
+@keyframes sfPulsa{0%,100%{box-shadow:0 0 0 0 rgba(224,72,48,0),0 4px 0 var(--linea,#141433)}50%{box-shadow:0 0 0 4px rgba(224,72,48,.55),0 4px 0 var(--linea,#141433)}}
+@keyframes sfTag{0%,70%,100%{transform:rotate(-4deg)}78%{transform:rotate(6deg) scale(1.08)}86%{transform:rotate(-8deg)}93%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion: reduce){ .gp-tile.sf.nov,.sf-tag{animation:none} }
 .gp-tile.sf.fatta{opacity:.75}
 .gp-tile small{white-space:nowrap}
 
@@ -5387,7 +5394,7 @@ function mostraMenu(pannello){
           </section>
           <div class="gp-row">
             <button class="gp-tile" id="tMis">${TB.ico('mappa', 3)}<span><b>Mappa</b><small>tutte le missioni</small></span></button>
-            ${(() => { let fatta = false; try { fatta = TB.riepilogo().sfida.fatta; } catch(e){} return `<button class="gp-tile sf ${fatta ? 'fatta' : 'nov'}" id="tSfida">${TB.ico('calendario', 3)}<span><b>Sfida</b><small>${fatta ? 'fatta, domani' : 'nuova oggi'}</small></span></button>`; })()}
+            ${(() => { let fatta = false; try { fatta = TB.riepilogo().sfida.fatta; } catch(e){} return `<button class="gp-tile sf ${fatta ? 'fatta' : 'nov'}" id="tSfida">${fatta ? '' : '<i class="sf-tag">NUOVA!</i>'}${TB.ico('calendario', 3)}<span><b>Sfida</b><small>${fatta ? 'nuova tra ' + Math.max(1, 24 - new Date().getHours()) + ' h' : 'di oggi · gioca!'}</small></span></button>`; })()}
             ${TB.eventoAttivo() ? `<button class="gp-tile ev" id="tEv">${TB.ico('castagna', 3)}<span><b>Castagnata</b><small>${(() => { const g = Math.max(0, Math.ceil((new Date(2026, 10, 15, 23, 59) - Date.now()) / 864e5)); return g <= 1 ? 'ultimo giorno' : 'ancora ' + g + ' giorni'; })()}</small></span></button>` : ''}
           </div>
         </section>
