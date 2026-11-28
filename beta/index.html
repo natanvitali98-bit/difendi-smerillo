@@ -1020,6 +1020,7 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 /* fase carte: sfondo scuro e neutro, poi il colore della carta appena girata; lo scrigno e i raggi dello scrigno spariscono */
 .scr-stage.carte{background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--cc,#2a2f6a) 42%,#0d0d22) 0%,#0b0b1e 55%,#05050f 100%)!important;transition:background .3s}
 .scr-stage.carte .scr-raggi{opacity:0!important}
+.scr-stage.carte .scr-tit{opacity:0;transform:translateY(-16px);transition:opacity .3s,transform .3s} /* durante le carte il titolo sparisce: sugli schermi piccoli la scritta RARO! ci finiva sopra */
 .scr-stage.carte::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 20%,rgba(0,0,0,var(--buio,0)) 75%);opacity:0;transition:opacity .2s;z-index:7}
 .scr-stage.carte.buio::after{opacity:1}
 /* carica: luce dai bordi del dorso che cresce a ogni tocco */
