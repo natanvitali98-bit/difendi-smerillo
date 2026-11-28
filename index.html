@@ -2136,6 +2136,13 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 @keyframes gpLuce{0%,78%{transform:translateX(0) skewX(-18deg)}100%{transform:translateX(610%) skewX(-18deg)}}
 .gp-tile.sf{position:relative}
 .gp-tile.sf.nov::after{content:'';position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#e04830;border:3px solid #141433}
+/* sfida del giorno da fare: cartellino NUOVA! che oscilla e bordo che pulsa piano */
+.gp-tile.sf.nov{position:relative;animation:sfPulsa 2.2s ease-in-out infinite}
+.gp-tile.sf.nov::after{display:none}
+.sf-tag{position:absolute;top:-11px;right:-6px;z-index:2;font-style:normal;font-family:var(--f-big),sans-serif;font-size:13px;letter-spacing:.5px;color:#fff;background:#e04830;border:2px solid #141433;border-radius:8px;padding:2px 7px;box-shadow:0 3px 0 #141433;transform-origin:50% 100%;animation:sfTag 2.2s ease-in-out infinite}
+@keyframes sfPulsa{0%,100%{box-shadow:0 0 0 0 rgba(224,72,48,0),0 4px 0 var(--linea,#141433)}50%{box-shadow:0 0 0 4px rgba(224,72,48,.55),0 4px 0 var(--linea,#141433)}}
+@keyframes sfTag{0%,70%,100%{transform:rotate(-4deg)}78%{transform:rotate(6deg) scale(1.08)}86%{transform:rotate(-8deg)}93%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion: reduce){ .gp-tile.sf.nov,.sf-tag{animation:none} }
 .gp-tile.sf.fatta{opacity:.75}
 .gp-tile small{white-space:nowrap}
 
@@ -3261,7 +3268,8 @@ const BESTIARIO = [
   ['cavaliere_nero','Cavaliere Nero','Capo dell’ondata 10. Ferito a metà chiama tre fanti.'],
   ['ombra_del_lago','Re della Nebbia','Il capo finale. Grande, lento, corazzato. Evoca le fate.'],
 ];
-const ONDATE = 12;
+const ONDATE = 8; // erano 12: la partita durava troppo e quasi tutti uscivano prima della fine
+const ONDA12 = n => Math.round(1 + (n - 1)*11/(ONDATE - 1)); // a che punto della vecchia scala di 12 corrisponde l'ondata n
 // missioni della difesa in tempo reale: la 2 si apre vincendo la 1
 let CMIS = 1;
 const CMISSIONI = {
@@ -3372,14 +3380,14 @@ const EVENTI = [
   {nome:'Fossili nella Fessa', desc:'Oggi spuntano molti più fossili da raccogliere.', fossili:3},
 ];
 const NESSUNO = {nome:'', desc:''};
-function componiOndata(n){
+function componiOndata(nv){ const n = ONDA12(nv);
   let budget = Math.round(9.5 * Math.pow(1.18, n-1) * (S.ev.budget || 1) * (S.miss >= 2 ? 1.05 : 1));
   const disp = (S.miss >= 2 ? POOL2 : POOL).filter(e => e[2] <= n), lista = [];
   while (budget > 0){ const acq = disp.filter(e => e[1] <= budget); if (!acq.length) break; const s = pesato(acq); lista.push(s[0]); budget -= s[1]; }
   if (S.ev.stormo){ let b2 = budget + lista.length*2; lista.length = 0; while (b2 >= 2){ if (n >= 6 && Math.random() < .35 && b2 >= 5){ lista.push('fata_sibillina'); b2 -= 5; } else { lista.push('corvo_nebbia'); b2 -= 2; } } }
   shuffle(lista);
-  if (S.miss >= 2){ if (n === ONDATE) lista.push('cavaliere', 'cavaliere_nero', 'cavaliere'); else if (n === 9) lista.push('lupo_della_rocca'); else if (n === 6) lista.push('cavaliere'); else if (n === 10) lista.push('cavaliere', 'cavaliere'); return lista; }
-  if (n === ONDATE) lista.push('ombra_del_lago'); else if (n === 10) lista.push('cavaliere_nero'); else if (n % 5 === 0) lista.push('lupo_della_rocca');
+  if (S.miss >= 2){ if (nv === ONDATE) lista.push('cavaliere', 'cavaliere_nero', 'cavaliere'); else if (nv === 6) lista.push('lupo_della_rocca'); else if (nv === 4) lista.push('cavaliere'); else if (nv === 7) lista.push('cavaliere', 'cavaliere'); return lista; }
+  if (nv === ONDATE) lista.push('ombra_del_lago'); else if (nv === 7) lista.push('cavaliere_nero'); else if (nv === 4) lista.push('lupo_della_rocca');
   return lista;
 }
 
@@ -4370,7 +4378,8 @@ function genera(id, from, via){
   if (from) Object.assign(x, {via:from.via, e:from.e, n:from.n, z:from.z, seg:from.seg, prog:from.prog});
   else { const v = via !== undefined ? via : (S.vieAttive.length ? S.vieAttive[Math.floor(Math.random()*S.vieAttive.length)] : 1), p0 = VIEZ[v][0]; Object.assign(x, {via:v, e:p0[0], n:p0[1], z:p0[2], seg:1, prog:0}); }
   S.nemici.push(x);
-  if (d.boss && !from){ S.shake = Math.max(S.shake, 5); try { SUONI.suona('boss'); } catch(e){}  S.banner = {t:0, titolo:'Arriva: ' + (BESTIARIO.find(q => q[0] === id) || [0,id])[1] + '!', testo:(BESTIARIO.find(q => q[0] === id) || [0,0,''])[2]}; }
+  if (d.boss && !from){ S.shake = Math.max(S.shake, 5); try { SUONI.suona('boss'); } catch(e){}  const BB = BESTIARIO.find(q => q[0] === id) || [0, id, ''], CB = {cavaliere_nero:['#ff4d4d', '#3a0a0a'], lupo_della_rocca:['#9fc3ff', '#1a2a4a'], ombra_del_lago:['#c08cff', '#2a1050']}[id] || ['#ff9a3a', '#4a2200'];
+    try { window.EPICO_.capo(SPR[id], BB[1], BB[2], CB[0], CB[1]); } catch(e){ S.banner = {t:0, titolo:'Arriva: ' + BB[1] + '!', testo:BB[2]}; } }
 }
 // particelle: scintille, fumo, polvere, piume
 function scoppio(e, n, z, quante, colori, vel, vita, grav){
@@ -4616,7 +4625,7 @@ function limita(){
 function fit(){
   const r = $('#stage').getBoundingClientRect(); dpr = Math.min(ORIZ ? 1.5 : 2, window.devicePixelRatio || 1); SW = r.width; SH = r.height; // a tutto schermo sul telefono: un po' meno pixel, più fluido
   cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cv.style.width = r.width+'px'; cv.style.height = r.height+'px';
-  if (primo){ primo = false; scale = Math.max(SW/330, SH/430); const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
+  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
   limita();
 }
 // da dove arrivano i nemici: un cartello rosso grande su ogni ingresso, con quanti ne arrivano.
@@ -5385,7 +5394,7 @@ function mostraMenu(pannello){
           </section>
           <div class="gp-row">
             <button class="gp-tile" id="tMis">${TB.ico('mappa', 3)}<span><b>Mappa</b><small>tutte le missioni</small></span></button>
-            ${(() => { let fatta = false; try { fatta = TB.riepilogo().sfida.fatta; } catch(e){} return `<button class="gp-tile sf ${fatta ? 'fatta' : 'nov'}" id="tSfida">${TB.ico('calendario', 3)}<span><b>Sfida</b><small>${fatta ? 'fatta, domani' : 'nuova oggi'}</small></span></button>`; })()}
+            ${(() => { let fatta = false; try { fatta = TB.riepilogo().sfida.fatta; } catch(e){} return `<button class="gp-tile sf ${fatta ? 'fatta' : 'nov'}" id="tSfida">${fatta ? '' : '<i class="sf-tag">NUOVA!</i>'}${TB.ico('calendario', 3)}<span><b>Sfida</b><small>${fatta ? 'nuova tra ' + Math.max(1, 24 - new Date().getHours()) + ' h' : 'di oggi · gioca!'}</small></span></button>`; })()}
             ${TB.eventoAttivo() ? `<button class="gp-tile ev" id="tEv">${TB.ico('castagna', 3)}<span><b>Castagnata</b><small>${(() => { const g = Math.max(0, Math.ceil((new Date(2026, 10, 15, 23, 59) - Date.now()) / 864e5)); return g <= 1 ? 'ultimo giorno' : 'ancora ' + g + ' giorni'; })()}</small></span></button>` : ''}
           </div>
         </section>
@@ -5625,7 +5634,7 @@ function vittoria(){ S.fine = true; const e = $('#end'); try { RITORNO.partita('
   const rec = leggiRecord(), vecchio = rec[RK(S.diff)], nuovo = !vecchio || !vecchio.stelle || stelle > vecchio.stelle;
   if (nuovo){ rec[RK(S.diff)] = {stelle, ondata: ONDATE}; scriviRecord(rec); }
   const apre2 = S.miss !== 2 && nuovo && !Object.keys(DIFF).some(d => d !== S.diff && rec[d] && rec[d].stelle);
-  e.innerHTML = `<div class="dlg box"><span class="kicker">Missione ${S.miss || 1} · 12 ondate respinte · ${DIFF[S.diff].nome}</span><h2>${(CMISSIONI[S.miss] || {}).salvo || 'Smerillo è salva!'}</h2><div class="stelle">${'★'.repeat(stelle)}${'☆'.repeat(3-stelle)}</div><p>${S.miss >= 2 ? 'Il Cavaliere Nero è tornato alla Rocca.' : 'Il Re della Nebbia è tornato giù nella valle.'} Resistenza rimasta: ${S.vite} su ${S.viteMax}.${stelle < 3 ? ' Per 3 stelle non devi perdere quasi niente.' : ''}${nuovo ? ' Nuovo record!' : ''}</p>${apre2 ? '<p class="olavv">🔓 Hai aperto la <b>Missione 2: L’assalto della Rocca</b>!</p><button class="big" id="eM2">Gioca la Missione 2</button>' : ''}<button class="big ${apre2 ? 'alt' : ''}" id="eAgain">Gioca di nuovo</button><button class="big alt" id="eMenu">Le missioni</button></div>`;
+  e.innerHTML = `<div class="dlg box"><span class="kicker">Missione ${S.miss || 1} · ${ONDATE} ondate respinte · ${DIFF[S.diff].nome}</span><h2>${(CMISSIONI[S.miss] || {}).salvo || 'Smerillo è salva!'}</h2><div class="stelle">${'★'.repeat(stelle)}${'☆'.repeat(3-stelle)}</div><p>${S.miss >= 2 ? 'Il Cavaliere Nero è tornato alla Rocca.' : 'Il Re della Nebbia è tornato giù nella valle.'} Resistenza rimasta: ${S.vite} su ${S.viteMax}.${stelle < 3 ? ' Per 3 stelle non devi perdere quasi niente.' : ''}${nuovo ? ' Nuovo record!' : ''}</p>${apre2 ? '<p class="olavv">🔓 Hai aperto la <b>Missione 2: L’assalto della Rocca</b>!</p><button class="big" id="eM2">Gioca la Missione 2</button>' : ''}<button class="big ${apre2 ? 'alt' : ''}" id="eAgain">Gioca di nuovo</button><button class="big alt" id="eMenu">Le missioni</button></div>`;
   const m2 = e.querySelector('#eM2'); if (m2) m2.onclick = () => { e.hidden = true; CMIS = 2; nuovaPartita(); };
   e.querySelector('#eMenu').onclick = () => { e.hidden = true; mostraMenu('cmis'); };
   e.hidden = false; vestiFineRT(e, true, stelle); e.querySelector('#eAgain').onclick = () => { e.hidden = true; nuovaPartita(); }; }
@@ -6137,11 +6146,12 @@ const EPICO = (() => {
     (document.getElementById('tb') || document.body).append(b); setTimeout(() => b.remove(), calma() ? 1400 : 1900); }
   // annuncio di un capo: il capo in pixel art sbatte giù sul colpo, poi "ARRIVA" e il nome, poi esce veloce (circa 2,2 s, non blocca la partita)
   function capo(img, nome, sotto = '', col = '#ff4d4d', scuro = '#3a0a0a'){
-    const host = document.getElementById('tb') || document.body; host.querySelectorAll('.capo').forEach(x => x.remove());
+    const tbH = document.getElementById('tb'), host = tbH && !tbH.hidden ? tbH : document.body; document.querySelectorAll('.capo').forEach(x => x.remove());
     const b = document.createElement('div'); b.className = 'capo'; b.style.setProperty('--cc', col); b.style.setProperty('--cd', scuro);
     b.innerHTML = `<div class="capo-velo"></div><div class="capo-raggi"></div><div class="capo-bar su"></div><div class="capo-bar giu"></div><div class="capo-corpo" style="position:relative;display:flex;flex-direction:column;align-items:center"><div class="capo-ombra"></div><span class="capo-k">ARRIVA</span><b class="capo-n">${nome}</b>${sotto ? '<span class="capo-s">' + sotto + '</span>' : ''}</div><div class="capo-fl"></div>`;
     const corpo = b.querySelector('.capo-corpo');
     if (img){ const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); c.className = 'capo-pg'; corpo.prepend(c); }
+    if (host === document.body){ b.style.position = 'fixed'; b.style.zIndex = '9000'; }
     host.append(b);
     const $ = q => b.querySelector(q), pg = $('.capo-pg'), D = 2200;
     if (calma()){ b.animate([{opacity:0}, {opacity:1, offset:.12}, {opacity:1, offset:.85}, {opacity:0}], {duration:1800, fill:'both'}).onfinish = () => b.remove(); return; }
@@ -6166,6 +6176,7 @@ const EPICO = (() => {
   }
   return {coriandoli, banner, capo};
 })();
+window.EPICO_ = EPICO; /* serve anche al tempo reale, che sta fuori da questo blocco */
 let ARRIVO = new Set(), M = MISSIONI[0], MI = 0, NODI = {}, ARCHI = [], ADJ = {}, VIA = {}, DISTP = {}, NEXT = {}, META = 'porta';
 function caricaMissione(i){
   if (typeof i === 'object'){ MI = -1; M = i; } else { MI = i; M = MISSIONI[i]; } META = M.meta; ARCHI = M.archi; const SMA = M.luogo === 'sm', AZ = SMA ? SM.alt : M.luogo === 'ce' ? CE.alt : altB; NODI = {}; ADJ = {}; VIA = {}; DISTP = {[META]:0}; NEXT = {};
@@ -8388,7 +8399,7 @@ const missPronte = () => { try { leggiCas(); return CAS ? missDaRitirare() : 0; 
 // la cronaca della partita: i fatti importanti, scritti come in un libro
 function cron(txt, imp = 1){ if (!S || S.sim) return; S.cron = S.cron || []; S.cron.push({t:S.turno, txt, imp}); }
 let S = null, attivo = false, root = null, cv = null, ctx = null, dpr = 1, W = 0, H = 0;
-let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
+let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], BAND = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
 const rnd = Math.random;
 const pk = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 const el = id => document.getElementById(id);
@@ -9032,6 +9043,16 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
   for (let i = TAPS.length - 1; i >= 0; i--){ const p = TAPS[i]; p.t += dt; if (p.t > .45){ TAPS.splice(i, 1); continue; } const k = p.t/.45, r = 6 + k*26, a = 1 - k; ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.strokeRect(Math.round(p.x - r), Math.round(p.y - r*.75), Math.round(r*2), Math.round(r*1.5)); ctx.strokeStyle = '#141433'; ctx.lineWidth = 1; ctx.strokeRect(Math.round(p.x - r) - 2, Math.round(p.y - r*.75) - 2, Math.round(r*2) + 4, Math.round(r*1.5) + 4); ctx.globalAlpha = 1; }
   for (let i = FLASH.length - 1; i >= 0; i--){ const f = FLASH[i]; if (!f.t && TERRE[f.a]){ const T = TERRE[f.a]; spruzzo(T.x, T.y, 22, [f.col, '#ffd03a', '#fff', '#c8b898'], 90, 70, .9, 4); } f.t += dt; const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), r = 10 + f.t*80;
     ctx.strokeStyle = f.col; ctx.globalAlpha = Math.max(0, 1 - f.t/.6); ctx.lineWidth = 4; ctx.strokeRect(sx - r, sy - r*.7, r*2, r*1.4); ctx.globalAlpha = 1; if (f.t > .6) FLASH.splice(i, 1); }
+  // terra conquistata: una bandiera del tuo colore cade dal cielo, si pianta con un rimbalzo e sventola; sopra sale la scritta "Tua!"
+  for (let i = BAND.length - 1; i >= 0; i--){ const f = BAND[i]; f.t += dt; if (!TERRE[f.a] || f.t > 2.4){ BAND.splice(i, 1); continue; }
+    const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0), al = q > 2 ? 1 - (q - 2)/.4 : 1, P = 3;
+    ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.translate(Math.round(sx), Math.round(sy + drop)); ctx.imageSmoothingEnabled = false;
+    if (q >= .32 && q < .6){ ctx.globalAlpha = Math.max(0, al)*(1 - (q - .32)/.28); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 10 + (q - .32)*120, 4 + (q - .32)*40, 0, 0, 7); ctx.fill(); ctx.globalAlpha = Math.max(0, al); }
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-2*P, -P, 5*P, P); ctx.fillStyle = '#141433'; ctx.fillRect(-P/2 - 1, -14*P - 1, P + 2, 14*P + 1); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-P/2, -14*P, P, 14*P);
+    for (let c = 0; c < 6; c++){ const w = Math.round(Math.sin(f.t*9 - c*.8)*P*.8); ctx.fillStyle = '#141433'; ctx.fillRect(P/2 + c*P, -14*P - 1 + w, P, 5*P + 2); ctx.fillStyle = c % 2 ? f.col : f.col; ctx.fillRect(P/2 + c*P, -14*P + w, P, 5*P); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(P/2 + c*P, -14*P + w, P, P); }
+    if (q > .45){ const tq = Math.min(1, (q - .45)/.25), up = (q - .45)*14; ctx.font = '400 20px "Lilita One", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const sc = tq < 1 ? .6 + .5*Math.sin(tq*Math.PI/2) + (1 - tq)*.0 : 1;
+      ctx.save(); ctx.translate(0, -18*P - 8 - up); ctx.scale(sc, sc); ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText('Tua!', 0, 0); ctx.fillStyle = '#ffd03a'; ctx.fillText('Tua!', 0, 0); ctx.restore(); }
+    ctx.restore(); }
 }
 // le ombre delle nuvole che passano piano sulla mappa
 const NUV = [[0, 300, 260, 1], [500, 900, 340, .8], [1100, 200, 220, 1.2], [300, 1400, 300, .9], [900, 1600, 260, 1.1], [1400, 1100, 320, .7]];
@@ -9809,14 +9830,14 @@ function attaccaIo(da, t, n, cap){ const prima = JSON.parse(JSON.stringify(S.ter
   let missOk = null; if (r.vinto && own){ const i = (S.missioni || []).findIndex(mi => mi.contro === own); if (i >= 0){ const mi = S.missioni.splice(i, 1)[0]; setAmic(S.io, mi.f, amic(S.io, mi.f) + 25); S.rep[S.io] = Math.min(100, rep(S.io) + 6); S.fz[S.io].monete += 10; missOk = mi.f; } }
   if (vivi().length === 1) S.fine = 'vinto'; if (S.mp) mpAttacco(da, t, own, r, trad); salva();
   prima[da].sold -= n; VISTA = prima; GIOCA = {ev:[], i:0, dopo(){}, testo:'I tuoi soldati vanno all’attacco…'}; modo = null; aggiornaUI(); suona('carica1'); inquadra(da, t);
-  ANIM.push({pts: stradaVerso(da, t), t:0, dur:.8, col:FZ[S.io].col, fine: () => { FLASH.push({a:t, t:0, col: r.vinto ? FZ[S.io].col : '#f8f8f0'}); suona(r.vinto ? 'boom' : 'tonfo'); VISTA = null; tintKey = '';
+  ANIM.push({pts: stradaVerso(da, t), t:0, dur:.8, col:FZ[S.io].col, fine: () => { FLASH.push({a:t, t:0, col: r.vinto ? FZ[S.io].col : '#f8f8f0'}); if (r.vinto) BAND.push({a:t, t:0, col:FZ[S.io].col}); suona(r.vinto ? 'boom' : 'tonfo'); VISTA = null; tintKey = '';
     setTimeout(() => { GIOCA = null; sel = r.vinto ? t : da; aggiornaUI();
       const o = ov(`<div class="dlg box cq-dlg cq-esito ${r.vinto ? 'ok' : 'no'}"><span class="kicker">${trad ? 'Tradimento' : 'Battaglia'} · ${TERRE[t].nome}</span><h2>${r.vinto ? (r.borgo && own ? FZ[own].nome + ' è tuo!' : 'Conquistata!') : 'Respinti!'}</h2>
         <div class="cq-sold" style="--cc:${FZ[S.io].col}">${soldatini(n - r.persiA, n)}</div>
         <p>${r.vinto ? `Hai perso ${sol(r.persiA)} su ${n}. ${n - r.persiA === 1 ? '1 resta' : (n - r.persiA) + ' restano'} a guardia di ${TERRE[t].nome}.` : `Hai perso ${sol(r.persiA)} su ${n}. ${r.persiD ? `Anche loro ne hanno persi ${r.persiD}.` : ''} ${n - r.persiA ? (n - r.persiA === 1 ? '1 è tornato indietro.' : `${n - r.persiA} sono tornati indietro.`) : ''}`}</p>
         ${r.vinto && r.borgo && own ? `<p>${FZ[own].nome} è fuori dal gioco: le sue terre ora sono tue.</p>` : ''}${missOk ? `<p class="cq-ok">Missione compiuta: ${FZ[missOk].corto} ti ringrazia e ti dà 10 monete.</p>` : ''}${trad ? '<p class="cq-warn">Hai tradito: la tua reputazione è crollata.</p>' : ''}${r.dn ? `<p class="cq-warn">${ico('fiamma', 2)} ${dn2(r.dn, t)}</p>` : ''}${rc ? capCard(rc.c, `<span class="cq-capr"><b>+${rc.xp} esperienza</b>${rc.su ? ' · <b class="cq-nuovo">nuovo livello!</b>' : ''}${rc.bott.map(x => ' · ' + x).join('')}${rc.ferito ? ' · <b class="cq-nuovo">è ferito: riposa 2 stagioni</b>' : ''}${rc.morto ? ' · <b class="cq-morto">è caduto in battaglia: non tornerà più</b>' : ''}</span>`) : ''}${SERIO() ? '' : `<p class="cq-nota">La probabilità era ${Math.round(r.p*100)}%.</p>`}
         <button class="big" id="cqOk">${rc && rc.su ? 'Scegli la nuova abilità' : 'Continua'}</button></div>`, false);
-      o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, 450); }}); }
+      o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, r.vinto ? 1500 : 450); /* prima si vede la bandiera piantata, poi il riepilogo */ }}); }
 function soldatini(vivi, tot){ let h = ''; for (let i = 0; i < Math.min(tot, 24); i++) h += `<span class="${i < vivi ? '' : 'caduto'}"></span>`; return h; }
 // il mercato: cibo e legna che avanzano diventano monete. Più vendi nella stessa stagione, meno ti pagano
 const prezzoMerc = () => { const v = S.mercT === S.turno ? (S.mercN || 0) : 0; return Math.max(1, 4 - Math.floor(v/2)); };
@@ -10834,7 +10855,7 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
   if (S && S.camT){ camX += (S.camT.x - camX)*Math.min(1, dt*6); camY += (S.camT.y - camY)*Math.min(1, dt*6); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
-  if (TB.attivo) TB.frame(T, dt); else if (CQ.attivo) CQ.frame(T, dt); else if (!$('#title').hidden){ const vel = document.getElementById('titleVelo'), coperto = vel && vel.style.opacity === '1' && $('#title').classList.contains('cr-on'); if (T - TIT_ULT >= (coperto ? .5 : 1/30 - .002)){ TIT_ULT = T; disegnaTitolo(T); } } else { draw(T); if (ANELLO) posAnello(); }
+  if (TB.attivo) TB.frame(T, dt); else if (CQ.attivo) CQ.frame(T, dt); else if (!$('#title').hidden){ const vel = document.getElementById('titleVelo'), coperto = vel && vel.style.opacity === '1' && $('#title').classList.contains('cr-on'), LDC = document.getElementById('caricamento'), sottoCaricamento = LDC && !LDC.classList.contains('via') && TIT_ULT > 0; if (!sottoCaricamento && T - TIT_ULT >= (coperto ? .5 : 1/30 - .002)){ TIT_ULT = T; disegnaTitolo(T); } /* sotto la schermata di caricamento il menu non si vede: si disegna una volta sola, così il gioco si apre prima */ } else { draw(T); if (ANELLO) posAnello(); }
   requestAnimationFrame(loop); }
 new ResizeObserver(fit).observe($('#stage'));
 // ===== tastiera (versione PC) =====
@@ -11016,7 +11037,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261128205100';
+  const VERSIONE = window.DS_VER = '20261129002601';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
@@ -11250,7 +11271,7 @@ fit(); mostraMenu(); requestAnimationFrame(loop); try { ACC.avvia(); } catch(e){
 (async () => { const ld = document.getElementById('caricamento'); if (!ld) return; const bar = document.getElementById('ldBar'), tx = document.getElementById('ldTxt');
   const perc = document.getElementById('ldPerc'), corre = document.getElementById('ldCorre'); try { corre.append(TB.icona('lanciere', 3)); } catch(e){}
   { const tick = () => { if (!document.getElementById('caricamento')) return; const w = bar.parentElement.clientWidth || 1, v = Math.round(bar.offsetWidth / w * 100); if (perc) perc.textContent = Math.min(100, v) + '%'; if (corre) corre.style.left = Math.max(4, v) + '%'; requestAnimationFrame(tick); }; requestAnimationFrame(tick); } // numero e omino seguono la barra vera
-  const passo = (p, t) => { bar.style.transition = 'width .18s ease-out'; bar.style.width = p + '%'; tx.textContent = t; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 200)))); };
+  const passo = (p, t) => { bar.style.transition = 'width .18s ease-out'; bar.style.width = p + '%'; tx.textContent = t; return new Promise(r => requestAnimationFrame(() => r())); }; // niente pause finte: la barra avanza appena il lavoro è fatto
   const TIPS = ['Dalla rupe i Lancieri buttano giù i nemici.', 'Le barricate hanno le punte: chi le colpisce perde 1 vita.', 'Abbatti i nemici lontano: vale 1 moneta in più.', 'Il Gatto Mammone salta un turno sì e uno no.', 'Sfida un amico: chi fa più punti vince!', 'Lo smeriglio è il falchetto che dà il nome a Smerillo.'];
   const tip = document.getElementById('ldTip'); let ti = Math.floor(Math.random()*TIPS.length); const metti = () => { if (tip){ tip.style.opacity = 0; setTimeout(() => { tip.textContent = TIPS[ti++ % TIPS.length]; tip.style.opacity = 1; }, 250); } }; metti(); const tiT = setInterval(metti, 2600);
   try { await passo(45, 'Disegno le case e la Rocca…'); if (!scena) scena = creaScena();
