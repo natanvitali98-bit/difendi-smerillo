@@ -7021,20 +7021,10 @@ function fumetto(x, y, k, q){ const p = q < .18 ? 1 + .35*Math.sin(q/.18*Math.PI
   if (k === 'paura'){ g.fillStyle = '#e83a2e'; g.fillRect(-2, -8, 4, 8); g.fillRect(-2, 2, 4, 3); }
   else { g.fillStyle = '#f5c518'; g.strokeStyle = '#a06a00'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 3 : 7, an = -Math.PI/2 + i*Math.PI/5; g.lineTo(Math.cos(an)*r, -2 + Math.sin(an)*r); } g.closePath(); g.fill(); g.stroke(); }
   g.restore(); }
-// la mappa con i bordi che sfumano nella campagna intorno (niente cornice dritta)
-function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.createElement('canvas'); c.width = sf.width; c.height = sf.height; const cg = c.getContext('2d'); cg.drawImage(sf, 0, 0); cg.globalCompositeOperation = 'destination-out'; const F = 34;
+// la mappa della missione con i bordi che sfumano (sotto c'è la stessa mappa dentro la mappa dei borghi: niente cornice dritta)
+function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.createElement('canvas'); c.width = sf.width; c.height = sf.height; const cg = c.getContext('2d'); cg.drawImage(sf, 0, 0); cg.globalCompositeOperation = 'destination-out'; const F = 40;
   for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0,0,F,0, 0,0,F,c.height], [c.width,0,c.width - F,0, c.width - F,0,F,c.height], [0,0,0,F, 0,0,c.width,F], [0,c.height,0,c.height - F, 0,c.height - F,c.width,F]]){ const gr = cg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = gr; cg.fillRect(rx, ry, rw, rh); }
   sf._morb = c; return c; }
-// campagna attorno alla mappa delle missioni (schermi larghi): boschi e campi in pixel art con i colori della mappa (presi dal suo bordo), un po' più scuri della zona di gioco
-function campagnaLati(sf){ if (sf._lati) return sf._lati; const EX = 900, EY = 420, MW = sf.width + 2*EX, MH = sf.height + 2*EY, cw = Math.ceil(MW/2), ch = Math.ceil(MH/2);
-  let med = [60, 96, 46]; try { const t = document.createElement('canvas'); t.width = 24; t.height = 24; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high'; tg.drawImage(sf, 0, 0, 24, 24); const px = tg.getImageData(0, 0, 24, 24).data; let r = 0, g2 = 0, b = 0, q = 0; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++){ if (x > 2 && x < 21 && y > 2 && y < 21) continue; const k = (y*24 + x)*4, al = px[k+3]/255; if (al < .5) continue; r += px[k]/al; g2 += px[k+1]/al; b += px[k+2]/al; q++; } if (q) med = [r/q, g2/q, b/q]; } catch(e){}
-  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const cg = c.getContext('2d'), im = cg.createImageData(cw, ch), d = im.data;
-  for (let y = 0; y < ch; y++){ const n = -Math.floor(y*2/(K*KY)) + 400; for (let x = 0; x < cw; x++){ const e = x - 900;
-      const fn = Math.floor((n + 3000)/11), fh = 11, rw = 16 + Math.floor(hash(fn, 91)*18), sh = Math.floor(hash(fn, 37)*40), fe = Math.floor((e + 3000 + sh)/rw), zona = hash(Math.floor((e + 3000)/90), Math.floor((n + 3000)/70)), prato = zona < .4 && hash(fe, fn) < .5; let col; /* campi a strisce di larghezza diversa, raggruppati in radure */
-      if (prato){ const tipo = hash(fn, fe); col = tipo < .4 ? ((n % 4 < 2) ? [206,184,112] : [190,170,100]) : tipo < .75 ? [150,176,86] : [176,160,96]; if ((e + 3000 + sh) % rw === 0 || (n + 3000) % fh === 0) col = [70,100,50]; }
-      else { const [cv, lx, t] = chioma(e, n); if (cv <= 0) col = [30,52,28]; else { const base = t < .35 ? [52,92,44] : t < .7 ? [64,104,48] : t < .88 ? [84,120,56] : [116,128,58], f = .6 + cv*.45 + (lx > 0 ? .12 : -.05); col = base.map(v => v*f); } }
-      const k = (y*cw + x)*4; for (let z = 0; z < 3; z++) d[k + z] = (col[z]*.45 + med[z]*.55)*.86; d[k+3] = 255; } }
-  cg.putImageData(im, 0, 0); const L = document.createElement('canvas'); L.width = MW; L.height = MH; const lg = L.getContext('2d'); lg.imageSmoothingEnabled = false; lg.drawImage(c, 0, 0, cw*2, ch*2); L._ex = EX; L._ey = EY; sf._lati = L; return L; }
 function render(T = performance.now()/1000){
   if (!attivo) return; consiglioRupe();
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
@@ -7044,9 +7034,18 @@ function render(T = performance.now()/1000){
   g.fillStyle = '#1a2433'; g.fillRect(0, 0, SW, SH);
   const sf = sfondo();
   if (SW > sf.width*sc + 16){ // schermo largo (PC): ai lati il paese sfocato, così non resta vuoto
-    /* ai lati la campagna continua (boschi e campi in pixel art, come la mappa), non più il paese sfocato: la mappa sembra larga quanto lo schermo */
-    const L = campagnaLati(sf), EX = L._ex, EY = L._ey; g.imageSmoothingEnabled = false; g.drawImage(L, ox - EX*sc, oy - EY*sc, L.width*sc, L.height*sc); }
-  g.drawImage(SW > sf.width*sc + 16 ? bordoMorbido(sf) : sf, ox, oy, sf.width*sc, sf.height*sc);
+    /* dietro la missione la mappa vera dei borghi (quella di Conquista): la missione sta al suo posto e intorno si vede il resto del comune */
+    let MW = null, PS = null; try { CQ.preparaMondo(); MW = CQ.mondo(); PS = CQ.scene[M && M.luogo === 'sm' ? 'sanmartino' : M && M.luogo === 'ce' ? 'ceresola' : 'smerillo']; } catch(e){}
+    if (MW && PS){ g.imageSmoothingEnabled = false; const bx = Math.round(ox - PS.x*sc), by = Math.round(oy - PS.y*sc), bw = MW.width*sc, bh = MW.height*sc; /* oltre il bordo della mappa dei borghi la campagna continua a specchio (San Martino e Ceresola sono vicine al bordo) */
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++){ const x = bx + i*bw, y = by + j*bh; if (x > SW || y > SH || x + bw < 0 || y + bh < 0) continue; g.save(); g.translate(i ? x + (i < 0 ? bw : bw) : x, j ? y + bh : y); g.scale(i ? -1 : 1, j ? -1 : 1); g.drawImage(MW, 0, 0, bw, bh); g.restore(); if (i || j){ g.fillStyle = 'rgba(10,16,12,.4)'; g.fillRect(x, y, bw, bh); } }
+      /* fuori dalla zona di gioco un po' più scuro, con il passaggio sfumato */ const x0 = ox, y0 = oy, x1 = ox + sf.width*sc, y1 = oy + sf.height*sc, F = 40*sc; g.fillStyle = 'rgba(10,16,12,.22)'; g.fillRect(0, 0, SW, Math.max(0, y0 - F)); g.fillRect(0, y1 + F, SW, SH); g.fillRect(0, y0 - F, Math.max(0, x0 - F), y1 - y0 + 2*F); g.fillRect(x1 + F, y0 - F, SW, y1 - y0 + 2*F);
+      for (const [gx0, gy0, gx1, gy1, rx, ry, rw, rh] of [[x0, 0, x0 - F, 0, x0 - F, y0 - F, F, y1 - y0 + 2*F], [x1, 0, x1 + F, 0, x1, y0 - F, F, y1 - y0 + 2*F], [0, y0, 0, y0 - F, x0, y0 - F, x1 - x0, F], [0, y1, 0, y1 + F, x0, y1, x1 - x0, F]]){ const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, 'rgba(10,16,12,0)'); gr.addColorStop(1, 'rgba(10,16,12,.22)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); } }
+    else {
+    if (!sf._sfoca){ const c = document.createElement('canvas'); c.width = Math.ceil(sf.width/4); c.height = Math.ceil(sf.height/4); const cg = c.getContext('2d'); cg.filter = 'blur(3px) brightness(.55) saturate(.8)'; cg.drawImage(sf, -8, -8, c.width + 16, c.height + 16); sf._sfoca = c; }
+    const bz = sf._sfoca, k = Math.max(SW/bz.width, SH/bz.height)*1.08; g.imageSmoothingEnabled = true; g.drawImage(bz, (SW - bz.width*k)/2, (SH - bz.height*k)/2, bz.width*k, bz.height*k); g.imageSmoothingEnabled = false;
+    for (let i = 1; i <= 6; i++){ g.fillStyle = `rgba(0,0,0,${.1 - i*.012})`; g.fillRect(ox - i*5, oy - i*5, sf.width*sc + i*10, sf.height*sc + i*10); } }
+    }
+  { let mw = null; try { mw = SW > sf.width*sc + 16 && CQ.mondo(); } catch(e){} g.drawImage(mw ? bordoMorbido(sf) : sf, ox, oy, sf.width*sc, sf.height*sc); } /* con la mappa dei borghi dietro, il bordo della missione sfuma nella stessa mappa */
   g.fillStyle = online() ? 'rgba(14,18,30,.26)' : 'rgba(14,18,30,.16)'; g.fillRect(0, 0, SW, SH); // il paese resta sullo sfondo, più scuro: il gioco si legge meglio
   const R = V || S; if (!R) return;
   // la rete delle strade del gioco
@@ -8657,6 +8656,9 @@ function creaTerre(){ const N1 = griglia(60, 31), N2 = griglia(60, 37), N3 = gri
   for (const k in cont) if (cont[k] > 3){ const [a, b] = k.split('|'); VIC[a].push(b); VIC[b].push(a); } }
 
 // il terreno del mondo, disegnato a pezzi (così il telefono non si blocca), poi le tre mappe vere sopra
+let MONDO_OK = false, MONDO_GEN = null;
+// la mappa dei borghi si può preparare in sottofondo (serve anche dietro alle missioni a turni sul PC): a pezzetti, senza bloccare
+function preparaMondo(){ if (MONDO_OK || MONDO_GEN) return; MONDO_GEN = generaMondo(); const pezzo = () => { if (!MONDO_GEN) return; let r; try { const t0 = performance.now(); do { r = MONDO_GEN.next(); } while (!r.done && performance.now() - t0 < 12); } catch(e){ r = {done:true}; } if (!r.done) setTimeout(pezzo, 40); else MONDO_GEN = null; }; setTimeout(pezzo, 400); }
 function* generaMondo(){
   creaTerre(); yield .05;
   cB = document.createElement('canvas'); cB.width = WW; cB.height = WH; const c = cB.getContext('2d'), im = c.createImageData(WW, WH), D = im.data;
@@ -8703,7 +8705,7 @@ function* generaMondo(){
       casa(x, y, 10 + Math.floor(hash(k, T.y, 6)*6), 7 + Math.floor(hash(k, T.x, 8)*3), TETTI[(k + T.x) % 4]); } }
   // casali sparsi nei terreni vuoti
   for (const t of IDS){ const T = TERRE[t]; if (!T.vuota || hash(T.x, T.y, 51) < .45) continue; casa(T.x - 20, T.y - 30, 11, 7, TETTI[T.x % 4]); }
-  analizzaMappa(); yield 1; }
+  analizzaMappa(); MONDO_OK = true; yield 1; }
 
 const MASK = {};
 function maschera(t, col){ const k = t + col; if (MASK[k]) return MASK[k]; const c = document.createElement('canvas'); c.width = GW; c.height = GH; const x = c.getContext('2d'), im = x.createImageData(GW, GH), D = im.data, i0 = IDS.indexOf(t), [r, g, b] = HEX(col);
@@ -10403,8 +10405,8 @@ function costruisciDom(){ root = document.createElement('section'); root.id = 'c
 let PRIMA_SNAP = null;
 let APRI_DOPO = null;
 function apri(dopo){ APRI_DOPO = dopo || null; if (!root) costruisciDom(); root.hidden = false; attivo = true; try { SUONI.musica('guerra'); } catch(e){}
-  if (!cB){ root.classList.add('vuoto'); ov(`<div class="dlg box cq-dlg cq-load"><span class="kicker">${ico('mappa', 2)} Conquista</span><h2>Disegno la mappa dei borghi…</h2><div class="cq-pbar"><i class="cq-carica" style="width:2%"></i></div></div>`, false);
-    const gen = generaMondo(), bar = el('cqOv').querySelector('.cq-pbar i'); bar.classList.remove('cq-carica'); bar.style.background = 'var(--giallo)';
+  if (!MONDO_OK){ root.classList.add('vuoto'); ov(`<div class="dlg box cq-dlg cq-load"><span class="kicker">${ico('mappa', 2)} Conquista</span><h2>Disegno la mappa dei borghi…</h2><div class="cq-pbar"><i class="cq-carica" style="width:2%"></i></div></div>`, false);
+    const gen = MONDO_GEN || generaMondo(), bar = el('cqOv').querySelector('.cq-pbar i'); MONDO_GEN = null; /* se si stava già preparando in sottofondo, continua da lì */ bar.classList.remove('cq-carica'); bar.style.background = 'var(--giallo)';
     const pezzo = () => { if (!attivo) return; let r; try { const t0 = performance.now(); do { r = gen.next(); } while (!r.done && performance.now() - t0 < 40); } catch(e){ console.error(e); r = {done:true}; }
       if (!r.done){ bar.style.width = Math.round((r.value || 0)*100) + '%'; setTimeout(pezzo, 0); } else { chiudiOv(); avviaCQ(); } };
     setTimeout(pezzo, 60); return; }
@@ -10661,7 +10663,7 @@ function suProposta(a, b, p){ const A = S.fz[a], B = S.fz[b]; for (const k in RI
   const k = pk(a, b); if (p.patto === 'patto') S.patti[k] = S.turno + 8; else if (p.patto === 'acc') S.acc[k] = true; else if (p.patto === 'all'){ S.all[k] = true; stat('all'); } else if (p.patto === 'sangue'){ S.all[k] = true; (S.sangue = S.sangue || {})[k] = true; cron(`${mpNomeDi(a)} e ${mpNomeDi(b)} firmano un patto di sangue.`, 3); mpEsito(); } salva(); aggiornaUI(); }
 const testoSu = p => { const l = o2 => Object.keys(RISP).filter(k => o2[k]).map(k => `${o2[k]} ${RISP[k][1]}`).join(', '); const d = l(p.dai), c = l(p.chiedi), pt = {patto:'un patto di non aggressione', acc:'un accordo commerciale', all:'un’alleanza', sangue:'un <b>patto di sangue</b>: alleati fino alla fine, vi mandate soldati e, se restate solo voi, vincete insieme'}[p.patto];
   return [d ? `Ti dà <b>${d}</b>.` : '', c ? `Ti chiede <b>${c}</b>.` : '', pt ? `Propone ${pt}.` : ''].filter(Boolean).join(' '); };
-return {esci: () => esci(), daiGloria,
+return {esci: () => esci(), daiGloria, mondo: () => MONDO_OK && !MONDO_GEN ? cB : null, preparaMondo, scene: SCENE, mondoW: WW, mondoH: WH,
   formeDaTrovare: rar => SFOR.filter(f => FORME_SCR[f[0]] != null && FORME_SCR[f[0]] <= rar && !formeScr().includes(f[2])).map(f => f[0]).concat(SSAG.filter(g => SAG_SCR[g[0]] != null && SAG_SCR[g[0]] <= rar && !formeScr().includes(g[2])).map(g => 's_' + g[0])),
   daiForma: k => { const L = formeScr(); if (!L.includes('scr:' + k)) L.push('scr:' + k); try { localStorage.setItem(KFORME, JSON.stringify(L)); } catch(e){} },
   nomeForma: k => k.startsWith('s_') ? `Scudo «${(SSAG.find(g => g[0] === k.slice(2)) || [k, k])[1]}»` : `Stemma «${(SFOR.find(f => f[0] === k) || [k, k])[1]}»`, rarForma: k => (k.startsWith('s_') ? SAG_SCR[k.slice(2)] : FORME_SCR[k]) || 1,
