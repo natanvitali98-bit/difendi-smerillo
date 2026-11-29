@@ -1063,6 +1063,8 @@ body.scr-on #pcTasti{display:none!important}
 #tbInfo.mini b{font-weight:800!important}
 .tbhint{font:600 13px/1.3 var(--f-body)!important;background:rgba(12,16,32,.74)!important;border:0!important;border-radius:999px!important;padding:6px 14px!important;box-shadow:0 2px 10px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);max-width:min(100%,320px)!important}
 .tbhint svg,.tbhint canvas,.tbhint img{height:15px!important;width:auto!important;vertical-align:-3px}
+/* il suggerimento sta sotto il cartello "Tocca a te!" / "Turno dei nemici", così non si coprono */
+.tbhint{top:calc(124px + env(safe-area-inset-top))!important}
 img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;display:inline-block;margin:0 .08em}
 /* tempo reale sul telefono: mappa più grande, comandi compatti */
 @media (max-width:699px){
@@ -5328,8 +5330,8 @@ function CARICA(fn, testo, ev){
       v.animate([{transform:'translateY(0)', easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'translateY(2.5%)', offset:.22, easing:'cubic-bezier(.55,0,.85,.35)'}, {transform:'translateY(-114%)'}], {duration:540, delay:40, fill:'forwards'}).onfinish = () => v.remove(); }, 130); }; // lo stendardo risale e scopre la partita
   // aspetta che le immagini si muovano lisce: 12 fotogrammi di fila sotto i 34 ms (al massimo 7 secondi)
   const aspetta = () => { const t0 = performance.now(); tMin = t0 + 550; let ult = t0, buoni = 0;
-    const giro = now => { if (fine) return; const dt = now - ult; ult = now; buoni = dt < 34 ? buoni + 1 : 0; const t = now - t0;
-      if ((now > tMin && buoni >= 12) || t > 7000) chiudi(); else requestAnimationFrame(giro); };
+    const giro = now => { if (fine) return; const dt = now - ult; ult = now; buoni = dt < 50 ? buoni + 1 : 0; const t = now - t0; /* prima: 12 fotogrammi sotto 34 ms o 7 secondi; su PC e telefoni lenti si aspettava sempre 7 s */
+      if ((now > tMin && buoni >= 6) || t > 2500) chiudi(); else requestAnimationFrame(giro); };
     requestAnimationFrame(giro); };
   const vai = () => { v.classList.add('ld2-vedi'); requestAnimationFrame(() => requestAnimationFrame(() => { try { fn(); } catch(e){ console.error(e); } aspetta(); })); };
   if (lento || !v.animate){ v.style.clipPath = 'none'; vai(); return; }
@@ -7332,7 +7334,7 @@ function mostraScrigno(tipo, poi){
   (async () => {
     const cad = cassa.animate([{transform:'translateY(-55vh) rotate(-8deg)', easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:'translateY(0) scale(1.18,.78)', offset:.7, easing:'cubic-bezier(.2,.8,.4,1)'}, {transform:'translateY(-22px) scale(.94,1.08) rotate(2deg)', offset:.86, easing:'cubic-bezier(.5,0,.8,.4)'}, {transform:'translateY(0) scale(1.05,.95)', offset:.94}, {transform:'translateY(0) scale(1)'}], {duration:calma ? 1 : 680, fill:'both'});
     $('.scr-ombra').animate([{transform:'scale(.2)', opacity:0}, {transform:'scale(1)', opacity:1}], {duration:calma ? 1 : 750, fill:'both'});
-    $('.scr-tit').animate([{opacity:0, transform:'translateY(-20px)'}, {opacity:1, transform:'none'}], {duration:400, delay:300, fill:'both'});
+    $('.scr-tit').animate([{opacity:0, transform:'translateY(-20px)'}, {opacity:1, transform:'none'}], {duration:400, delay:300, fill:'backwards'}); /* 'backwards': finita l'entrata comanda il CSS, così durante le carte il titolo sparisce davvero e RARO!/EPICO! non ci va sopra */
     await att(600); SUONI.suona('tonfo'); trema(9, 350); const [cx, cy] = centro(); scoppio(cx, cy + 60, 26, ['#c8b89a','#a89878','#e8dcc8'], 4, .12, 40, 6);
     hint.classList.add('su'); atterrato = true;
     await att(140); if (finito || aperto) return; try { cad.cancel(); } catch(e){}
@@ -11037,7 +11039,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261129002601';
+  const VERSIONE = window.DS_VER = '20261129113749';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
