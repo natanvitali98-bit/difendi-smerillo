@@ -6,7 +6,7 @@ import re, os, sys, zipfile
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, '..', 'crazygames'))
 PORTALI = sys.argv[1:] or ['y8', 'gamejolt', 'newgrounds']
-NOMI = {'y8':'Y8', 'gamejolt':'Game Jolt', 'newgrounds':'Newgrounds'}
+NOMI = {'y8':'Y8', 'gamejolt':'Game Jolt', 'newgrounds':'Newgrounds', 'itch':'itch.io'}
 GDID = ''
 s = open(os.path.join(QUI, '..', 'beta', 'index.html'), encoding='utf-8').read()
 
