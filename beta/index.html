@@ -9905,6 +9905,17 @@ function attaccaIo(da, t, n, cap){ const prima = JSON.parse(JSON.stringify(S.ter
         ${r.vinto && r.borgo && own ? `<p>${FZ[own].nome} è fuori dal gioco: le sue terre ora sono tue.</p>` : ''}${missOk ? `<p class="cq-ok">Missione compiuta: ${FZ[missOk].corto} ti ringrazia e ti dà 10 monete.</p>` : ''}${trad ? '<p class="cq-warn">Hai tradito: la tua reputazione è crollata.</p>' : ''}${r.dn ? `<p class="cq-warn">${ico('fiamma', 2)} ${dn2(r.dn, t)}</p>` : ''}${rc ? capCard(rc.c, `<span class="cq-capr"><b>+${rc.xp} esperienza</b>${rc.su ? ' · <b class="cq-nuovo">nuovo livello!</b>' : ''}${rc.bott.map(x => ' · ' + x).join('')}${rc.ferito ? ' · <b class="cq-nuovo">è ferito: riposa 2 stagioni</b>' : ''}${rc.morto ? ' · <b class="cq-morto">è caduto in battaglia: non tornerà più</b>' : ''}</span>`) : ''}${SERIO() ? '' : `<p class="cq-nota">La probabilità era ${Math.round(r.p*100)}%.</p>`}
         <button class="big" id="cqOk">${rc && rc.su ? 'Scegli la nuova abilità' : 'Continua'}</button></div>`, false);
       o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, r.vinto ? 1500 : 650); /* prima si vede la bandiera piantata, poi il riepilogo */ })}); }
+// resoconto: le entrate contano da 0 una dopo l'altra, poi le icone volano alle risorse in alto (che saltano)
+function entrateVive(o){ const box = o.querySelector('.cq-nris2'); if (!box) return; const rid = matchMedia('(prefers-reduced-motion: reduce)').matches, dest = el('cqRis');
+  [...box.querySelectorAll(':scope > div')].forEach((d, i) => { const b = d.querySelector('b'); if (!b) return; const m = /^([+−-]?)(\d+)$/.exec(b.textContent.trim()); if (!m) return; const segno = m[1], fin = +m[2];
+    if (!rid){ b.textContent = segno + '0'; d.style.opacity = '.35'; }
+    setTimeout(() => { d.style.opacity = ''; d.classList.add('cq-nconta'); const t0 = performance.now(), dur = 520;
+      const passo = now => { const k = Math.min(1, (now - t0)/dur), v = Math.round(fin*(1 - Math.pow(1 - k, 3))); b.textContent = segno + v; if (k < 1) requestAnimationFrame(passo); else { try { suona('tocco'); } catch(e){} vola(d); } };
+      if (rid){ b.textContent = segno + fin; return; } requestAnimationFrame(passo); }, 350 + i*330); });
+  function vola(d){ if (!dest || !dest.getClientRects().length || d.classList.contains('neg')) return; const ic = d.querySelector('canvas,svg,img'); if (!ic) return; const a = ic.getBoundingClientRect(), z = dest.getBoundingClientRect();
+    for (let k = 0; k < 3; k++){ const c = ic.cloneNode(true); if (c.getContext && ic.getContext){ c.getContext('2d').drawImage(ic, 0, 0); } c.className = 'cq-vola'; c.style.width = a.width + 'px'; c.style.height = a.height + 'px'; document.body.append(c);
+      const x0 = a.left, y0 = a.top, x1 = z.left + z.width*(.2 + .3*k), y1 = z.top + z.height/2 - a.height/2;
+      c.animate([{transform:`translate(${x0}px,${y0}px) scale(1)`, opacity:1}, {transform:`translate(${(x0 + x1)/2}px,${Math.min(y0, y1) - 60}px) scale(1.3)`, opacity:1, offset:.45}, {transform:`translate(${x1}px,${y1}px) scale(.7)`, opacity:.9}], {duration:650, delay:k*70, easing:'cubic-bezier(.5,0,.4,1)', fill:'both'}).onfinish = () => { c.remove(); dest.classList.remove('rt-pulsa'); void dest.offsetWidth; dest.classList.add('rt-pulsa'); }; } } }
 // cambio di stagione: cartello in pixel art che scende in alto con l'icona della stagione e il nome
 function cambioStagione(){ let d = el('cqStagFx'); if (!d){ d = document.createElement('div'); d.id = 'cqStagFx'; document.body.append(d); }
   const q = (S.turno - 1) % 4, ic = ['fiore', 'sole', 'foglia', 'neve'][q], nomi = ['PRIMAVERA', 'ESTATE', 'AUTUNNO', 'INVERNO'], col = ['#f090b8', '#ffd03a', '#f08838', '#a8e0f8'][q];
@@ -10053,7 +10064,7 @@ function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePar
     D.forEach((c, i) => { if (c.fatto) return; c.scelte.forEach(([, f], j) => { const b = o.querySelector(`[data-dc="${i}|${j}"]`); if (b) b.disabled = !f(); }); }); };
   o.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => { const [i, j] = b.dataset.dc.split('|').map(Number), c = D[i]; if (!c || c.fatto || !c.scelte[j][1]()) return; const r = c.scelte[j][2](); c.fatto = true; suona(j ? 'tocco' : 'stella1');
     const box = o.querySelector(`.cq-dec[data-i="${i}"]`); box.classList.add('fatto'); box.querySelector('.cq-decb').outerHTML = `<p class="cq-decr">${ico('ok', 2)} ${r}</p>`; salva(); aggiornaUI(); aggiorna(); });
-  aggiorna();
+  aggiorna(); try { entrateVive(o); } catch(e){}
   // le scelte da fare si vedono subito: la finestra scorre fin lì, e il pulsante grigio ci riporta
   const vaiScelta = () => { const c = o.querySelector('.cq-dec:not(.fatto)'); if (c) c.scrollIntoView({behavior:'smooth', block:'center'}); };
   if (resta()) setTimeout(vaiScelta, 700); const ft = ok.parentElement; if (ft) ft.addEventListener('click', () => { if (ok.disabled) vaiScelta(); });
@@ -11534,6 +11545,10 @@ html.pcbig #rtAnn .rta-box{zoom:var(--pcz,1)}
 @keyframes csfOut{to{transform:translate(-50%,-90px);opacity:0}}
 @keyframes csfIc{0%{transform:scale(0) rotate(-90deg)}100%{transform:none}}
 html.pcbig #cqStagFx{zoom:var(--pcz,1)}
+.cq-nris2 > div{transition:opacity .2s}
+.cq-nconta b{display:inline-block;animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes cqConta{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+.cq-vola{position:fixed;left:0;top:0;z-index:100005;pointer-events:none;image-rendering:pixelated}
 @media (max-width:620px){ #cqStagFx{top:calc(112px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
 @media (prefers-reduced-motion: reduce){ #cqStagFx.on,#cqStagFx .csf-ic{animation:none!important} }
 /* tempo reale: vita persa (bordo rosso), poche vite (bordo che pulsa), numeri vicino ai contatori */
