@@ -11421,6 +11421,10 @@ const STORIA = (() => {
 <style id="pcGrande">
 /* PC con schermo grande: finestre, testi e pulsanti crescono insieme (mappa e telefono non cambiano) */
 html.pcbig :is(#tbOv,#cards,#end,#cqOv,#accOv,#rtOv) > *, html.pcbig #titleC > .pan { zoom: var(--pcz, 1); }
+/* scrigno su PC grande: titolo, scrigno e scritte crescono con lo schermo, le carte ancora di più (l'effetto wow si vede) */
+html.pcbig .scr-stage :is(.scr-tit,.scr-zona,.scr-hint,.scr-salta) { zoom: var(--pcz, 1); }
+html.pcbig .scr-stage .scr-carta-zona { zoom: calc(var(--pcz, 1) * 1.25); }
+html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100px 0 0 -1100px; }
 </style>
 <script>
 (() => {
