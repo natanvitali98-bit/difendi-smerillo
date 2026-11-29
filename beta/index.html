@@ -9920,7 +9920,7 @@ function entrateVive(o){ const box = o.querySelector('.cq-nris2'); if (!box) ret
 function cambioStagione(){ let d = el('cqStagFx'); if (!d){ d = document.createElement('div'); d.id = 'cqStagFx'; document.body.append(d); }
   const q = (S.turno - 1) % 4, ic = ['fiore', 'sole', 'foglia', 'neve'][q], nomi = ['PRIMAVERA', 'ESTATE', 'AUTUNNO', 'INVERNO'], col = ['#f090b8', '#ffd03a', '#f08838', '#a8e0f8'][q];
   d.style.setProperty('--sc', col); d.innerHTML = `<span class="csf-ic">${ico(ic, 5)}</span><span class="csf-t"><b></b><small></small></span>`;
-  d.querySelector('b').textContent = nomi[q]; d.querySelector('small').textContent = 'Anno ' + Math.ceil(S.turno/4);
+  d.querySelector('b').textContent = nomi[q]; { const an = stagione(S.turno).split(', ')[1] || ''; d.querySelector('small').textContent = an.charAt(0).toUpperCase() + an.slice(1); }
   d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(cambioStagione.t); cambioStagione.t = setTimeout(() => d.classList.remove('on'), 1600); try { suona('tocco'); } catch(e){} }
 // scontro sul territorio in pixel art: nuvola di polvere che si agita con stelline (0,4 s), poi il risultato
 function cqScontro(t, poi){ if (!TERRE[t]){ poi(); return; } CLASH.push({a:t, t:0, poi}); try { suona('colpo'); setTimeout(() => suona('colpo'), 180); } catch(e){} }
