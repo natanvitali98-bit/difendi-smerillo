@@ -5010,7 +5010,7 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
     if (!ORIZ && !(S.modo && S.modo.tipo === 'costruisci')){ NEG = false; S.sel = null; S.modo = {tipo:'costruisci', t:'vedetta', guida:true}; POSTI = calcolaPosti(); costruisciTorri(); setTimeout(ui, 0); } }
   else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶︎ VIA!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
   else if (S.inCorso && S.ondata === 1 && !S.toccoNem){ k = 'nem'; n = 3; t = '<b>Colpisci!</b>'; sub = '';
-    mappa = () => { const r = cv.getBoundingClientRect(), x = S.nemici.find(m => !m.morto); if (!x) return null; const [a, b] = P(x.e, x.n, x.z || 0), sx = r.left + a*scale + ox, sy = r.top + b*scale + oy; if (sx < 0 || sx > innerWidth || sy < 60 || sy > innerHeight - 120) return null; return {x: sx, y: sy - 10, r: 28}; }; }
+    mappa = () => { const r = cv.getBoundingClientRect(), x = S.nemici.find(m => !m.morto); if (!x) return null; const [a, b] = P(x.e, x.n, x.z || 0), sx = r.left + a*scale + ox, sy = r.top + b*scale + oy; if (sx < Math.max(0, r.left + 10) || sx > Math.min(innerWidth, r.right - 10) || sy < Math.max(60, r.top + 40) || sy > Math.min(innerHeight - 120, r.bottom - 20)) return null; return {x: sx, y: sy - 10, r: 28}; }; } /* il nemico deve essere dentro la mappa: su PC sopra c'è la barra e l'anello finiva sul vuoto */
   else { k = 'fine'; n = 0; t = '<b>Bravo!</b> 👍'; sub = ''; ok = false; }
   if (COACH_RT === k) return; COACH_RT = k;
   if (k === 'fine') setTimeout(() => { if (COACH_RT === 'fine'){ try { localStorage.setItem(GKEY_CL, '1'); } catch(e){} COACH_RT = ''; COACH.nascondi(); } }, 2500);
@@ -7142,7 +7142,7 @@ function provaCoach(){ if (!PROVA || !S) return; const P = PROVE[PROVA.k], u = S
   if (!u){ provaFine(false); return; }
   if (PROVA.k === 2 && PROVA.turno) f = V || S.turno < 2 ? 'att' : 'ok'; // dopo il turno dei nemici la prova è finita
   else if (!u.agito){ f = sel && sel.id === u.id ? 'az' : 'sel'; if (PROVA.k === 2) modoC = true; }
-  else if (PROVA.k === 2 && !PROVA.turno){ PROVA.turno = true; f = 'att'; setTimeout(() => { if (PROVA && S && S.prova === 2 && !V) fineTurno(); }, 900); }
+  else if (PROVA.k === 2 && !PROVA.turno){ PROVA.turno = true; f = 'att'; { const tenta = () => { if (!(PROVA && S && S.prova === 2 && !V)) return; if (ev || ovAperto || !attivo){ setTimeout(tenta, 300); return; } fineTurno(); }; setTimeout(tenta, 900); } } /* se in quel momento c'è la pausa o un'animazione riprova: prima la prova restava bloccata per sempre */
   else f = PROVA.k === 2 && (V || S.turno < 2) ? 'att' : 'ok';
   if (PROVA.vis === f) return; PROVA.vis = f;
   if (f === 'att'){ COACH.nascondi(); return; }
@@ -8709,7 +8709,7 @@ function creaTinta(){ const ter = VISTA || S.terre, key = IDS.map(t => ter[t].ow
 const INS = {t:0, b:0, l:0, r:0};
 function insets(){ const st = el('cqStage'); if (!st || !root) return; const r = st.getBoundingClientRect(), hu = root.querySelector('.cq-hud').getBoundingClientRect(), sd = root.querySelector('.cq-side').getBoundingClientRect();
   INS.t = Math.max(0, hu.bottom - r.top + 6); if (sd.left > r.left + r.width*.45){ INS.r = Math.max(0, r.right - sd.left + 8); INS.b = 8; } else { INS.r = 0; INS.b = Math.max(0, r.bottom - sd.top + 6); } }
-const ZMAX = 5;
+const ZMAX = 2.4; /* prima 5: troppo vicino, la mappa diventava quadrettoni sfocati e spariva tutto */
 function misura(){ const st = el('cqStage'); if (!st) return; const r = st.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = Math.max(1, r.width); H = Math.max(1, r.height);
   cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); insets();
   const fw = (W - INS.l - INS.r)/WW, fh = (H - INS.t - INS.b)/WH; fitS = Math.max(.1, W > H*1.1 ? Math.min(fw, fh) : Math.min(fw, Math.max(fh, fw*.8))); cam.s = Math.max(fitS, Math.min(ZMAX, cam.s)); limita(); }
@@ -9111,7 +9111,7 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
     if (c.t >= .38){ CLASH.splice(i, 1); try { spruzzo(TERRE[c.a].x, TERRE[c.a].y, 12, ['#f2ecdc', '#d8ccb0', '#ffd03a'], 60, 40, .5, 3); } catch(e){} c.poi(); } }
   // "Respinti!" che sale dal territorio (la vittoria ha già la bandiera con "Tua!")
   for (let i = ESITO.length - 1; i >= 0; i--){ const e = ESITO[i]; e.t += dt; if (!TERRE[e.a] || e.t > 1.3){ ESITO.splice(i, 1); continue; } const [sx, sy] = aSchermo(TERRE[e.a].x, TERRE[e.a].y), F = Math.round(Math.min(26, 15 + cam.s*8)), pop = e.t < .15 ? 1 + (1 - e.t/.15)*.5 : 1;
-    ctx.save(); ctx.globalAlpha = Math.max(0, e.t > 1 ? 1 - (e.t - 1)/.3 : 1); ctx.translate(Math.round(sx), Math.round(sy - 30 - e.t*18)); ctx.scale(pop, pop); ctx.font = `400 ${F}px "Lilita One", "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText(e.txt, 0, 0); ctx.fillStyle = e.col; ctx.fillText(e.txt, 0, 0); ctx.restore(); }
+    ctx.save(); ctx.globalAlpha = Math.max(0, e.t > 1 ? 1 - (e.t - 1)/.3 : 1); { let yy = sy - 30 - e.t*18; if (yy < INS.t + 16) yy = sy + 28 + e.t*10; ctx.translate(Math.round(sx), Math.round(yy)); } ctx.scale(pop, pop); ctx.font = `400 ${F}px "Lilita One", "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText(e.txt, 0, 0); ctx.fillStyle = e.col; ctx.fillText(e.txt, 0, 0); ctx.restore(); }
   // terra conquistata: una bandiera del tuo colore cade dal cielo, si pianta con un rimbalzo e sventola; sopra sale la scritta "Tua!"
   for (let i = BAND.length - 1; i >= 0; i--){ const f = BAND[i]; f.t += dt; if (!TERRE[f.a] || f.t > 2.4){ BAND.splice(i, 1); continue; }
     const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0), al = q > 2 ? 1 - (q - 2)/.4 : 1, P = 3;
@@ -9120,7 +9120,7 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-2*P, -P, 5*P, P); ctx.fillStyle = '#141433'; ctx.fillRect(-P/2 - 1, -14*P - 1, P + 2, 14*P + 1); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-P/2, -14*P, P, 14*P);
     for (let c = 0; c < 6; c++){ const w = Math.round(Math.sin(f.t*9 - c*.8)*P*.8); ctx.fillStyle = '#141433'; ctx.fillRect(P/2 + c*P, -14*P - 1 + w, P, 5*P + 2); ctx.fillStyle = c % 2 ? f.col : f.col; ctx.fillRect(P/2 + c*P, -14*P + w, P, 5*P); ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(P/2 + c*P, -14*P + w, P, P); }
     if (q > .45){ const tq = Math.min(1, (q - .45)/.25), up = (q - .45)*14; ctx.font = '400 20px "Lilita One", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const sc = tq < 1 ? .6 + .5*Math.sin(tq*Math.PI/2) + (1 - tq)*.0 : 1;
-      ctx.save(); ctx.translate(0, -18*P - 8 - up); ctx.scale(sc, sc); ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText('Tua!', 0, 0); ctx.fillStyle = '#ffd03a'; ctx.fillText('Tua!', 0, 0); ctx.restore(); }
+      let ty = -18*P - 8 - up; if (sy + drop + ty < INS.t + 16) ty = 18 + up; /* vicino alla barra in alto la scritta va sotto la bandiera, non sopra la barra */ ctx.save(); ctx.translate(0, ty); ctx.scale(sc, sc); ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText('Tua!', 0, 0); ctx.fillStyle = '#ffd03a'; ctx.fillText('Tua!', 0, 0); ctx.restore(); }
     ctx.restore(); }
 }
 // le ombre delle nuvole che passano piano sulla mappa
@@ -10930,7 +10930,7 @@ const ACC = window.ACC = (() => {
   window.TH_CONTRASTO = sistema;
 })();
 // un avviso piccolo nel menu (per spiegare stelle e talismani)
-function toastMenu(t){ let d = document.getElementById('mnToast'); if (!d){ d = document.createElement('div'); d.id = 'mnToast'; document.body.append(d); } d.textContent = t; d.classList.add('on'); clearTimeout(toastMenu.tm); toastMenu.tm = setTimeout(() => d.classList.remove('on'), 3200); }
+function toastMenu(t){ let d = document.getElementById('mnToast'); if (!d){ d = document.createElement('div'); d.id = 'mnToast'; document.body.append(d); } d.textContent = t; { let lim = innerHeight - 96; /* sopra la scheda del soldato e i tasti in basso, non sopra le scritte */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #cqPan, .cq-bar, #negozio')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 10); } d.style.bottom = (innerHeight - lim) + 'px'; } d.classList.add('on'); clearTimeout(toastMenu.tm); toastMenu.tm = setTimeout(() => d.classList.remove('on'), 3200); }
 window.toastMenu = toastMenu;
 
 // (il controllo delle versioni nuove ora è in RITORNO: legge version.json, che pubblica.py aggiorna a ogni pubblicazione)
@@ -10993,11 +10993,13 @@ const COACH = window.COACH = (() => {
     return {x: t.x, y: t.y, w: (t.r || 34)*2, h: (t.r || 34)*2, el: false}; }
   function giro(){ raf = requestAnimationFrame(giro); posiziona(); }
   function posiziona(){ if (!cfg) return;
-    const nascosto = (cfg.pausa && cfg.pausa()) || !!document.querySelector('#caricamento, .tr-velo'); box.hidden = !!nascosto;
+    const nascosto = (cfg.pausa && cfg.pausa()) || !!document.querySelector('#caricamento, .tr-velo, .mi-ov, #rtAnn.on, #cqStagFx.on, #accOv:not([hidden]), #rtOv:not([hidden])'); box.hidden = !!nascosto;
     const b = nascosto ? null : bersaglio();
     ring.hidden = dito.hidden = !b;
     if (b){ ring.style.left = (b.x - b.w/2) + 'px'; ring.style.top = (b.y - b.h/2) + 'px'; ring.style.width = b.w + 'px'; ring.style.height = b.h + 'px'; ring.style.borderRadius = b.el ? '16px' : '50%';
-      const t = performance.now()/1000, k = Math.abs(Math.sin(t*3.2))*10; dito.style.left = (b.x + b.w*.18 + k*.6) + 'px'; dito.style.top = (b.y + b.h*.18 + k) + 'px'; }
+      const t = performance.now()/1000, k = Math.abs(Math.sin(t*3.2))*10, fu = b.x < 4 || b.y < 4 || b.x > innerWidth - 4 || b.y > innerHeight - 4;
+      if (fu){ /* il punto da toccare è fuori dallo schermo: la mano sta sul bordo e indica da che parte andare */ const cx = Math.max(24, Math.min(innerWidth - 68, b.x)), cy = Math.max(90, Math.min(innerHeight - 150, b.y)), an = Math.atan2(b.y - cy, b.x - cx)*180/Math.PI + 90; ring.hidden = true; dito.style.left = cx + 'px'; dito.style.top = cy + 'px'; dito.style.transform = `rotate(${an}deg) translateY(${-k}px)`; }
+      else { dito.style.transform = ''; dito.style.left = (b.x + b.w*.18 + k*.6) + 'px'; dito.style.top = (b.y + b.h*.18 + k) + 'px'; } }
     // la nuvoletta sta dalla parte opposta al bersaglio
     if (!nascosto){ const basso = innerHeight < 560 && innerWidth > innerHeight && !matchMedia('(pointer:fine)').matches;
       if (basso){ const dx = !b || b.x < innerWidth/2; box.classList.add('lato'); box.classList.remove('sopra', 'sotto'); box.classList.toggle('dx', dx); box.classList.toggle('sx', !dx); }
@@ -11013,9 +11015,9 @@ const COACH = window.COACH = (() => {
       // se il punto da toccare è un bottone, bastano anello e mano: la nuvoletta finiva sopra le scritte vicine (Leggi, titoli, tasti)
       const fuori = !!(b && (b.x < 4 || b.y < 4 || b.x > innerWidth - 4 || b.y > innerHeight - 4));   // il punto è fuori dallo schermo: niente nuvoletta che indica il vuoto
       box.style.visibility = (vic && b.el) || (vic && fuori) ? 'hidden' : '';
-      if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; let y = b.y + b.h/2 + 40; if (y + bh > innerHeight - 80) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
-        box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, b.x - bw/2)) + 'px'; box.style.top = y + 'px'; }
-      else { box.style.left = ''; box.style.top = ''; } } }
+      if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; let lim = innerHeight - 80; /* la nuvoletta non va sopra la scheda e i tasti in basso */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #tbAiuto, #cqPan, .cq-bar')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 8); } let y = b.y + b.h/2 + 40; if (y + bh > lim) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
+        /* important: anche da piccola (mini) la nuvoletta resta attaccata alla mano, non scappa in fondo allo schermo */ box.style.setProperty('left', Math.max(8, Math.min(innerWidth - bw - 8, b.x - bw/2)) + 'px', 'important'); box.style.setProperty('top', y + 'px', 'important'); box.style.setProperty('bottom', 'auto', 'important'); }
+      else { box.style.removeProperty('left'); box.style.removeProperty('top'); box.style.removeProperty('bottom'); } } }
   function armaMini(){ clearTimeout(tMini); if (cfg && !cfg.bottone) tMini = setTimeout(() => { if (cfg && !cfg.bottone && box && !box.hidden) box.classList.add('mini'); }, MINI_DOPO + (cfg.sotto ? 1200 : 0)); }
   function mostra(c){ crea(); cfg = c; box.classList.remove('mini', 'stretto'); box.classList.toggle('giu', !!c.giu); box.classList.toggle('solo', !!c.solo);
     box.innerHTML = `<div class="co-h"><span class="co-n">${c.solo ? '' : c.passo ? 'PASSO ' + c.passo + (c.tot ? ' DI ' + c.tot : '') : (c.tag || 'GUIDA')}</span>${c.salta ? '<button type="button" class="co-salta">' + (c.saltaT || 'Salta la guida') + '</button>' : ''}</div>
