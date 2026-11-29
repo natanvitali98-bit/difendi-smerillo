@@ -9089,7 +9089,7 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
     else if (T.fraz && ter[t].own && cam.s >= .45){ const F2 = Math.round(10*u), lv = ter[t].lv || 1; ctx.font = `400 ${F2}px "Lilita One", "Arial Black", sans-serif`; ctx.lineWidth = 3; ctx.strokeText(LIVF[lv - 1], px, ny - F1); ctx.fillStyle = lv >= 3 ? '#ffd03a' : '#cfe8ff'; ctx.fillText(LIVF[lv - 1], px, ny - F1); } }
   // soldati in marcia
   for (let i = ANIM.length - 1; i >= 0; i--){ const a = ANIM[i]; a.t += dt/a.dur; const k = Math.min(1, a.t), P = a.pts, n = a.n || 5;
-    for (let j = 0; j < n; j++){ const qv = Math.max(0, Math.min(1, k - j*(a.n ? .035 : .05))), p = P[Math.min(P.length - 1, Math.floor(qv*(P.length - 1)))], [sx, sy] = aSchermo(p[0], p[1]), r = 4;
+    for (let j = 0; j < n; j++){ const sp = a.n ? .035 : .05, qv = Math.max(0, Math.min(1, k*(1 + (n - 1)*sp) - j*sp)), p = P[Math.min(P.length - 1, Math.floor(qv*(P.length - 1)))], [sx, sy] = aSchermo(p[0], p[1]), r = 4;
       const z = Math.max(2, Math.round(Math.min(a.big ? 4 : 3, (a.big ? 1.8 : 1.2) + cam.s*1.4))), ph = Math.floor(performance.now()/120 + j) % 2, X = Math.round(sx), Y = Math.round(sy) + (r - r);
       omino(ctx, X, Y, z, a.col, S && CAS && a.col === FZ[S.io].col ? (CAS.skin || 'base') : 'base', ph, j === 0);
       if (Math.random() < .15) spruzzo(p[0], p[1] + 3, 1, ['#c8b898', '#e0d4bc'], 12, -8, .5, 3); }
@@ -9099,14 +9099,14 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
   for (let i = FLASH.length - 1; i >= 0; i--){ const f = FLASH[i]; if (!f.t && TERRE[f.a]){ const T = TERRE[f.a]; spruzzo(T.x, T.y, 22, [f.col, '#ffd03a', '#fff', '#c8b898'], 90, 70, .9, 4); } f.t += dt; const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), r = 10 + f.t*80;
     ctx.strokeStyle = f.col; ctx.globalAlpha = Math.max(0, 1 - f.t/.6); ctx.lineWidth = 4; ctx.strokeRect(sx - r, sy - r*.7, r*2, r*1.4); ctx.globalAlpha = 1; if (f.t > .6) FLASH.splice(i, 1); }
   // scontro: nuvola di polvere a pixel che si agita, con stelline e lampi, come nei cartoni
-  for (let i = CLASH.length - 1; i >= 0; i--){ const c = CLASH[i]; c.t += dt; if (!TERRE[c.a]){ CLASH.splice(i, 1); continue; } const [sx, sy] = aSchermo(TERRE[c.a].x, TERRE[c.a].y), z = Math.max(2, Math.round(Math.min(4, 1.6 + cam.s*1.4))), q = c.t/.42;
-    { const P2 = []; for (let k = 0; k < 13; k++){ const an = k*0.95 + c.t*7*(k % 2 ? 1 : -1), rr = (2 + (k % 4)*2.2)*z*(.55 + Math.min(1, q*2.5)*.45); P2.push([Math.round(sx + Math.cos(an)*rr*1.2), Math.round(sy - 6*z + Math.sin(an)*rr*.7), Math.round((5 + (k % 3)*1.5)*z)]); }
+  for (let i = CLASH.length - 1; i >= 0; i--){ const c = CLASH[i]; c.t += dt; if (!TERRE[c.a]){ CLASH.splice(i, 1); continue; } const [sx, sy] = aSchermo(TERRE[c.a].x, TERRE[c.a].y), z = Math.max(2, Math.round(Math.min(4, 1.6 + cam.s*1.4))), q = c.t/.38, gf = q < .25 ? .3 + q/.25*.7 : q > .7 ? Math.max(.15, 1 - (q - .7)/.3*.85) : 1; /* si gonfia e si sgonfia: non appare e sparisce di colpo */
+    { const P2 = []; for (let k = 0; k < 13; k++){ const an = k*0.95 + c.t*7*(k % 2 ? 1 : -1), rr = (2 + (k % 4)*2.2)*z*gf; P2.push([Math.round(sx + Math.cos(an)*rr*1.2), Math.round(sy - 6*z + Math.sin(an)*rr*.7), Math.max(z*2, Math.round((5 + (k % 3)*1.5)*z*gf))]); }
       ctx.fillStyle = '#141433'; for (const [x, y, w] of P2){ ctx.beginPath(); ctx.arc(x, y, w/2 + z, 0, 7); ctx.fill(); } /* contorno scuro unico: sembra una nuvola sola */
       for (const [x, y, w] of P2){ ctx.fillStyle = '#d8ccb0'; ctx.beginPath(); ctx.arc(x, y, w/2, 0, 7); ctx.fill(); }
-      for (const [x, y, w] of P2){ ctx.fillStyle = '#f6f1e4'; ctx.beginPath(); ctx.arc(x - z*.6, y - z*.8, w/2 - z, 0, 7); ctx.fill(); }
-      for (let k = 0; k < 3; k++){ const an = c.t*16 + k*2.1, X = Math.round(sx + Math.cos(an)*9*z), Y = Math.round(sy - 6*z + Math.sin(an)*5*z); ctx.fillStyle = '#141433'; ctx.fillRect(X - 2*z, Y - z, 4*z, 2*z); ctx.fillStyle = k ? '#e8ecf6' : '#f2c46a'; ctx.fillRect(X - 1.5*z, Y - z*.5, 3*z, z); } } /* braccia, spade e piedi che spuntano dalla nuvola */
+      for (const [x, y, w] of P2){ ctx.fillStyle = '#f6f1e4'; ctx.beginPath(); ctx.arc(x - z*.6, y - z*.8, Math.max(1, w/2 - z), 0, 7); ctx.fill(); }
+      if (gf > .6) for (let k = 0; k < 3; k++){ const an = c.t*16 + k*2.1, X = Math.round(sx + Math.cos(an)*9*z), Y = Math.round(sy - 6*z + Math.sin(an)*5*z); ctx.fillStyle = '#141433'; ctx.fillRect(X - 2*z, Y - z, 4*z, 2*z); ctx.fillStyle = k ? '#e8ecf6' : '#f2c46a'; ctx.fillRect(X - 1.5*z, Y - z*.5, 3*z, z); } } /* braccia, spade e piedi che spuntano dalla nuvola */
     if (Math.floor(c.t*14) % 2){ const a2 = c.t*20; for (const [dx, dy, col] of [[Math.cos(a2)*9, Math.sin(a2)*5 - 9, '#ffd03a'], [Math.cos(a2 + 2.5)*10, Math.sin(a2 + 2.5)*5 - 7, '#ffffff']]){ const X = Math.round(sx + dx*z), Y = Math.round(sy + dy*z); ctx.fillStyle = col; ctx.fillRect(X - z, Y - 3*z, 2*z, 6*z); ctx.fillRect(X - 3*z, Y - z, 6*z, 2*z); } }
-    if (c.t >= .5){ CLASH.splice(i, 1); try { spruzzo(TERRE[c.a].x, TERRE[c.a].y, 12, ['#f2ecdc', '#d8ccb0', '#ffd03a'], 60, 40, .5, 3); } catch(e){} c.poi(); } }
+    if (c.t >= .38){ CLASH.splice(i, 1); try { spruzzo(TERRE[c.a].x, TERRE[c.a].y, 12, ['#f2ecdc', '#d8ccb0', '#ffd03a'], 60, 40, .5, 3); } catch(e){} c.poi(); } }
   // "Respinti!" che sale dal territorio (la vittoria ha già la bandiera con "Tua!")
   for (let i = ESITO.length - 1; i >= 0; i--){ const e = ESITO[i]; e.t += dt; if (!TERRE[e.a] || e.t > 1.3){ ESITO.splice(i, 1); continue; } const [sx, sy] = aSchermo(TERRE[e.a].x, TERRE[e.a].y), F = Math.round(Math.min(26, 15 + cam.s*8)), pop = e.t < .15 ? 1 + (1 - e.t/.15)*.5 : 1;
     ctx.save(); ctx.globalAlpha = Math.max(0, e.t > 1 ? 1 - (e.t - 1)/.3 : 1); ctx.translate(Math.round(sx), Math.round(sy - 30 - e.t*18)); ctx.scale(pop, pop); ctx.font = `400 ${F}px "Lilita One", "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText(e.txt, 0, 0); ctx.fillStyle = e.col; ctx.fillText(e.txt, 0, 0); ctx.restore(); }
@@ -9897,21 +9897,21 @@ function attaccaIo(da, t, n, cap){ const prima = JSON.parse(JSON.stringify(S.ter
   let missOk = null; if (r.vinto && own){ const i = (S.missioni || []).findIndex(mi => mi.contro === own); if (i >= 0){ const mi = S.missioni.splice(i, 1)[0]; setAmic(S.io, mi.f, amic(S.io, mi.f) + 25); S.rep[S.io] = Math.min(100, rep(S.io) + 6); S.fz[S.io].monete += 10; missOk = mi.f; } }
   if (vivi().length === 1) S.fine = 'vinto'; if (S.mp) mpAttacco(da, t, own, r, trad); salva();
   prima[da].sold -= n; VISTA = prima; GIOCA = {ev:[], i:0, dopo(){}, testo:'I tuoi soldati vanno all’attacco…'}; modo = null; aggiornaUI(); suona('carica1'); inquadra(da, t);
-  ANIM.push({pts: stradaVerso(da, t), t:0, dur:.85, n: Math.min(8, Math.max(4, Math.round(n/2))), big: true, col:FZ[S.io].col, fine: () => cqScontro(t, () => { if (!r.vinto) ESITO.push({a:t, t:0, txt:'Respinti!', col:'#ff6a50'}); FLASH.push({a:t, t:0, col: r.vinto ? FZ[S.io].col : '#f8f8f0'}); if (r.vinto) BAND.push({a:t, t:0, col:FZ[S.io].col}); suona(r.vinto ? 'boom' : 'tonfo'); VISTA = null; tintKey = '';
+  ANIM.push({pts: stradaVerso(da, t), t:0, dur:.8, n: Math.min(8, Math.max(4, Math.round(n/2))), big: true, col:FZ[S.io].col, fine: () => cqScontro(t, () => { if (!r.vinto) ESITO.push({a:t, t:0, txt:'Respinti!', col:'#ff6a50'}); FLASH.push({a:t, t:0, col: r.vinto ? FZ[S.io].col : '#f8f8f0'}); if (r.vinto) BAND.push({a:t, t:0, col:FZ[S.io].col}); suona(r.vinto ? 'boom' : 'tonfo'); VISTA = null; tintKey = '';
     setTimeout(() => { GIOCA = null; sel = r.vinto ? t : da; aggiornaUI();
       const o = ov(`<div class="dlg box cq-dlg cq-esito ${r.vinto ? 'ok' : 'no'}"><span class="kicker">${trad ? 'Tradimento' : 'Battaglia'} · ${TERRE[t].nome}</span><h2>${r.vinto ? (r.borgo && own ? FZ[own].nome + ' è tuo!' : 'Conquistata!') : 'Respinti!'}</h2>
         <div class="cq-sold" style="--cc:${FZ[S.io].col}">${soldatini(n - r.persiA, n)}</div>
         <p>${r.vinto ? `Hai perso ${sol(r.persiA)} su ${n}. ${n - r.persiA === 1 ? '1 resta' : (n - r.persiA) + ' restano'} a guardia di ${TERRE[t].nome}.` : `Hai perso ${sol(r.persiA)} su ${n}. ${r.persiD ? `Anche loro ne hanno persi ${r.persiD}.` : ''} ${n - r.persiA ? (n - r.persiA === 1 ? '1 è tornato indietro.' : `${n - r.persiA} sono tornati indietro.`) : ''}`}</p>
         ${r.vinto && r.borgo && own ? `<p>${FZ[own].nome} è fuori dal gioco: le sue terre ora sono tue.</p>` : ''}${missOk ? `<p class="cq-ok">Missione compiuta: ${FZ[missOk].corto} ti ringrazia e ti dà 10 monete.</p>` : ''}${trad ? '<p class="cq-warn">Hai tradito: la tua reputazione è crollata.</p>' : ''}${r.dn ? `<p class="cq-warn">${ico('fiamma', 2)} ${dn2(r.dn, t)}</p>` : ''}${rc ? capCard(rc.c, `<span class="cq-capr"><b>+${rc.xp} esperienza</b>${rc.su ? ' · <b class="cq-nuovo">nuovo livello!</b>' : ''}${rc.bott.map(x => ' · ' + x).join('')}${rc.ferito ? ' · <b class="cq-nuovo">è ferito: riposa 2 stagioni</b>' : ''}${rc.morto ? ' · <b class="cq-morto">è caduto in battaglia: non tornerà più</b>' : ''}</span>`) : ''}${SERIO() ? '' : `<p class="cq-nota">La probabilità era ${Math.round(r.p*100)}%.</p>`}
         <button class="big" id="cqOk">${rc && rc.su ? 'Scegli la nuova abilità' : 'Continua'}</button></div>`, false);
-      o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, r.vinto ? 1500 : 650); /* prima si vede la bandiera piantata, poi il riepilogo */ })}); }
+      o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, r.vinto ? 1100 : 550); /* prima si vede la bandiera piantata, poi il riepilogo */ })}); }
 // resoconto: le entrate contano da 0 una dopo l'altra, poi le icone volano alle risorse in alto (che saltano)
 function entrateVive(o){ const box = o.querySelector('.cq-nris2'); if (!box) return; const rid = matchMedia('(prefers-reduced-motion: reduce)').matches, dest = el('cqRis');
   [...box.querySelectorAll(':scope > div')].forEach((d, i) => { const b = d.querySelector('b'); if (!b) return; const m = /^([+−-]?)(\d+)$/.exec(b.textContent.trim()); if (!m) return; const segno = m[1], fin = +m[2];
     if (!rid){ b.textContent = segno + '0'; d.style.opacity = '.35'; }
-    setTimeout(() => { d.style.opacity = ''; d.classList.add('cq-nconta'); const t0 = performance.now(), dur = 520;
+    setTimeout(() => { d.style.opacity = ''; d.classList.add('cq-nconta'); const t0 = performance.now(), dur = 380;
       const passo = now => { const k = Math.min(1, (now - t0)/dur), v = Math.round(fin*(1 - Math.pow(1 - k, 3))); b.textContent = segno + v; if (k < 1) requestAnimationFrame(passo); else { try { suona('tocco'); } catch(e){} vola(d); } };
-      if (rid){ b.textContent = segno + fin; return; } requestAnimationFrame(passo); }, 350 + i*330); });
+      if (rid){ b.textContent = segno + fin; return; } requestAnimationFrame(passo); }, 250 + i*220); });
   function vola(d){ if (!dest || !dest.getClientRects().length || d.classList.contains('neg')) return; const ic = d.querySelector('canvas,svg,img'); if (!ic) return; const a = ic.getBoundingClientRect(), z = dest.getBoundingClientRect();
     for (let k = 0; k < 3; k++){ const c = ic.cloneNode(true); if (c.getContext && ic.getContext){ c.getContext('2d').drawImage(ic, 0, 0); } c.className = 'cq-vola'; c.style.width = a.width + 'px'; c.style.height = a.height + 'px'; document.body.append(c);
       const x0 = a.left, y0 = a.top, x1 = z.left + z.width*(.2 + .3*k), y1 = z.top + z.height/2 - a.height/2;
@@ -9921,7 +9921,7 @@ function cambioStagione(){ let d = el('cqStagFx'); if (!d){ d = document.createE
   const q = (S.turno - 1) % 4, ic = ['fiore', 'sole', 'foglia', 'neve'][q], nomi = ['PRIMAVERA', 'ESTATE', 'AUTUNNO', 'INVERNO'], col = ['#f090b8', '#ffd03a', '#f08838', '#a8e0f8'][q];
   d.style.setProperty('--sc', col); d.innerHTML = `<span class="csf-ic">${ico(ic, 5)}</span><span class="csf-t"><b></b><small></small></span>`;
   d.querySelector('b').textContent = nomi[q]; { const an = stagione(S.turno).split(', ')[1] || ''; d.querySelector('small').textContent = an.charAt(0).toUpperCase() + an.slice(1); }
-  d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(cambioStagione.t); cambioStagione.t = setTimeout(() => d.classList.remove('on'), 1600); try { suona('tocco'); } catch(e){} }
+  d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(cambioStagione.t); cambioStagione.t = setTimeout(() => d.classList.remove('on'), 1850); try { suona('tocco'); } catch(e){} }
 // scontro sul territorio in pixel art: nuvola di polvere che si agita con stelline (0,4 s), poi il risultato
 function cqScontro(t, poi){ if (!TERRE[t]){ poi(); return; } CLASH.push({a:t, t:0, poi}); try { suona('colpo'); setTimeout(() => suona('colpo'), 180); } catch(e){} }
 function soldatini(vivi, tot){ let h = ''; for (let i = 0; i < Math.min(tot, 24); i++) h += `<span class="${i < vivi ? '' : 'caduto'}"></span>`; return h; }
@@ -10029,7 +10029,7 @@ function cartaRichiesta(r){ if (!r || !S.fz[r.f] || !S.fz[r.f].vivo || (r.contro
 function cartaEvento(){ const E = S.evento; if (!E) return null; const D = EVENTI[E.k]; if (!D || (D.prepara && Object.values(E.d).some(v => v == null)) || (E.d.g && !S.fz[E.d.g].vivo) || (E.d.t && S.terre[E.d.t].own !== S.io)){ S.evento = null; return null; }
   const sc = D.scelte(E.d); return {ic:D.ic, kick:'Evento', tit:D.tit, testo:D.testo(E.d), scelte: sc.map(([t, ok, fn]) => [t, ok, () => { const r = fn(); S.eventi.push(E.k); S.evento = null; return r; }])}; }
 function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePartita(); return; }
-  if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; try { cambioStagione(); setTimeout(() => notizie(ev), 1250); return; } catch(e){} } /* prima un attimo il cambio di stagione, poi il resoconto */
+  if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; try { cambioStagione(); } catch(e){} } /* il cartello della stagione passa in alto mentre si apre il resoconto: nessuna attesa */
   const mie = ev.filter(e => !e.muto || e.t === 'att' || e.t === 'ribelle'), entrate = rendita(S.io), dc = prodCibo(S.io, S.turno) - mangia(S.io), q = (S.turno - 1) % 4;
   const tag = f => `<span class="cq-ntag" style="--c:${FZ[f].col}">${FZ[f].corto}</span>`;
   const contro = mie.filter(e => e.t === 'att' && e.contro === S.io), gruppi = {};
@@ -11534,8 +11534,8 @@ html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100p
 @keyframes rtaPop{0%{transform:scale(0) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
 html.pcbig #rtAnn .rta-box{zoom:var(--pcz,1)}
 /* Conquista: cambio di stagione */
-#cqStagFx{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));z-index:72;pointer-events:none;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;background:#141433;border:3px solid var(--sc,#ffd03a);border-radius:16px;box-shadow:0 5px 0 #000a;transform:translate(-50%,0)}
-#cqStagFx.on{display:flex;animation:csfIn .45s cubic-bezier(.2,1.5,.4,1) both, csfOut .3s ease-in 1.3s forwards}
+#cqStagFx{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));z-index:100006;pointer-events:none;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;background:#141433;border:3px solid var(--sc,#ffd03a);border-radius:16px;box-shadow:0 5px 0 #000a;transform:translate(-50%,0)}
+#cqStagFx.on{display:flex;animation:csfIn .4s cubic-bezier(.2,1.5,.4,1) both, csfOut .3s ease-in 1.5s forwards}
 #cqStagFx .csf-ic{display:inline-flex;animation:csfIc .6s cubic-bezier(.3,1.7,.5,1) .1s both}
 #cqStagFx .csf-ic canvas,#cqStagFx .csf-ic svg,#cqStagFx .csf-ic img{width:44px;height:44px;image-rendering:pixelated}
 #cqStagFx .csf-t{display:flex;flex-direction:column;line-height:1}
@@ -11549,7 +11549,7 @@ html.pcbig #cqStagFx{zoom:var(--pcz,1)}
 .cq-nconta b{display:inline-block;animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes cqConta{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 .cq-vola{position:fixed;left:0;top:0;z-index:100005;pointer-events:none;image-rendering:pixelated}
-@media (max-width:620px){ #cqStagFx{top:calc(112px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
+@media (max-width:620px){ #cqStagFx{top:calc(6px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
 @media (prefers-reduced-motion: reduce){ #cqStagFx.on,#cqStagFx .csf-ic{animation:none!important} }
 /* tempo reale: vita persa (bordo rosso), poche vite (bordo che pulsa), numeri vicino ai contatori */
 #rtVig{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0}
