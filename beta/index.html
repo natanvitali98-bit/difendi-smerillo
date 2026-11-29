@@ -7021,6 +7021,20 @@ function fumetto(x, y, k, q){ const p = q < .18 ? 1 + .35*Math.sin(q/.18*Math.PI
   if (k === 'paura'){ g.fillStyle = '#e83a2e'; g.fillRect(-2, -8, 4, 8); g.fillRect(-2, 2, 4, 3); }
   else { g.fillStyle = '#f5c518'; g.strokeStyle = '#a06a00'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 3 : 7, an = -Math.PI/2 + i*Math.PI/5; g.lineTo(Math.cos(an)*r, -2 + Math.sin(an)*r); } g.closePath(); g.fill(); g.stroke(); }
   g.restore(); }
+// la mappa con i bordi che sfumano nella campagna intorno (niente cornice dritta)
+function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.createElement('canvas'); c.width = sf.width; c.height = sf.height; const cg = c.getContext('2d'); cg.drawImage(sf, 0, 0); cg.globalCompositeOperation = 'destination-out'; const F = 34;
+  for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0,0,F,0, 0,0,F,c.height], [c.width,0,c.width - F,0, c.width - F,0,F,c.height], [0,0,0,F, 0,0,c.width,F], [0,c.height,0,c.height - F, 0,c.height - F,c.width,F]]){ const gr = cg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = gr; cg.fillRect(rx, ry, rw, rh); }
+  sf._morb = c; return c; }
+// campagna attorno alla mappa delle missioni (schermi larghi): boschi e campi in pixel art con i colori della mappa (presi dal suo bordo), un po' più scuri della zona di gioco
+function campagnaLati(sf){ if (sf._lati) return sf._lati; const EX = 900, EY = 420, MW = sf.width + 2*EX, MH = sf.height + 2*EY, cw = Math.ceil(MW/2), ch = Math.ceil(MH/2);
+  let med = [60, 96, 46]; try { const t = document.createElement('canvas'); t.width = 24; t.height = 24; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high'; tg.drawImage(sf, 0, 0, 24, 24); const px = tg.getImageData(0, 0, 24, 24).data; let r = 0, g2 = 0, b = 0, q = 0; for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++){ if (x > 2 && x < 21 && y > 2 && y < 21) continue; const k = (y*24 + x)*4, al = px[k+3]/255; if (al < .5) continue; r += px[k]/al; g2 += px[k+1]/al; b += px[k+2]/al; q++; } if (q) med = [r/q, g2/q, b/q]; } catch(e){}
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const cg = c.getContext('2d'), im = cg.createImageData(cw, ch), d = im.data;
+  for (let y = 0; y < ch; y++){ const n = -Math.floor(y*2/(K*KY)) + 400; for (let x = 0; x < cw; x++){ const e = x - 900;
+      const fn = Math.floor((n + 3000)/11), fh = 11, rw = 16 + Math.floor(hash(fn, 91)*18), sh = Math.floor(hash(fn, 37)*40), fe = Math.floor((e + 3000 + sh)/rw), zona = hash(Math.floor((e + 3000)/90), Math.floor((n + 3000)/70)), prato = zona < .4 && hash(fe, fn) < .5; let col; /* campi a strisce di larghezza diversa, raggruppati in radure */
+      if (prato){ const tipo = hash(fn, fe); col = tipo < .4 ? ((n % 4 < 2) ? [206,184,112] : [190,170,100]) : tipo < .75 ? [150,176,86] : [176,160,96]; if ((e + 3000 + sh) % rw === 0 || (n + 3000) % fh === 0) col = [70,100,50]; }
+      else { const [cv, lx, t] = chioma(e, n); if (cv <= 0) col = [30,52,28]; else { const base = t < .35 ? [52,92,44] : t < .7 ? [64,104,48] : t < .88 ? [84,120,56] : [116,128,58], f = .6 + cv*.45 + (lx > 0 ? .12 : -.05); col = base.map(v => v*f); } }
+      const k = (y*cw + x)*4; for (let z = 0; z < 3; z++) d[k + z] = (col[z]*.45 + med[z]*.55)*.86; d[k+3] = 255; } }
+  cg.putImageData(im, 0, 0); const L = document.createElement('canvas'); L.width = MW; L.height = MH; const lg = L.getContext('2d'); lg.imageSmoothingEnabled = false; lg.drawImage(c, 0, 0, cw*2, ch*2); L._ex = EX; L._ey = EY; sf._lati = L; return L; }
 function render(T = performance.now()/1000){
   if (!attivo) return; consiglioRupe();
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
@@ -7030,10 +7044,9 @@ function render(T = performance.now()/1000){
   g.fillStyle = '#1a2433'; g.fillRect(0, 0, SW, SH);
   const sf = sfondo();
   if (SW > sf.width*sc + 16){ // schermo largo (PC): ai lati il paese sfocato, così non resta vuoto
-    if (!sf._sfoca){ const c = document.createElement('canvas'); c.width = Math.ceil(sf.width/4); c.height = Math.ceil(sf.height/4); const cg = c.getContext('2d'); cg.filter = 'blur(3px) brightness(.55) saturate(.8)'; cg.drawImage(sf, -8, -8, c.width + 16, c.height + 16); sf._sfoca = c; }
-    const bz = sf._sfoca, k = Math.max(SW/bz.width, SH/bz.height)*1.08; g.imageSmoothingEnabled = true; g.drawImage(bz, (SW - bz.width*k)/2, (SH - bz.height*k)/2, bz.width*k, bz.height*k); g.imageSmoothingEnabled = false;
-    for (let i = 1; i <= 6; i++){ g.fillStyle = `rgba(0,0,0,${.1 - i*.012})`; g.fillRect(ox - i*5, oy - i*5, sf.width*sc + i*10, sf.height*sc + i*10); } }
-  g.drawImage(sf, ox, oy, sf.width*sc, sf.height*sc);
+    /* ai lati la campagna continua (boschi e campi in pixel art, come la mappa), non più il paese sfocato: la mappa sembra larga quanto lo schermo */
+    const L = campagnaLati(sf), EX = L._ex, EY = L._ey; g.imageSmoothingEnabled = false; g.drawImage(L, ox - EX*sc, oy - EY*sc, L.width*sc, L.height*sc); }
+  g.drawImage(SW > sf.width*sc + 16 ? bordoMorbido(sf) : sf, ox, oy, sf.width*sc, sf.height*sc);
   g.fillStyle = online() ? 'rgba(14,18,30,.26)' : 'rgba(14,18,30,.16)'; g.fillRect(0, 0, SW, SH); // il paese resta sullo sfondo, più scuro: il gioco si legge meglio
   const R = V || S; if (!R) return;
   // la rete delle strade del gioco
