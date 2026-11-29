@@ -5204,7 +5204,7 @@ $('#bGo').onclick = () => { if (ORIZ && S){ chiudiAnello(); S.sel = null; } avvi
 $('#bShop').onclick = () => { if (!S || S.fine) return; S.sel = null; if (S.modo && S.modo.tipo === 'costruisci') S.modo = null; NEG = true; costruisciTorri(); ui(); aggiornaHud(); };
 $('#ngX').onclick = () => { NEG = false; ui(); };
 $('#bVel').onclick = () => { if (!S) return; S.vel = S.vel === 1 ? 2 : S.vel === 2 ? 3 : 1; $('#bVel').textContent = '×'+S.vel; };
-$('#bPausa').onclick = () => { if (!S || S.fine) return; pausa(true); };
+$('#bPausa').onclick = () => { if (!S || S.fine) return; pausa(true); }; window.__rtPausa = () => { if (S && !S.fine && !S.pausa) pausa(true); }; /* usato quando il gioco perde il focus */
 $('#zAll').onclick = () => { scale = 0; limita(); };
 $('#bFalco').onclick = () => { if (!S || !S.inCorso || S.falcoCd > 0) return; const vivi = S.nemici.filter(x => !x.morto); if (!vivi.length) return; try { window.CONTA_INC && CONTA_INC('rt_falco'); } catch(e){}
   const capo = vivi.find(x => x.d.boss), tgt = capo || vivi.reduce((a,c) => c.prog > a.prog ? c : a); lanciaFalco(tgt); };
@@ -5674,6 +5674,7 @@ const SUONI = (() => {
   const riprendi = () => { if (!fermo || document.hidden) return; fermo = false; if (muto) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){} try { if (sblocco) sblocco.play().catch(() => {}); } catch(e){} if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) ferma(); else riprendi(); });
   addEventListener('pagehide', ferma); addEventListener('freeze', ferma); addEventListener('pageshow', () => setTimeout(riprendi, 50)); addEventListener('focus', riprendi);
+  addEventListener('blur', ferma); /* click fuori dal gioco (anche dentro i portali): l'audio si ferma e riparte quando torni */
   const nota = (f, t0, dur, tipo = 'square', vol = .06, f2 = null) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0005, t0 + dur); o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .02); };
   const rumore = (t0, dur, vol = .12, filtro = 900) => { const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1) * (1 - i/n);
@@ -6857,7 +6858,7 @@ function fineTurno(){
 function tempoTurno(){ if (RUN || online() || MI < 2 || M.evento || !S) return 0; const base = 10 + 4*S.dif.length; return Math.round(S.difficile ? base*.75 : base); }
 function nuovoTempo(){ tempoMax = tempoTurno(); tempoT = tempoMax; tempoUlt = -1; const f = el('tbFine'); if (f){ f.classList.toggle('tempo', !!tempoMax); f.classList.remove('poco'); f.style.setProperty('--t', 1); f.dataset.s = tempoMax ? tempoMax + ' s' : ''; } }
 function aggiornaTempo(dt){ const f = el('tbFine'); if (!f || !tempoMax){ if (f) f.classList.remove('tempo', 'poco'); return; }
-  const corre = S && !S.esito && !ev && !V && (!ovAperto || inBottega) && !document.hidden && mioTurno() && performance.now() > introFino;
+  const corre = S && !S.esito && !ev && !V && (!ovAperto || inBottega) && !document.hidden && window.__fuoco !== false && mioTurno() && performance.now() > introFino;
   if (corre){ tempoT = Math.max(0, tempoT - dt); const s = Math.ceil(tempoT); if (s !== tempoUlt){ tempoUlt = s; if (s <= 5 && s > 0) SUONI.suona('tocco'); }
     if (tempoT <= 0){ suggerisci('Tempo scaduto! Tocca ai nemici.'); if (inBottega){ inBottega = false; chiudiOv(); } fineTurno(); } }
   const vis = !(S && S.esito) && !V; f.classList.toggle('tempo', vis); f.classList.toggle('poco', vis && tempoT <= 5); f.style.setProperty('--t', tempoT/tempoMax); const s = Math.ceil(tempoT) + ' s'; if (f.dataset.s !== s) f.dataset.s = s; }
@@ -11474,5 +11475,19 @@ html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100p
     const big = fine() && W >= 1500 && H >= 880 && z > 1.05; z = big ? Math.min(1.45, Math.round(z * 20) / 20) : 1;
     document.documentElement.classList.toggle('pcbig', big); document.documentElement.style.setProperty('--pcz', z); };
   agg(); addEventListener('resize', agg);
+})();
+</script>
+<script>
+(() => {
+  /* regole dei portali: niente scroll della pagina con spazio o frecce, e il gioco si ferma quando perdi il focus */
+  const TASTI = new Set([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown']);
+  addEventListener('keydown', e => { if (!TASTI.has(e.key)) return; const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; e.preventDefault(); }, {passive:false});
+  const fermaRT = () => { try { const tb = document.getElementById('tb'), ti = document.getElementById('title'), app = document.getElementById('app');
+    if (window.__rtPausa && (!tb || tb.hidden || getComputedStyle(tb).display === 'none') && ti && ti.hidden && app && app.offsetParent !== null) window.__rtPausa(); } catch(e){} };
+  window.__fuoco = true;
+  addEventListener('blur', () => { window.__fuoco = false; fermaRT(); });
+  addEventListener('focus', () => { window.__fuoco = true; });
+  addEventListener('pointerdown', () => { window.__fuoco = true; }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) fermaRT(); });
 })();
 </script>
