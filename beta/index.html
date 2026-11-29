@@ -4617,6 +4617,11 @@ function mappaRT(cm){ const def = CMISSIONI[cm];
     if (pts.length > 1){ VIEZ.push(pts); VIE.push(pts.map(q => [q[0], q[1]])); } }
   const Mt = NODI2[META2];
   RTMAP = {cm, scena: LG.crea(), centro: [Mt.e, Mt.n]}; W = LG.W; H = LG.H; buf.width = W; buf.height = H; b.imageSmoothingEnabled = false; CACHE_COSTR = null; POSTI = null; primo = true; fit(); }
+/* rotella e touchpad del PC: distingue lo scorrimento a due dita (sposta la mappa) dal pizzico e dalla rotella (zoom) */
+window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX*k, dy = e.deltaY*k;
+  if (e.ctrlKey) return {f: Math.max(.8, Math.min(1.25, Math.exp(-dy*0.01)))};
+  const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
+  return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
   scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, 4);
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
@@ -5149,7 +5154,7 @@ cv.addEventListener('pointerup', ev => { if (trascina && trascina.ogg){ if (tras
 const annullaTocco = ev => { punti.delete(ev.pointerId); if (!punti.size){ trascina = null; distPinch = 0; midPinch = null; } else if (punti.size === 1){ const [q] = [...punti.values()]; trascina = {x:q[0], y:q[1], cx:camX, cy:camY, mosso:true, ogg:false, px:q[0], py:q[1]}; distPinch = 0; midPinch = null; } };
 cv.addEventListener('pointercancel', annullaTocco); cv.addEventListener('lostpointercapture', ev => { if (punti.has(ev.pointerId)) annullaTocco(ev); });
 addEventListener('resize', () => { punti.clear(); trascina = null; distPinch = 0; midPinch = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); trascina = null; distPinch = 0; midPinch = null; });
-cv.addEventListener('wheel', ev => { ev.preventDefault(); const r = cv.getBoundingClientRect(); zoom(ev.deltaY < 0 ? 1.15 : 1/1.15, ev.clientX - r.left, ev.clientY - r.top); }, {passive:false});
+cv.addEventListener('wheel', ev => { ev.preventDefault(); const r = cv.getBoundingClientRect(), g = rotella(ev); if (g.pan){ camX += g.dx/scale; camY += g.dy/scale; limita(); return; } zoom(g.f, ev.clientX - r.left, ev.clientY - r.top); }, {passive:false}); /* touchpad: due dita spostano, pizzico ingrandisce piano; rotella del mouse: scatti */
 function tocca(ev){
   const r = cv.getBoundingClientRect(); const sx = (ev.clientX - r.left - ox)/scale, sy = (ev.clientY - r.top - oy)/scale;
   if (MOD){ modSel = trovaOggetto(sx, sy); modUI(); return; }
@@ -7817,7 +7822,7 @@ cvt.addEventListener('pointercancel', sollevato); cvt.addEventListener('lostpoin
 addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); tr = null; dP = 0; mP = null; });
 el('tbZp').onclick = () => zoomA(1.4, SW/2, SH/2); el('tbZm').onclick = () => zoomA(1/1.4, SW/2, SH/2);
 let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
-cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]); zoomA(e.deltaY < 0 ? 1.12 : 1/1.12, x, y); }, {passive:false});
+cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]), g = rotella(e); if (g.pan){ camX += g.dx/sc; camY += g.dy/sc; limitaCam(); return; } zoomA(g.f, x, y); }, {passive:false}); /* come nel tempo reale: touchpad sposta, pizzico e rotella ingrandiscono */
 el('tbAiuto').onclick = () => aiuto(); /* senza freccia il clic arrivava come 'mossa' e il tasto Aiuto andava in errore */ el('tbUndo').onclick = annulla; el('tbFine').onclick = fineTurno; el('tbShop').onclick = () => { if (!ev && S && !S.esito && !V) bottega(); }; el('tbMenu').onclick = () => { if (!ev) menuPausa(); };
 el('tbCentra').onclick = fitCam; el('tbCentra').innerHTML = ico('centra', 3); el('tbUndo').innerHTML = ico('annulla') + ' Annulla'; el('tbFine').innerHTML = 'Fine turno ' + ico('play');
 new ResizeObserver(() => { if (attivo){ const s0 = sc/fitS; fitCam(); sc = fitS*s0; limitaCam(); } }).observe(stage);
