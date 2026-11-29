@@ -2212,6 +2212,7 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 .mo-tx small{font:400 13.5px/1.3 var(--f-body,system-ui);opacity:.85}
 .mo-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.22);font:700 11.5px var(--f-body,system-ui);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mo-m.turni .mo-chip{background:#141433;color:#ffd03a}
+.mo-chip{white-space:normal;line-height:1.25;text-align:left} /* nomi lunghi (es. in inglese) vanno a capo invece di essere tagliati */
 .mo-fr{flex:none;font:400 30px var(--f-big),"Lilita One",sans-serif;opacity:.6}
 #title .mo-pan .mo-h{margin:6px 2px -2px;font:700 12px var(--f-pixel);letter-spacing:2px;text-transform:uppercase;color:#aab4e8}
 #title .mo-pan .mo-c{background:#232c74;color:#fff;border-color:#141433}
@@ -4336,7 +4337,7 @@ const CE = (() => {
 
 /* ================= STATO ================= */
 let S = null, scena = null, MOD = false, modSel = null, storia = [];
-function nuovaPartita(diff){ chiudiAnello(); mappaRT(CMIS); try { RITORNO.inizio('tempo'); } catch(e){} setTimeout(() => { try { window.aggOriz && window.aggOriz(); } catch(e){} }, 0); // il tipo di comandi giusto subito, non dopo mezzo secondo
+function nuovaPartita(diff){ document.body.classList.remove('rt-pericolo'); chiudiAnello(); mappaRT(CMIS); try { RITORNO.inizio('tempo'); } catch(e){} setTimeout(() => { try { window.aggOriz && window.aggOriz(); } catch(e){} }, 0); // il tipo di comandi giusto subito, non dopo mezzo secondo
   const D = DIFF[diff || (S && S.diff) || 'normale'];
   S = { miss: CMIS, diff: diff || (S && S.diff) || 'normale', hpDiff: D.hp, viteMax: D.vite, castagne:D.cast, vite:D.vite, ondata:0, prossima:null, vieAttive:[], inCorso:false, coda:[], timer:0, intervallo:1, multVita:1, multVel:1,
         nemici:[], proj:[], fx:[], part:[], morti:[], monete:[], soldati:[], trappole:[], ordini:2, modo:null, assalti:[], shake:0, pausa:false, camT:null, luoghi: [], // niente posti fissi: le difese le costruisci tu dove vuoi
@@ -4368,7 +4369,8 @@ function avviaOndata(){
   // prova su PC: la mappa non sta tutta nello schermo, quindi a ogni ondata la telecamera si mette una volta sola sulla strada dei nemici (poi resta ferma)
   if (PCK && totOndate() < ONDATE && S.vieAttive && S.vieAttive.length){ const V0 = VIE[S.vieAttive[0]]; if (V0 && V0.length){ let sx = 0, sy = 0; for (const q of V0){ const [x, y] = P(q[0], q[1], alt(q[0], q[1])); sx += x; sy += y; } S.camT = {x: sx/V0.length, y: sy/V0.length}; } }
   if (S.inizioFacile && S.ondata <= 3 && !PCK){ const L = S.luoghi.find(q => q.lvl); if (L){ const [x, y] = P(L.e, L.n + 3, L.z); S.camT = {x, y}; } } // prima partita: la telecamera va dove si combatte, così vedi i nemici cadere
-  S.banner = {t:0, onda:true, titolo: S.ondata === ONDATE ? 'Ultima ondata: ' + CMISSIONI[S.miss || 1].capo : S.ev.nome ? 'Ondata ' + S.ondata + ': ' + S.ev.nome : 'Ondata ' + S.ondata, testo: S.ev.desc};
+  { const ultimaO = S.ondata === ONDATE; let ok = false; try { ok = annunciaOndata(S.ondata, totOndate(), ultimaO ? CMISSIONI[S.miss || 1].capo : (S.ev.nome || ''), S.ev.desc || '', pr.coda, ultimaO); } catch(e){ ok = false; } /* annuncio grande in HTML; se non va, resta il vecchio cartello disegnato */
+    if (!ok) S.banner = {t:0, onda:true, titolo: ultimaO ? 'Ultima ondata: ' + CMISSIONI[S.miss || 1].capo : S.ev.nome ? 'Ondata ' + S.ondata + ': ' + S.ev.nome : 'Ondata ' + S.ondata, testo: S.ev.desc}; }
   S.coda = pr.coda;
   S.intervallo = Math.max(.35, 1.4 / (1 + .06*S.ondata)); S.multVita = (1 + .11*(S.ondata-1)) * S.hpDiff * (S.miss === 2 ? .82 : S.miss === 3 ? .95 : 1); if (S.inizioFacile && S.ondata <= (totOndate() < ONDATE ? 3 : 2)) S.multVita *= .4; // i cavalieri hanno l'armatura: un po' meno vita S.multVel = (1 + .02*S.ondata) * (S.ev.vel || 1); S.timer = .4;
   aggiornaHud(); ui();
@@ -4395,18 +4397,20 @@ const COLORI_NEM = {mazzamurello:['#e04830','#98d860','#f8f8f0'], corvo_nebbia:[
 function colpisci(x, danno, perfora){
   if (x.morto) return;
   x.hp -= Math.max(1, danno - (perfora ? 0 : (x.d.arm||0) + (x.aura ? 2 : 0)));
-  x.flash = .14; if (danno >= 25 && x.hp > 0) S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z + 12, t:0, s:'-' + Math.round(danno), col:'#ffd03a'}); if (Math.random() < .6) scoppio(x.e, x.n, x.z + (x.d.vola ? 14 : 5), 2, ['#fff8d0','#f8d048'], 14, .25, 20);
+  x.flash = .18; { const now = performance.now(), dd = Math.round(danno); /* numeri del danno: grandi e gialli per i colpi forti, piccoli e bianchi per gli altri, al massimo uno ogni 0,25 s per nemico */ if (x.hp > 0 && (dd >= 25 || (dd >= 4 && !(now - (x._nt || 0) < 250)))){ x._nt = now; S.fx.push({k:'txt', e:x.e + (Math.random() - .5)*3, n:x.n, z:x.z + 12, t:0, s:'-' + dd, col: dd >= 25 ? '#ffd03a' : '#ffffff', big: dd >= 25}); } }
+  scoppio(x.e, x.n, x.z + (x.d.vola ? 14 : 5), danno >= 25 ? 6 : 3, ['#ffffff','#fff8d0','#f8d048'], danno >= 25 ? 22 : 16, .3, 20);
   if (x.d.carica && !x.caricato && x.hp > 0 && x.hp < x.max*.6){ x.caricato = true; x.veloce = 2.5; scoppio(x.e, x.n, x.z, 8, ['#c8b48a','#a89670'], 16, .5, 10); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+14, t:0, s:'Carica!', col:'#f8f8f0'}); }
   if (x.id === 'cavaliere_nero' && !x.evocato && x.hp > 0 && x.hp < x.max/2){ x.evocato = true; for (let k = 0; k < 3; k++) genera('fante_fantasma', x); S.shake = Math.max(S.shake, 4); S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:20, col:'#a02c20'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+16, t:0, s:'A me, fanti!', col:'#f8f8f0'}); }
   // il Lupo della Rocca, ferito a metà, ulula: i nemici vicini corrono di più per qualche secondo
   if (x.id === 'lupo_della_rocca' && !x.ululato && x.hp < x.max/2 && x.hp > 0){ x.ululato = true; for (const o of S.nemici) if (!o.morto && dist3(o,x) < 30) o.veloce = 4; S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:30, col:'#e04830'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+14, t:0, s:'Auuuu!', col:'#f8f8f0'}); }
-  if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr;
+  if (x.d.boss && x.hp > 0 && danno >= 10) S.shake = Math.max(S.shake, danno >= 25 ? 2.5 : 1.2); /* il boss incassa: lo schermo trema un po' */
+  if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr; if (x.d.boss){ S.rallenty = 1.1; try { rtBossGiu(); } catch(e){} }
     const zc = x.z + (x.d.vola ? 12 : 4);
-    scoppio(x.e, x.n, zc, x.d.boss ? 40 : 12, COLORI_NEM[x.id] || ['#f8f8f0'], x.d.boss ? 30 : 20, x.d.boss ? 1 : .6);
+    scoppio(x.e, x.n, zc, x.d.boss ? 55 : 20, COLORI_NEM[x.id] || ['#f8f8f0'], x.d.boss ? 34 : 24, x.d.boss ? 1.1 : .7); scoppio(x.e, x.n, zc, 6, ['#ffffff','#e8ecf6'], 10, .45, 4); S.fx.push({k:'anima', e:x.e, n:x.n, z:zc + 4, t:0, big: !!x.d.boss}); /* nuvoletta bianca e fantasmino che sale */
     if (x.d.fantasma) for (let k = 0; k < 3; k++) S.part.push({e:x.e + (Math.random()-.5)*2, n:x.n, z:zc, ve:0, vn:0, vz:10 + Math.random()*6, t:0, vita:1.1, col:'#d8f0ff', g:-2, s:2});
     S.morti.push({x, t:0}); S.monete.push({e:x.e, n:x.n, z:zc, t:0, v:pr});
     if (x.d.boss) S.shake = Math.max(S.shake, 8); else if (x.max >= 60) S.shake = Math.max(S.shake, 2);
-    S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:x.d.boss ? 30 : 9, col:'#fff4c0'}); try { SUONI.suona(x.d.boss ? 'boom' : 'colpo'); } catch(e){} 
+    S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:x.d.boss ? 36 : 14, col:'#fff4c0'}); try { SUONI.suona(x.d.boss ? 'boom' : 'colpo'); } catch(e){} 
     S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+8, t:0, s:'+'+pr}); }
 }
 const dist3 = (a,b) => Math.hypot(a.e-b.e, a.n-b.n);
@@ -4454,7 +4458,7 @@ function update(dt){
       if (dd <= passo){ x.e = te; x.n = tn; x.z = tz; passo -= dd; x.prog += dd; x.seg++; }
       else { x.e += de/dd*passo; x.n += dn/dd*passo; const L = Math.hypot(te-pe, tn-pn) || 1; x.z = pz + (tz-pz) * (1 - Math.hypot(te-x.e, tn-x.n)/L); x.prog += passo; passo = 0; }
     }
-    if (x.seg >= V.length){ x.morto = true; S.vite -= x.d.boss ? 5 : 1; if (S.inizioFacile && totOndate() < ONDATE && S.vite < 3) S.vite = 3; /* la prima prova non si perde */ S.fx.push({k:'hit', t:0}); S.shake = Math.max(S.shake, 3); { const hv = document.getElementById('hVite'); if (hv){ hv.classList.remove('colpo'); void hv.offsetWidth; hv.classList.add('colpo'); } } try { SUONI.suona('tonfo'); } catch(e){} }
+    if (x.seg >= V.length){ x.morto = true; S.vite -= x.d.boss ? 5 : 1; if (S.inizioFacile && totOndate() < ONDATE && S.vite < 3) S.vite = 3; /* la prima prova non si perde */ S.fx.push({k:'hit', t:0}); S.shake = Math.max(S.shake, 3); try { rtVitaPersa(x.d.boss ? 5 : 1); } catch(e){} { const hv = document.getElementById('hVite'); if (hv){ hv.classList.remove('colpo'); void hv.offsetWidth; hv.classList.add('colpo'); } } try { SUONI.suona('tonfo'); } catch(e){} }
   }
 
   const vivi = () => S.nemici.filter(x => !x.morto);
@@ -4475,7 +4479,7 @@ function update(dt){
     const soloTerra = L.tipo === 'campanile' || L.tipo === 'piazza';
     const vic = vivi().filter(x => dist3(x, L) < st.range[i] * (S.ev.range || 1) && !(soloTerra && x.d.vola));
     if (!vic.length){ L.cd = .15; continue; }
-    L.cd = st.cad[i] * (sp.cad || 1); L.anim = 1;
+    L.cd = st.cad[i] * (sp.cad || 1); L.anim = 1; if (L.tipo !== 'campanile') S.fx.push({k:'lampo', e:L.e, n:L.n, z:L.z + st.h, t:0, col: L.tipo === 'piazza' ? '#f08838' : '#fff8d0'}); /* lampo quando la torre spara */
     if (L.tipo === 'campanile'){
       for (const x of vic){ x.stun = Math.max(x.stun, (x.d.boss ? .4 : 1) * (st.stun[i] + S.bonus.stun) * (sp.stun || 1)); if (sp.rallenta) x.lento = 2.5; colpisci(x, st.danno[i]*TM('campanile')); }
       S.fx.push({k:'ring', e:L.e, n:L.n, z:L.z+st.h, t:0, r:st.range[i], col:'#f8d048'});
@@ -4513,7 +4517,7 @@ function update(dt){
   for (const m of S.monete){ m.t += dt; if (m.t >= .8 && !m.ok){ m.ok = true; const hc = document.getElementById('hCast'); if (hc){ hc.classList.remove('bump'); void hc.offsetWidth; hc.classList.add('bump'); } } } S.monete = S.monete.filter(m => m.t < .8);
   S.shake = Math.max(0, S.shake - dt*12);
   for (const f of S.fx) f.t += dt;
-  S.fx = S.fx.filter(f => f.t < ({txt:.9, hit:.35, frana:.6, quadrello:.3}[f.k] || .45));
+  S.fx = S.fx.filter(f => f.t < ({txt:.9, hit:.35, frana:.6, quadrello:.3, anima:1.1, lampo:.12}[f.k] || .45));
   if (S.vite <= 0){ S.vite = 0; sconfitta(); }
   else if (S.inCorso && !S.coda.length && !S.nemici.length) ondataFinita();
   aggiornaHud();
@@ -4587,7 +4591,36 @@ function festaOndata(premio){ let d = document.getElementById('rtFesta'); if (!d
   const tot = totOndate(), ultima = S.ondata >= tot;
   d.innerHTML = `<b>${ultima ? 'VITTORIA!' : 'Ondata superata!'}</b><span>${S.ondata}/${tot} · +${premio} <i class="rtf-n"></i></span>`; d.querySelector('.rtf-n').append(nutIcon());
   d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(festaOndata.t); festaOndata.t = setTimeout(() => d.classList.remove('on'), 1450);
-  try { EPICO.coriandoli(ultima ? 150 : 70); } catch(e){} try { SUONI.suona(ultima ? 'leggenda' : 'stella2'); } catch(e){} S.shake = Math.max(S.shake || 0, 3); }
+  try { EPICO.coriandoli(ultima ? 150 : 70); } catch(e){} try { SUONI.suona(ultima ? 'leggenda' : 'stella2'); } catch(e){} S.shake = Math.max(S.shake || 0, 3); try { castagneVolano(premio); } catch(e){} }
+// annuncio dell'ondata: bordo rosso che pulsa, "ONDATA 3" che sbatte dentro, i nemici in arrivo che saltano fuori uno dopo l'altro
+function annunciaOndata(n, tot, nome, desc, coda, ultima){ let d = document.getElementById('rtAnn'); if (!d){ d = document.createElement('div'); d.id = 'rtAnn'; document.body.append(d); }
+  const conta = {}; for (const q of (coda || [])) conta[q.id] = (conta[q.id] || 0) + 1;
+  d.className = 'rta' + (ultima ? ' ultima' : '');
+  d.innerHTML = `<div class="rta-vig"></div><div class="rta-box"><div class="rta-k">${ultima ? 'ULTIMA ONDATA' : 'ONDATA'}</div><div class="rta-n">${n}<small>/${tot}</small></div>${nome ? `<div class="rta-nome"></div>` : ''}<div class="rta-nem"></div>${desc ? `<div class="rta-desc"></div>` : ''}</div>`;
+  if (nome) d.querySelector('.rta-nome').textContent = nome; if (desc) d.querySelector('.rta-desc').textContent = desc;
+  const riga = d.querySelector('.rta-nem'); let i = 0;
+  for (const [id, k] of Object.entries(conta).slice(0, 6)){ const g = document.createElement('span'); g.className = 'rta-g'; g.style.setProperty('--i', i++); try { g.append(sprIcon(id)); } catch(e){} const b = document.createElement('b'); b.textContent = '×' + k; g.append(b); riga.append(g); }
+  void d.offsetWidth; d.classList.add('on'); clearTimeout(annunciaOndata.t); annunciaOndata.t = setTimeout(() => d.classList.remove('on'), desc ? 2600 : 2100);
+  S.shake = Math.max(S.shake || 0, ultima ? 5 : 2.5); return true; }
+// vita persa: bordo rosso, "-1" con il cuore che salta fuori dal contatore; con poche vite il bordo continua a pulsare piano (pericolo)
+function rtVitaPersa(k){ let v = document.getElementById('rtVig'); if (!v){ v = document.createElement('div'); v.id = 'rtVig'; document.body.append(v); } v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
+  rtNumeroHud('hVite', '−' + k, '#ff5a44'); rtPericolo(); }
+function rtPericolo(){ document.body.classList.toggle('rt-pericolo', !!(S && !S.fine && S.vite > 0 && S.vite <= Math.max(3, Math.round(S.viteMax*.25)))); }
+// boss abbattuto: lampo bianco su tutto lo schermo e scritta che sbatte
+function rtBossGiu(){ let d = document.getElementById('rtBoss'); if (!d){ d = document.createElement('div'); d.id = 'rtBoss'; document.body.append(d); }
+  d.innerHTML = '<div class="rtb-flash"></div><b class="rtb-t">BOSS SCONFITTO!</b>'; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(rtBossGiu.t); rtBossGiu.t = setTimeout(() => d.classList.remove('on'), 1700);
+  try { EPICO.coriandoli(90); } catch(e){} }
+// castagne spese: "-70" rosso che scende dal contatore
+function rtSpesa(c){ rtNumeroHud('hCast', '−' + c, '#ff7a5c', true); }
+function rtNumeroHud(id, testo, col, giu){ const h = document.getElementById(id); if (!h || !h.getClientRects().length) return; const r = h.getBoundingClientRect(), d = document.createElement('div'); d.className = 'rt-hudn'; d.textContent = testo; d.style.color = col;
+  d.style.left = (r.left + r.width/2) + 'px'; d.style.top = (r.top + r.height/2) + 'px'; document.body.append(d);
+  d.animate([{transform:'translate(-50%,-50%) scale(.5)', opacity:0}, {transform:'translate(-50%,' + (giu ? '10%' : '-120%') + ') scale(1.25)', opacity:1, offset:.25}, {transform:'translate(-50%,' + (giu ? '120%' : '-260%') + ') scale(1)', opacity:0}], {duration:900, easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish = () => d.remove(); }
+// castagne del premio che volano dal centro al contatore in alto, che poi pulsa
+function castagneVolano(k){ const h = document.getElementById('hCast'); if (!h || !h.getClientRects().length) return; const r = h.getBoundingClientRect(), x0 = innerWidth/2, y0 = innerHeight*0.42;
+  for (let i = 0; i < Math.min(10, Math.max(4, k)); i++){ const c = document.createElement('div'); c.className = 'rt-vola'; try { c.append(nutIcon()); } catch(e){ c.textContent = '•'; } document.body.append(c);
+    const ax = x0 + (Math.random() - .5)*160, ay = y0 + (Math.random() - .5)*90;
+    const an = c.animate([{transform:`translate(${x0}px,${y0}px) scale(.4)`, opacity:0}, {transform:`translate(${ax}px,${ay}px) scale(1.3)`, opacity:1, offset:.3}, {transform:`translate(${r.left + r.width/2}px,${r.top + r.height/2}px) scale(.7)`, opacity:1}], {duration:900 + i*60, delay:350 + i*45, easing:'cubic-bezier(.5,0,.3,1)', fill:'both'});
+    an.onfinish = () => { c.remove(); h.classList.remove('rt-pulsa'); void h.offsetWidth; h.classList.add('rt-pulsa'); }; } }
 // nell'assaggio la partita è di 3 ondate: il contatore lo dice, così la fine non arriva a sorpresa
 function totOndate(){ try { if (RITORNO.stato().in === 'tempo') return RITORNO.ONDATE_ASS; } catch(e){} return ONDATE; }
 
@@ -4617,6 +4650,11 @@ function mappaRT(cm){ const def = CMISSIONI[cm];
     if (pts.length > 1){ VIEZ.push(pts); VIE.push(pts.map(q => [q[0], q[1]])); } }
   const Mt = NODI2[META2];
   RTMAP = {cm, scena: LG.crea(), centro: [Mt.e, Mt.n]}; W = LG.W; H = LG.H; buf.width = W; buf.height = H; b.imageSmoothingEnabled = false; CACHE_COSTR = null; POSTI = null; primo = true; fit(); }
+/* rotella e touchpad del PC: distingue lo scorrimento a due dita (sposta la mappa) dal pizzico e dalla rotella (zoom) */
+window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX*k, dy = e.deltaY*k;
+  if (e.ctrlKey) return {f: Math.max(.8, Math.min(1.25, Math.exp(-dy*0.01)))};
+  const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
+  return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
   scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, 4);
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
@@ -4851,7 +4889,8 @@ function draw(T){
     for (const q of S.part){ const [x,y] = P(q.e, q.n, Math.max(q.z, 0)); b.globalAlpha = Math.min(1, 2*(1 - q.t/q.vita)); b.fillStyle = q.col; b.fillRect(Math.round(x), Math.round(y), q.s, q.s); } b.globalAlpha = 1;
     for (const f of S.fx){
       if (f.k === 'quadrello'){ const t = Math.min(1, f.t/.25); const [x0,y0] = P(f.e, f.n, f.z), [x1,y1] = P(f.e2, f.n2, f.z2); const X = x0 + (x1-x0)*t, Y = y0 + (y1-y0)*t; b.strokeStyle = '#202028'; b.lineWidth = 2; b.beginPath(); b.moveTo(X - (x1-x0)*.06, Y - (y1-y0)*.06); b.lineTo(X, Y); b.stroke(); continue; }
-      if (f.k === 'ring') ellisse(f.e, f.n, f.z, f.r*(.25 + f.t*1.7), f.col);
+      if (f.k === 'lampo'){ const [x,y] = P(f.e,f.n,f.z), q = 1 - f.t/.12; b.globalAlpha = Math.max(0, q); b.fillStyle = f.col; b.fillRect(Math.round(x-2), Math.round(y-2), 5, 5); b.fillStyle = '#ffffff'; b.fillRect(Math.round(x-1), Math.round(y-1), 3, 3); px(x-4, y, f.col); px(x+4, y, f.col); px(x, y-4, f.col); b.globalAlpha = 1; }
+      else if (f.k === 'ring') ellisse(f.e, f.n, f.z, f.r*(.25 + f.t*1.7), f.col);
       else if (f.k === 'boom'){ ellisse(f.e, f.n, f.z, f.r*(.4 + f.t*1.4), '#f8d048'); ellisse(f.e, f.n, f.z, f.r*(.2 + f.t), '#f08838'); }
       else if (f.k === 'puff'){ const [x,y] = P(f.e,f.n,f.z); const r = 1 + f.t*10; [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,c]) => px(x+a*r, y-3+c*r*.6, '#f8f8f0')); }
       else if (f.k === 'frana'){ const [x,y] = P(f.e,f.n,f.z); const c = Math.min(1, f.t/.25); if (c < 1) spr(SPR.masso, x, y - 48*(1-c)); else { ellisse(f.e, f.n, f.z, f.r*(.5+(f.t-.25)*2), '#a87c46'); ellisse(f.e, f.n, f.z, f.r*(.3+(f.t-.25)), '#d6aa6a'); } }
@@ -4876,7 +4915,11 @@ function draw(T){
     ctx.textAlign = 'center'; ctx.font = '700 15px "Pixelify Sans", "Lilita One", monospace';
     for (const f of S.fx){
       if (f.k === 'txt'){ const [x,y] = P(f.e, f.n, f.z + f.t*8); const X = ox + x*scale, Y = oy + y*scale; ctx.globalAlpha = 1 - f.t/.9;
-        ctx.fillStyle = '#202028'; ctx.fillText(f.s, X+1.5, Y+1.5); ctx.fillStyle = f.col || '#f8d048'; ctx.fillText(f.s, X, Y); ctx.globalAlpha = 1; }
+        const pop = f.t < .12 ? 1 + (1 - f.t/.12)*.6 : 1; if (f.big || pop > 1){ ctx.save(); ctx.translate(X, Y); ctx.scale(pop*(f.big ? 1.35 : 1), pop*(f.big ? 1.35 : 1)); ctx.fillStyle = '#202028'; ctx.fillText(f.s, 1.5, 1.5); ctx.fillStyle = f.col || '#f8d048'; ctx.fillText(f.s, 0, 0); ctx.restore(); }
+        else { ctx.fillStyle = '#202028'; ctx.fillText(f.s, X+1.5, Y+1.5); ctx.fillStyle = f.col || '#f8d048'; ctx.fillText(f.s, X, Y); } ctx.globalAlpha = 1; }
+      else if (f.k === 'anima'){ const [x,y] = P(f.e, f.n, f.z + f.t*20); const X = ox + x*scale + Math.sin(f.t*9)*3, Y = oy + y*scale, r = (f.big ? 11 : 6)*Math.min(1, .5 + f.t*2); ctx.globalAlpha = Math.max(0, .85*(1 - f.t/1.1));
+        ctx.fillStyle = '#f4f7ff'; ctx.beginPath(); ctx.arc(X, Y, r, Math.PI, 0); ctx.lineTo(X + r, Y + r*1.1); for (let k = 3; k >= 0; k--) ctx.lineTo(X - r + k*(2*r/3), Y + r*(k % 2 ? 1.1 : .75)); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#202028'; ctx.fillRect(X - r*.45, Y - r*.25, Math.max(1.5, r*.25), Math.max(2, r*.35)); ctx.fillRect(X + r*.2, Y - r*.25, Math.max(1.5, r*.25), Math.max(2, r*.35)); ctx.globalAlpha = 1; }
       else if (f.k === 'onda'){ const [x, y] = P(f.e, f.n, f.z), X = ox + x*scale, Y = oy + y*scale, q = Math.min(1, f.t/.5); ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2 + 4*(1 - q); ctx.beginPath(); ctx.ellipse(X, Y, (10 + 46*q)*scale/2, (6 + 26*q)*scale/2, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
       else if (f.k === 'hit'){ const a = 1 - f.t/.35; ctx.fillStyle = `rgba(224,72,48,${.22*a})`; ctx.fillRect(0, 0, SW, SH); const gr = ctx.createRadialGradient(SW/2, SH/2, Math.min(SW, SH)*.3, SW/2, SH/2, Math.max(SW, SH)*.75); gr.addColorStop(0, 'rgba(200,30,20,0)'); gr.addColorStop(1, `rgba(200,30,20,${.65*a})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, SW, SH); }
     }
@@ -4939,7 +4982,7 @@ const sprIcon = id => { const img = SPR[id], c = document.createElement('canvas'
 function bottone(testo, fn, dis, alt){ const bt = document.createElement('button'); bt.className = 'act' + (alt ? ' alt' : ''); if (typeof testo === 'string') bt.textContent = testo; else bt.append(...testo); bt.disabled = !!dis; bt.onclick = fn; return bt; }
 function compra(L){ const c = costoLivello(L); if (L.lvl >= 3 || S.castagne < c) return;
   if (L.lvl === 2){ scegliSpec(L); return; }
-  S.castagne -= c; L.speso += c; L.lvl++; if (L.lvl >= 2) S.potenziato = true; S.maxDif = Math.max(S.maxDif || 0, S.luoghi.filter(q => q.lvl).length); L.cd = 0; L.anim = 1; costruisci(L); ui(); aggiornaHud(); }
+  S.castagne -= c; try { rtSpesa(c); } catch(e){} L.speso += c; L.lvl++; if (L.lvl >= 2) S.potenziato = true; S.maxDif = Math.max(S.maxDif || 0, S.luoghi.filter(q => q.lvl).length); L.cd = 0; L.anim = 1; costruisci(L); ui(); aggiornaHud(); }
 function costruisci(L){ if (L.tipo === 'milizia') aggiornaMilizia(L); L.costr = 1; try { SUONI.suona('costruisci'); } catch(e){}  scoppio(L.e, L.n, L.z + 1, 16, ['#c8b48a','#a89670','#e8dcc0'], 14, .8, 8); }
 // guida della prima partita: passo passo, poi sparisce
 // il tasto "‹ Indietro" in alto serve solo se la finestra scorre: se si vede tutto, resta solo quello in fondo (niente doppioni)
@@ -4979,13 +5022,18 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
 let COACH_RT = '';
 // negozio a tendina: chiuso di solito, così la mappa si vede tutta
 let NEG = false;
+const DOCK_MQ = '(min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1)';
+function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false; try { d = matchMedia(DOCK_MQ).matches; } catch(e){}
+  document.body.classList.toggle('rt-dock', d); if (d && ng.parentElement !== app) app.insertBefore(ng, $('#bar')); else if (!d && ng.parentElement !== st) st.appendChild(ng); }
+addEventListener('resize', () => { try { if (S) ui(); else dockNegozio(); } catch(e){} });
 function aggiornaNegozio(){ const ok = !!S && !MOD && !S.fine;
   if (!ok || (S.modo && S.modo.tipo === 'costruisci') || S.sel !== null) NEG = false;
   const ng = $('#negozio'), b = $('#bShop'); if (!ng || !b) return;
-  ng.hidden = !(ok && NEG); b.hidden = !ok || NEG || !!(S && S.modo && S.modo.tipo === 'costruisci');
-  if (ok && NEG){ const sd = $('#ngSoldi'); if (sd){ sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + Math.floor(S.castagne))); } } }
+  dockNegozio(); const DOCK = document.body.classList.contains('rt-dock'); /* PC largo: il negozio resta sempre aperto nella colonna a destra */
+  ng.hidden = !(ok && (NEG || DOCK)); b.hidden = !ok || NEG || DOCK || !!(S && S.modo && S.modo.tipo === 'costruisci');
+  if (ok && (NEG || DOCK)){ const sd = $('#ngSoldi'); if (sd){ sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + Math.floor(S.castagne))); } } }
 function ui(){
-  setTimeout(guidaCl, 0); aggiornaNegozio(); document.body.classList.toggle('rt-onda', !!(S && S.inCorso && S.sel === null && !S.modo)); document.body.classList.toggle('rt-sel', !!(S && S.sel !== null)); document.body.classList.toggle('rt-modo', !!(S && S.modo));
+  setTimeout(guidaCl, 0); aggiornaNegozio(); try { rtPericolo(); } catch(e){} document.body.classList.toggle('rt-onda', !!(S && S.inCorso && S.sel === null && !S.modo)); document.body.classList.toggle('rt-sel', !!(S && S.sel !== null)); document.body.classList.toggle('rt-modo', !!(S && S.modo));
   const txt = $('#infoTxt'), acts = $('#infoActs'); acts.innerHTML = '';
   if (!S){ txt.textContent = ''; return; }
   if (S.modo && S.modo.tipo === 'costruisci'){ const off = NEGOZIO.find(x => x.tipo === S.modo.t), gh = S.modo.ghost;
@@ -5144,7 +5192,7 @@ cv.addEventListener('pointerup', ev => { if (trascina && trascina.ogg){ if (tras
 const annullaTocco = ev => { punti.delete(ev.pointerId); if (!punti.size){ trascina = null; distPinch = 0; midPinch = null; } else if (punti.size === 1){ const [q] = [...punti.values()]; trascina = {x:q[0], y:q[1], cx:camX, cy:camY, mosso:true, ogg:false, px:q[0], py:q[1]}; distPinch = 0; midPinch = null; } };
 cv.addEventListener('pointercancel', annullaTocco); cv.addEventListener('lostpointercapture', ev => { if (punti.has(ev.pointerId)) annullaTocco(ev); });
 addEventListener('resize', () => { punti.clear(); trascina = null; distPinch = 0; midPinch = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); trascina = null; distPinch = 0; midPinch = null; });
-cv.addEventListener('wheel', ev => { ev.preventDefault(); const r = cv.getBoundingClientRect(); zoom(ev.deltaY < 0 ? 1.15 : 1/1.15, ev.clientX - r.left, ev.clientY - r.top); }, {passive:false});
+cv.addEventListener('wheel', ev => { ev.preventDefault(); const r = cv.getBoundingClientRect(), g = rotella(ev); if (g.pan){ camX += g.dx/scale; camY += g.dy/scale; limita(); return; } zoom(g.f, ev.clientX - r.left, ev.clientY - r.top); }, {passive:false}); /* touchpad: due dita spostano, pizzico ingrandisce piano; rotella del mouse: scatti */
 function tocca(ev){
   const r = cv.getBoundingClientRect(); const sx = (ev.clientX - r.left - ox)/scale, sy = (ev.clientY - r.top - oy)/scale;
   if (MOD){ modSel = trovaOggetto(sx, sy); modUI(); return; }
@@ -5199,7 +5247,7 @@ $('#bGo').onclick = () => { if (ORIZ && S){ chiudiAnello(); S.sel = null; } avvi
 $('#bShop').onclick = () => { if (!S || S.fine) return; S.sel = null; if (S.modo && S.modo.tipo === 'costruisci') S.modo = null; NEG = true; costruisciTorri(); ui(); aggiornaHud(); };
 $('#ngX').onclick = () => { NEG = false; ui(); };
 $('#bVel').onclick = () => { if (!S) return; S.vel = S.vel === 1 ? 2 : S.vel === 2 ? 3 : 1; $('#bVel').textContent = '×'+S.vel; };
-$('#bPausa').onclick = () => { if (!S || S.fine) return; pausa(true); };
+$('#bPausa').onclick = () => { if (!S || S.fine) return; pausa(true); }; window.__rtPausa = () => { if (S && !S.fine && !S.pausa) pausa(true); }; /* usato quando il gioco perde il focus */
 $('#zAll').onclick = () => { scale = 0; limita(); };
 $('#bFalco').onclick = () => { if (!S || !S.inCorso || S.falcoCd > 0) return; const vivi = S.nemici.filter(x => !x.morto); if (!vivi.length) return; try { window.CONTA_INC && CONTA_INC('rt_falco'); } catch(e){}
   const capo = vivi.find(x => x.d.boss), tgt = capo || vivi.reduce((a,c) => c.prog > a.prog ? c : a); lanciaFalco(tgt); };
@@ -5669,6 +5717,7 @@ const SUONI = (() => {
   const riprendi = () => { if (!fermo || document.hidden) return; fermo = false; if (muto) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e){} try { if (sblocco) sblocco.play().catch(() => {}); } catch(e){} if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) ferma(); else riprendi(); });
   addEventListener('pagehide', ferma); addEventListener('freeze', ferma); addEventListener('pageshow', () => setTimeout(riprendi, 50)); addEventListener('focus', riprendi);
+  addEventListener('blur', ferma); /* click fuori dal gioco (anche dentro i portali): l'audio si ferma e riparte quando torni */
   const nota = (f, t0, dur, tipo = 'square', vol = .06, f2 = null) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
     g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0005, t0 + dur); o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .02); };
   const rumore = (t0, dur, vol = .12, filtro = 900) => { const n = Math.floor(ctx.sampleRate*dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1) * (1 - i/n);
@@ -6852,7 +6901,7 @@ function fineTurno(){
 function tempoTurno(){ if (RUN || online() || MI < 2 || M.evento || !S) return 0; const base = 10 + 4*S.dif.length; return Math.round(S.difficile ? base*.75 : base); }
 function nuovoTempo(){ tempoMax = tempoTurno(); tempoT = tempoMax; tempoUlt = -1; const f = el('tbFine'); if (f){ f.classList.toggle('tempo', !!tempoMax); f.classList.remove('poco'); f.style.setProperty('--t', 1); f.dataset.s = tempoMax ? tempoMax + ' s' : ''; } }
 function aggiornaTempo(dt){ const f = el('tbFine'); if (!f || !tempoMax){ if (f) f.classList.remove('tempo', 'poco'); return; }
-  const corre = S && !S.esito && !ev && !V && (!ovAperto || inBottega) && !document.hidden && mioTurno() && performance.now() > introFino;
+  const corre = S && !S.esito && !ev && !V && (!ovAperto || inBottega) && !document.hidden && window.__fuoco !== false && mioTurno() && performance.now() > introFino;
   if (corre){ tempoT = Math.max(0, tempoT - dt); const s = Math.ceil(tempoT); if (s !== tempoUlt){ tempoUlt = s; if (s <= 5 && s > 0) SUONI.suona('tocco'); }
     if (tempoT <= 0){ suggerisci('Tempo scaduto! Tocca ai nemici.'); if (inBottega){ inBottega = false; chiudiOv(); } fineTurno(); } }
   const vis = !(S && S.esito) && !V; f.classList.toggle('tempo', vis); f.classList.toggle('poco', vis && tempoT <= 5); f.style.setProperty('--t', tempoT/tempoMax); const s = Math.ceil(tempoT) + ' s'; if (f.dataset.s !== s) f.dataset.s = s; }
@@ -7811,7 +7860,7 @@ cvt.addEventListener('pointercancel', sollevato); cvt.addEventListener('lostpoin
 addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); tr = null; dP = 0; mP = null; });
 el('tbZp').onclick = () => zoomA(1.4, SW/2, SH/2); el('tbZm').onclick = () => zoomA(1/1.4, SW/2, SH/2);
 let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
-cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]); zoomA(e.deltaY < 0 ? 1.12 : 1/1.12, x, y); }, {passive:false});
+cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]), g = rotella(e); if (g.pan){ camX += g.dx/sc; camY += g.dy/sc; limitaCam(); return; } zoomA(g.f, x, y); }, {passive:false}); /* come nel tempo reale: touchpad sposta, pizzico e rotella ingrandiscono */
 el('tbAiuto').onclick = () => aiuto(); /* senza freccia il clic arrivava come 'mossa' e il tasto Aiuto andava in errore */ el('tbUndo').onclick = annulla; el('tbFine').onclick = fineTurno; el('tbShop').onclick = () => { if (!ev && S && !S.esito && !V) bottega(); }; el('tbMenu').onclick = () => { if (!ev) menuPausa(); };
 el('tbCentra').onclick = fitCam; el('tbCentra').innerHTML = ico('centra', 3); el('tbUndo').innerHTML = ico('annulla') + ' Annulla'; el('tbFine').innerHTML = 'Fine turno ' + ico('play');
 new ResizeObserver(() => { if (attivo){ const s0 = sc/fitS; fitCam(); sc = fitS*s0; limitaCam(); } }).observe(stage);
@@ -10853,7 +10902,7 @@ window.toastMenu = toastMenu;
 
 let last = performance.now(), T = 0;
 function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; T += dt;
-  if (S && !S.fine && !S.attesaCarta && !S.pausa) update(dt * S.vel);
+  if (S && !S.fine && !S.attesaCarta && !S.pausa){ let rall = 1; if (S.rallenty > 0){ S.rallenty -= dt; rall = S.rallenty > .25 ? .25 : .25 + (.25 - Math.max(0, S.rallenty))*3; } update(dt * S.vel * rall); } /* rallentatore quando cade un boss */
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
   if (S && S.camT){ camX += (S.camT.x - camX)*Math.min(1, dt*6); camY += (S.camT.y - camY)*Math.min(1, dt*6); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
@@ -11039,7 +11088,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261129113749';
+  const VERSIONE = window.DS_VER = '20261129180129';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
@@ -11415,5 +11464,118 @@ const STORIA = (() => {
   }
   function dopo(modo, vinto, x){ ultima = {modo, vinto, x}; [300, 900, 1800, 3000].forEach(ms => setTimeout(bottone, ms)); }
   return {dopo, condividi, immagine, _bottone: bottone};
+})();
+</script>
+
+<style id="pcGrande">
+/* PC con schermo grande: finestre, testi e pulsanti crescono insieme (mappa e telefono non cambiano) */
+html.pcbig :is(#tbOv,#cards,#end,#cqOv,#accOv,#rtOv) > *, html.pcbig #titleC > .pan { zoom: var(--pcz, 1); }
+/* scrigno su PC grande: titolo, scrigno e scritte crescono con lo schermo, le carte ancora di più (l'effetto wow si vede) */
+html.pcbig .scr-stage :is(.scr-tit,.scr-zona,.scr-hint,.scr-salta) { zoom: var(--pcz, 1); }
+html.pcbig .scr-stage .scr-carta-zona { zoom: calc(var(--pcz, 1) * 1.25); }
+html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100px 0 0 -1100px; }
+/* tempo reale: annuncio dell'ondata */
+#rtAnn{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+#rtAnn.on{display:block}
+#rtAnn .rta-vig{position:absolute;inset:0;box-shadow:inset 0 0 0 0 rgba(224,72,48,0);animation:rtaVig 1.2s ease-out 2}
+#rtAnn.ultima .rta-vig{animation-duration:.9s;animation-iteration-count:3}
+#rtAnn .rta-box{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 26px 12px;min-width:220px;max-width:min(92vw,460px);background:linear-gradient(180deg,#f0573c,#c9321f);border:4px solid #141433;border-radius:22px;box-shadow:0 7px 0 #141433,0 0 40px rgba(240,87,60,.45);color:#fff;text-align:center;animation:rtaIn .5s cubic-bezier(.2,1.5,.4,1) both, rtaOut .35s ease-in 1.75s forwards}
+#rtAnn.ultima .rta-box{background:linear-gradient(180deg,#5a2a7a,#2a1240);box-shadow:0 7px 0 #141433,0 0 50px rgba(255,80,80,.6)}
+#rtAnn .rta-k{font:400 15px var(--f-big),"Lilita One",sans-serif;letter-spacing:3px;color:#ffe2a8}
+#rtAnn .rta-n{font:400 64px/0.95 var(--f-big),"Lilita One",sans-serif;-webkit-text-stroke:3px #141433;paint-order:stroke fill;text-shadow:0 5px 0 #141433;animation:rtaNum .55s cubic-bezier(.3,1.8,.5,1) .12s both}
+#rtAnn .rta-n small{font-size:26px;-webkit-text-stroke:2px #141433;margin-left:2px;opacity:.85}
+#rtAnn .rta-nome{font:400 19px var(--f-big),"Lilita One",sans-serif;color:#ffd03a;text-shadow:0 2px 0 #141433}
+#rtAnn .rta-nem{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+#rtAnn .rta-g{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 3px 4px;background:rgba(20,20,51,.55);border-radius:999px;animation:rtaPop .35s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.35s + var(--i)*.09s)}
+#rtAnn .rta-g canvas{height:30px;width:auto;image-rendering:pixelated}
+#rtAnn .rta-g b{font:400 17px var(--f-big),"Lilita One",sans-serif}
+#rtAnn .rta-desc{font:600 13px/1.3 var(--f-body);max-width:380px;opacity:.95;margin-top:2px}
+#rtAnn:has(.rta-desc) .rta-box{animation:rtaIn .5s cubic-bezier(.2,1.5,.4,1) both, rtaOut .35s ease-in 2.25s forwards}
+@keyframes rtaVig{0%{box-shadow:inset 0 0 0 0 rgba(224,72,48,0)}30%{box-shadow:inset 0 0 90px 24px rgba(224,72,48,.55)}100%{box-shadow:inset 0 0 0 0 rgba(224,72,48,0)}}
+@keyframes rtaIn{0%{transform:translate(-50%,-50%) scale(2.6);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes rtaOut{to{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+@keyframes rtaNum{0%{transform:scale(.3) rotate(-12deg)}100%{transform:none}}
+@keyframes rtaPop{0%{transform:scale(0) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+html.pcbig #rtAnn .rta-box{zoom:var(--pcz,1)}
+/* tempo reale: vita persa (bordo rosso), poche vite (bordo che pulsa), numeri vicino ai contatori */
+#rtVig{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0}
+#rtVig.on{animation:rtVig .6s ease-out}
+@keyframes rtVig{0%{opacity:1;box-shadow:inset 0 0 120px 40px rgba(230,40,30,.75)}100%{opacity:0;box-shadow:inset 0 0 40px 10px rgba(230,40,30,0)}}
+body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 50px 12px rgba(230,40,30,.45);animation:rtPer 1.4s ease-in-out infinite;z-index:5}
+@keyframes rtPer{0%,100%{opacity:.35}50%{opacity:1}}
+.rt-hudn{position:fixed;z-index:62;pointer-events:none;font:400 22px var(--f-big),"Lilita One",sans-serif;-webkit-text-stroke:2px #141433;paint-order:stroke fill;text-shadow:0 3px 0 #141433;white-space:nowrap}
+/* boss abbattuto */
+#rtBoss{position:fixed;inset:0;z-index:63;pointer-events:none;display:none}
+#rtBoss.on{display:block}
+#rtBoss .rtb-flash{position:absolute;inset:0;background:#fff;animation:rtbFlash .45s ease-out forwards}
+#rtBoss .rtb-t{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);white-space:nowrap;font:400 clamp(30px,7vw,58px) var(--f-big),"Lilita One",sans-serif;color:#ffd03a;-webkit-text-stroke:3px #141433;paint-order:stroke fill;text-shadow:0 6px 0 #141433,0 0 30px rgba(255,208,58,.7);animation:rtbT 1.6s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes rtbFlash{0%{opacity:.85}100%{opacity:0}}
+@keyframes rtbT{0%{transform:translate(-50%,-50%) scale(3);opacity:0}18%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{transform:translate(-50%,-50%) scale(1.04);opacity:1}100%{transform:translate(-50%,-80%) scale(.9);opacity:0}}
+@media (prefers-reduced-motion: reduce){ #rtBoss .rtb-flash{display:none} #rtBoss .rtb-t{animation-duration:1.2s} }
+@media (prefers-reduced-motion: reduce){ #rtVig.on{animation-duration:.2s} body.rt-pericolo #stage::after{animation:none;opacity:.6} }
+/* fine ondata: castagne che volano al contatore */
+.rt-vola{position:fixed;left:0;top:0;z-index:61;pointer-events:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.rt-vola canvas,.rt-vola svg,.rt-vola img{width:22px;height:22px}
+.rt-pulsa{animation:rtPulsa .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes rtPulsa{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){ #rtAnn .rta-box,#rtAnn .rta-n,#rtAnn .rta-g,#rtAnn .rta-vig{animation-duration:.01s!important;animation-delay:0s!important} #rtAnn .rta-box{animation:rtaOut .3s ease-in 1.8s forwards!important} .rt-vola{display:none} }
+/* PC con mouse: tutto ciò che si clicca reagisce quando ci passi sopra e quando lo premi */
+@media (hover:hover) and (pointer:fine){
+  :is(.mo-m,.gp-tile,.gp-n,#cards .card,.tbcarta,#torri .chip,.chip.shop,#bGo,#bFalco,#bFrana,#bShop,.cr-tab,.pr-box button,.tbcol > button,.dlg .big,.scr-salta,.cq-it,.tbmis){transition:transform .16s cubic-bezier(.3,1.4,.5,1),filter .16s,box-shadow .16s;cursor:pointer}
+  :is(.mo-m,.gp-tile,.tbcol > button,.tbmis):not(:disabled):hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 7px 0 #141433}
+  .mo-m:not(:disabled):hover .mo-art{animation:pcBalza .5s cubic-bezier(.3,1.6,.5,1)}
+  .mo-m:not(:disabled):hover .mo-fr{transform:translateX(4px);transition:transform .16s}
+  .gp-n:not(:disabled):hover{transform:translateY(-3px) scale(1.08)}
+  #cards .card:hover{transform:translateY(-6px) scale(1.04);filter:brightness(1.06);box-shadow:0 10px 0 var(--linea)}
+  .tbcarta:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  :is(#bGo,#bFalco,#bFrana,#bShop):not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.1)}
+  :is(.mo-m,.gp-tile,.gp-n,#cards .card,#torri .chip,#bGo,#bFalco,#bFrana,#bShop,.tbcol > button,.dlg .big,.tbmis):not(:disabled):active{transform:translateY(1px) scale(.97);filter:brightness(.96);transition-duration:.06s}
+  .scr-salta:hover{filter:brightness(1.2);transform:translateY(-1px)}
+  #cards:not([hidden]) .card{animation:pcCarta .38s cubic-bezier(.2,1.3,.4,1) backwards}
+  #cards:not([hidden]) .card:nth-child(2){animation-delay:.07s}
+  #cards:not([hidden]) .card:nth-child(3){animation-delay:.14s}
+  @keyframes pcBalza{0%{transform:none}40%{transform:translateY(-6px) rotate(-6deg) scale(1.08)}100%{transform:none}}
+  @keyframes pcCarta{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion: reduce){
+  #cards:not([hidden]) .card,.mo-m:hover .mo-art{animation:none!important}
+}
+
+/* tempo reale su PC largo: negozio sempre aperto nella colonna a destra (prima era vuota), colonna e comandi più grandi sugli schermi grandi */
+@media (min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1){
+  body.rt-dock #app{grid-template-rows:auto auto 1fr auto!important;grid-template-areas:"hud hud" "stage info" "stage shop" "stage bar"!important}
+  body.rt-dock #app > #negozio{grid-area:shop;position:static!important;align-self:start;animation:none;margin:0;max-height:100%;overflow-y:auto;left:auto!important;right:auto!important;bottom:auto!important;padding:10px 10px 8px!important}
+  body.rt-dock #negozio #ngX{display:none!important}
+  body.rt-dock #negozio .ng-top{font-size:20px!important;padding:0 2px 8px!important}
+  body.rt-dock #negozio #torri{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+  body.rt-dock #negozio #torri .chip{height:auto;min-height:74px;padding:8px 6px}
+  body.rt-dock #negozio #torri .chip:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--linea)}
+  body.rt-dock #bShop{display:none!important}
+  html.pcbig body.rt-dock #app{grid-template-columns:1fr calc(400px * var(--pcz, 1))!important}
+  html.pcbig body.rt-dock #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
+}
+</style>
+<script>
+(() => {
+  /* scala dell'interfaccia sui PC grandi: 1 fino a circa 1500x880, poi cresce fino a 1.45 */
+  const fine = () => { try { return matchMedia('(pointer:fine)').matches; } catch(e){ return true; } };
+  const agg = () => { const W = innerWidth, H = innerHeight; let z = Math.min(W / 1300, H / 820);
+    const big = fine() && W >= 1500 && H >= 880 && z > 1.05; z = big ? Math.min(1.45, Math.round(z * 20) / 20) : 1;
+    document.documentElement.classList.toggle('pcbig', big); document.documentElement.style.setProperty('--pcz', z); };
+  agg(); addEventListener('resize', agg);
+})();
+</script>
+<script>
+(() => {
+  /* regole dei portali: niente scroll della pagina con spazio o frecce, e il gioco si ferma quando perdi il focus */
+  const TASTI = new Set([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown']);
+  addEventListener('keydown', e => { if (!TASTI.has(e.key)) return; const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; e.preventDefault(); }, {passive:false});
+  const fermaRT = () => { try { const tb = document.getElementById('tb'), ti = document.getElementById('title'), app = document.getElementById('app');
+    if (window.__rtPausa && (!tb || tb.hidden || getComputedStyle(tb).display === 'none') && ti && ti.hidden && app && app.offsetParent !== null) window.__rtPausa(); } catch(e){} };
+  window.__fuoco = true;
+  addEventListener('blur', () => { window.__fuoco = false; fermaRT(); });
+  addEventListener('focus', () => { window.__fuoco = true; });
+  addEventListener('pointerdown', () => { window.__fuoco = true; }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) fermaRT(); });
 })();
 </script>
