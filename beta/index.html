@@ -6296,6 +6296,10 @@ window.logoSVG = function(sopra){ const id = 'lg' + Math.random().toString(36).s
       <g font-size="96">${giro(160, '#141433', 6)}<text x="${XW(0)}" y="160" fill="#8f2318">${W}</text>${giro(150, '#141433', 6)}<text x="${XW(0)}" y="150" fill="url(#${id})">${W}</text></g>
     </g></svg>`; };
 const ICONE = {
+  fiore:['...kkk....','..kmmmk...','.kmmkmmk..','kmmkykmmk.','.kmmkmmk..','..kmmmk...','...kgk....','.kk.kg.kk.','.kgkkgkgk.','..kgggk...'],
+  sole:['.....kk.....','..k..yy..k..','..ky.kk.yk..','....kyyk....','.kkkyyyykkk.','kyykyywyykyk','kyykyyyyykyk','.kkkyyyykkk.','....kyyk....','..ky.kk.yk..','..k..yy..k..','.....kk.....'],
+  foglia:['......kkk.','....kkook.','...koooRk.','..kooRook.','.kooRoook.','.koRoook..','.kRoook...','kRkkkk....','kk........','k.........'],
+  neve:['.....kk.....','...k.cc.k...','...kckkck...','.kk.kwwk.kk.','.kckkwwkkck.','kcwwwwwwwwck','kcwwwwwwwwck','.kckkwwkkck.','.kk.kwwk.kk.','...kckkck...','...k.cc.k...','.....kk.....'],
   moneta:['..kkkkkk..','.kyyyyyyk.','kyyywwyyyk','kyywyyyyok','kyywyyyyok','kyywyyyyok','kyyyyyyyok','kyyyyyyook','.kyoooook.','..kkkkkk..'],
   mappa:['kkkkkkkkkk','kaaaaaaaak','kaAaaaaRak','kaaAaaRaRk','kaaaAaaRak','kaaaaAAaak','kaaGaaaAak','kaGGGaaaak','kaaBaaaaak','kkkkkkkkkk'],
   scudo:['.kkkkkkkk.','kRRRyyRRRk','kRrRyyRrRk','kyyyyyyyyk','kyyyyyyyyk','kRrRyyRrRk','.kRRyyRRk.','..kRyyRk..','...kyyk...','....kk....'],
@@ -9901,6 +9905,12 @@ function attaccaIo(da, t, n, cap){ const prima = JSON.parse(JSON.stringify(S.ter
         ${r.vinto && r.borgo && own ? `<p>${FZ[own].nome} è fuori dal gioco: le sue terre ora sono tue.</p>` : ''}${missOk ? `<p class="cq-ok">Missione compiuta: ${FZ[missOk].corto} ti ringrazia e ti dà 10 monete.</p>` : ''}${trad ? '<p class="cq-warn">Hai tradito: la tua reputazione è crollata.</p>' : ''}${r.dn ? `<p class="cq-warn">${ico('fiamma', 2)} ${dn2(r.dn, t)}</p>` : ''}${rc ? capCard(rc.c, `<span class="cq-capr"><b>+${rc.xp} esperienza</b>${rc.su ? ' · <b class="cq-nuovo">nuovo livello!</b>' : ''}${rc.bott.map(x => ' · ' + x).join('')}${rc.ferito ? ' · <b class="cq-nuovo">è ferito: riposa 2 stagioni</b>' : ''}${rc.morto ? ' · <b class="cq-morto">è caduto in battaglia: non tornerà più</b>' : ''}</span>`) : ''}${SERIO() ? '' : `<p class="cq-nota">La probabilità era ${Math.round(r.p*100)}%.</p>`}
         <button class="big" id="cqOk">${rc && rc.su ? 'Scegli la nuova abilità' : 'Continua'}</button></div>`, false);
       o.querySelector('#cqOk').onclick = () => { const fine = () => { chiudiOv(); if (S.fine) finePartita(); else if (S.promDa) dlgPromessa(); }; if (rc && rc.su) dlgLivello(rc.c, fine); else fine(); }; suona(r.vinto ? 'vinto' : 'perso'); }, r.vinto ? 1500 : 650); /* prima si vede la bandiera piantata, poi il riepilogo */ })}); }
+// cambio di stagione: cartello in pixel art che scende in alto con l'icona della stagione e il nome
+function cambioStagione(){ let d = el('cqStagFx'); if (!d){ d = document.createElement('div'); d.id = 'cqStagFx'; document.body.append(d); }
+  const q = (S.turno - 1) % 4, ic = ['fiore', 'sole', 'foglia', 'neve'][q], nomi = ['PRIMAVERA', 'ESTATE', 'AUTUNNO', 'INVERNO'], col = ['#f090b8', '#ffd03a', '#f08838', '#a8e0f8'][q];
+  d.style.setProperty('--sc', col); d.innerHTML = `<span class="csf-ic">${ico(ic, 5)}</span><span class="csf-t"><b></b><small></small></span>`;
+  d.querySelector('b').textContent = nomi[q]; d.querySelector('small').textContent = 'Anno ' + Math.ceil(S.turno/4);
+  d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(cambioStagione.t); cambioStagione.t = setTimeout(() => d.classList.remove('on'), 1600); try { suona('tocco'); } catch(e){} }
 // scontro sul territorio in pixel art: nuvola di polvere che si agita con stelline (0,4 s), poi il risultato
 function cqScontro(t, poi){ if (!TERRE[t]){ poi(); return; } CLASH.push({a:t, t:0, poi}); try { suona('colpo'); setTimeout(() => suona('colpo'), 180); } catch(e){} }
 function soldatini(vivi, tot){ let h = ''; for (let i = 0; i < Math.min(tot, 24); i++) h += `<span class="${i < vivi ? '' : 'caduto'}"></span>`; return h; }
@@ -10008,6 +10018,7 @@ function cartaRichiesta(r){ if (!r || !S.fz[r.f] || !S.fz[r.f].vivo || (r.contro
 function cartaEvento(){ const E = S.evento; if (!E) return null; const D = EVENTI[E.k]; if (!D || (D.prepara && Object.values(E.d).some(v => v == null)) || (E.d.g && !S.fz[E.d.g].vivo) || (E.d.t && S.terre[E.d.t].own !== S.io)){ S.evento = null; return null; }
   const sc = D.scelte(E.d); return {ic:D.ic, kick:'Evento', tit:D.tit, testo:D.testo(E.d), scelte: sc.map(([t, ok, fn]) => [t, ok, () => { const r = fn(); S.eventi.push(E.k); S.evento = null; return r; }])}; }
 function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePartita(); return; }
+  if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; try { cambioStagione(); setTimeout(() => notizie(ev), 1250); return; } catch(e){} } /* prima un attimo il cambio di stagione, poi il resoconto */
   const mie = ev.filter(e => !e.muto || e.t === 'att' || e.t === 'ribelle'), entrate = rendita(S.io), dc = prodCibo(S.io, S.turno) - mangia(S.io), q = (S.turno - 1) % 4;
   const tag = f => `<span class="cq-ntag" style="--c:${FZ[f].col}">${FZ[f].corto}</span>`;
   const contro = mie.filter(e => e.t === 'att' && e.contro === S.io), gruppi = {};
@@ -11511,6 +11522,20 @@ html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100p
 @keyframes rtaNum{0%{transform:scale(.3) rotate(-12deg)}100%{transform:none}}
 @keyframes rtaPop{0%{transform:scale(0) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
 html.pcbig #rtAnn .rta-box{zoom:var(--pcz,1)}
+/* Conquista: cambio di stagione */
+#cqStagFx{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));z-index:72;pointer-events:none;display:none;align-items:center;gap:10px;padding:8px 18px 8px 10px;background:#141433;border:3px solid var(--sc,#ffd03a);border-radius:16px;box-shadow:0 5px 0 #000a;transform:translate(-50%,0)}
+#cqStagFx.on{display:flex;animation:csfIn .45s cubic-bezier(.2,1.5,.4,1) both, csfOut .3s ease-in 1.3s forwards}
+#cqStagFx .csf-ic{display:inline-flex;animation:csfIc .6s cubic-bezier(.3,1.7,.5,1) .1s both}
+#cqStagFx .csf-ic canvas,#cqStagFx .csf-ic svg,#cqStagFx .csf-ic img{width:44px;height:44px;image-rendering:pixelated}
+#cqStagFx .csf-t{display:flex;flex-direction:column;line-height:1}
+#cqStagFx b{font:400 26px var(--f-big),"Lilita One",sans-serif;color:var(--sc,#ffd03a);letter-spacing:1px;text-shadow:0 2px 0 #000}
+#cqStagFx small{font:700 13px var(--f-body);color:#c8d0ff;margin-top:3px}
+@keyframes csfIn{0%{transform:translate(-50%,-90px)}100%{transform:translate(-50%,0)}}
+@keyframes csfOut{to{transform:translate(-50%,-90px);opacity:0}}
+@keyframes csfIc{0%{transform:scale(0) rotate(-90deg)}100%{transform:none}}
+html.pcbig #cqStagFx{zoom:var(--pcz,1)}
+@media (max-width:620px){ #cqStagFx{top:calc(112px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
+@media (prefers-reduced-motion: reduce){ #cqStagFx.on,#cqStagFx .csf-ic{animation:none!important} }
 /* tempo reale: vita persa (bordo rosso), poche vite (bordo che pulsa), numeri vicino ai contatori */
 #rtVig{position:fixed;inset:0;z-index:59;pointer-events:none;opacity:0}
 #rtVig.on{animation:rtVig .6s ease-out}
