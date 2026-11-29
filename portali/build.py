@@ -134,6 +134,41 @@ BASE_IT, BASE_EN = s, s_en
 import base64
 b64 = lambda x: base64.b64encode(x.encode('utf-8')).decode('ascii')
 VIEW = re.search(r'<meta name="viewport"[^>]*>', BASE_IT).group()
+import json
+Y8T = {
+  'it': {'tit':'Account Y8', 'dentro':'Sei entrato con Y8 come', 'esci':'Esci da Y8', 'chiudi':'Chiudi', 'accedi':'Accedi con Y8',
+         'cl':'Classifiche Y8', 'clsub':'Le classifiche sono quelle di Y8: entra con il tuo account Y8 per comparire.', 'fuori':'Non sei entrato',
+         'tab':{'livello':'Livello (esperienza)', 'stelle':'Stelle nelle missioni', 'assedio':'Assedio (tappa migliore)', 'gloria':'Conquista (gloria)'}},
+  'en': {'tit':'Y8 account', 'dentro':'You are signed in with Y8 as', 'esci':'Sign out of Y8', 'chiudi':'Close', 'accedi':'Sign in with Y8',
+         'cl':'Y8 leaderboards', 'clsub':'These are Y8 leaderboards: sign in with your Y8 account to appear on them.', 'fuori':'Not signed in',
+         'tab':{'livello':'Level (experience)', 'stelle':'Mission stars', 'assedio':'Siege (best stage)', 'gloria':'Conquest (glory)'}}}
+Y8JS = r"""<script>
+(() => {
+  const T = @@T@@, sdk = () => window.Y8SDK || null, utente = () => { try { return sdk() ? sdk().getUser() : null; } catch(e){ return null; } };
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const login = () => { try { sdk() && sdk().login(); } catch(e){} };
+  function finestra(html){ let o = document.getElementById('y8Ov'); if (!o){ o = document.createElement('div'); o.id = 'y8Ov'; o.style.cssText = 'position:fixed;inset:0;z-index:100010;background:rgba(14,22,70,.62);display:flex;align-items:center;justify-content:center;padding:14px'; o.addEventListener('click', e => { if (e.target === o) o.remove(); }); document.body.append(o); }
+    o.innerHTML = '<div class="dlg box" style="width:min(420px,100%);text-align:center">' + html + '</div>'; return o; }
+  window.Y8ACC = () => { const u = utente(); if (!u){ login(); return; }
+    const o = finestra('<h2>' + T.tit + '</h2><p>' + T.dentro + ' <b>' + esc(u.nickname) + '</b></p><button type="button" class="big alt" data-esci>' + T.esci + '</button><button type="button" class="big" data-chiudi>' + T.chiudi + '</button>');
+    o.querySelector('[data-esci]').onclick = () => { try { sdk().logout(); } catch(e){} o.remove(); }; o.querySelector('[data-chiudi]').onclick = () => o.remove(); };
+  const valori = () => { const j = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } };
+    const mis = j('difendi-smerillo-missioni') || {}, pr = j('difendi-smerillo-profilo') || {}, cas = j('difendi-smerillo-casata');
+    return {livello: pr.xp || 0, stelle: Object.values(mis).reduce((a, m) => a + ((m && m.stelle) || 0), 0), assedio: +(localStorage.getItem('difendi-smerillo-assedio') || 0) || 0, gloria: (cas && cas.gloria) || 0}; };
+  const inviati = {}; let tabelle = null;
+  async function inviaPunti(){ if (!utente() || !sdk()) return; try { if (!tabelle) tabelle = await sdk().getLeaderboards(); } catch(e){ return; }
+    const v = valori(); for (const t of Object.keys(v)){ if (!tabelle.includes(t) || !(v[t] > 0) || inviati[t] === v[t]) continue; try { await sdk().saveLeaderboardScore({table: t, points: Math.round(v[t]), highest: true}); inviati[t] = v[t]; } catch(e){} } }
+  window.Y8CL = box => { const u = utente();
+    box.innerHTML = '<div class="cl-card' + (u ? '' : ' off') + '"><span><b>' + (u ? esc(u.nickname) : T.fuori) + '</b><small>' + T.clsub + '</small></span>' + (u ? '' : '<button type="button" class="cl-acc" data-y8in>' + T.accedi + '</button>') + '</div>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">' + Object.keys(T.tab).map(t => '<button type="button" class="big" data-y8t="' + t + '">' + T.tab[t] + '</button>').join('') + '</div>';
+    const bi = box.querySelector('[data-y8in]'); if (bi) bi.onclick = () => login();
+    box.querySelectorAll('[data-y8t]').forEach(b => b.onclick = () => { try { sdk() && sdk().showLeaderboard({table: b.dataset.y8t, highest: true}); } catch(e){} });
+    inviaPunti(); };
+  addEventListener('y8sdk.ready', () => setTimeout(() => { try { sdk() && sdk().onAuth(() => { inviaPunti(); try { document.querySelectorAll('.cl-card').length && window.Y8CL && 0; } catch(e){} }); } catch(e){} }, 0));
+  setInterval(inviaPunti, 30000); document.addEventListener('visibilitychange', () => { if (document.hidden) inviaPunti(); });
+})();
+</script>
+"""
 for P in PORTALI:
   rep = lambda t, L: t.replace('@@LINGUA@@', L).replace('@@PORTALE@@', P).replace('@@NOMEP@@', NOMI.get(P, P))
   s_it, s_en2 = rep(BASE_IT, 'it'), rep(BASE_EN, 'en')
@@ -143,9 +178,19 @@ for P in PORTALI:
     if not gid: print('ATTENZIONE: manca Y8_GAME_ID')
     SDK = ('<script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>\n<script>\n'
       'window.addEventListener("y8sdk.ready", function(){ try { var y = y8.sdk(); window.Y8SDK = y; '
-      'y.init({appId: "' + aid + '", autoLogin: false}, {gameId: "' + gid + '", preloadAdBreaks: "off", sound: "on", onReady: function(){}}); } catch(e){} }, {once: true});\n'
+      'y.init({appId: "' + aid + '", autoLogin: true}, {gameId: "' + gid + '", preloadAdBreaks: "off", sound: "on", onReady: function(){}}); } catch(e){} }, {once: true});\n'
       'if (window.y8 && window.y8.emitReadyEvent) window.y8.emitReadyEvent();\n</script>\n')
     s_it, s_en2 = [x.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + SDK, 1) for x in (s_it, s_en2)]
+    # account e classifica di Y8 (regola Y8: chi offre account deve usare il login Y8). Il nostro account resta spento su Y8.
+    def y8acc(x, L):
+      for v, n in [("function apri(tab, op = {}){", "function apri(tab, op = {}){ if (window.Y8ACC) return window.Y8ACC(tab);"),
+                   ("function classifica(box){ if (!box) return;", "function classifica(box){ if (!box) return; if (window.Y8CL) return window.Y8CL(box);")]:
+        if x.count(v) != 1: sys.exit('ERRORE y8: ' + v)
+        x = x.replace(v, n)
+      T = Y8T[L]
+      js = Y8JS.replace('@@T@@', json.dumps(T, ensure_ascii=False))
+      return x.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + js, 1)
+    s_it, s_en2 = y8acc(s_it, 'it'), y8acc(s_en2, 'en')
   doc = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">{VIEW}<title>Difendi Smerillo</title></head>
 <body style="margin:0;background:#0b0f2e">
