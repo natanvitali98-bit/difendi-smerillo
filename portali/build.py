@@ -137,6 +137,15 @@ VIEW = re.search(r'<meta name="viewport"[^>]*>', BASE_IT).group()
 for P in PORTALI:
   rep = lambda t, L: t.replace('@@LINGUA@@', L).replace('@@PORTALE@@', P).replace('@@NOMEP@@', NOMI.get(P, P))
   s_it, s_en2 = rep(BASE_IT, 'it'), rep(BASE_EN, 'en')
+  if P == 'y8':
+    # SDK minimo di Y8 (richiesto dal portale): solo inizializzazione, niente pubblicità e niente login automatico
+    gid, aid = os.environ.get('Y8_GAME_ID', ''), os.environ.get('Y8_APP_ID', '')
+    if not gid: print('ATTENZIONE: manca Y8_GAME_ID')
+    SDK = ('<script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>\n<script>\n'
+      'window.addEventListener("y8sdk.ready", function(){ try { var y = y8.sdk(); window.Y8SDK = y; '
+      'y.init({appId: "' + aid + '", autoLogin: false}, {gameId: "' + gid + '", preloadAdBreaks: "off", sound: "on", onReady: function(){}}); } catch(e){} }, {once: true});\n'
+      'if (window.y8 && window.y8.emitReadyEvent) window.y8.emitReadyEvent();\n</script>\n')
+    s_it, s_en2 = [x.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + SDK, 1) for x in (s_it, s_en2)]
   doc = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">{VIEW}<title>Difendi Smerillo</title></head>
 <body style="margin:0;background:#0b0f2e">
