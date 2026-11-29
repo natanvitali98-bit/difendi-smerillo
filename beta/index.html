@@ -7036,8 +7036,10 @@ function render(T = performance.now()/1000){
   if (SW > sf.width*sc + 16){ // schermo largo (PC): ai lati il paese sfocato, così non resta vuoto
     /* dietro la missione la mappa vera dei borghi (quella di Conquista): la missione sta al suo posto e intorno si vede il resto del comune */
     let MW = null, PS = null; try { CQ.preparaMondo(); MW = CQ.mondo(); PS = CQ.scene[M && M.luogo === 'sm' ? 'sanmartino' : M && M.luogo === 'ce' ? 'ceresola' : 'smerillo']; } catch(e){}
-    if (MW && PS){ g.imageSmoothingEnabled = false; const bx = Math.round(ox - PS.x*sc), by = Math.round(oy - PS.y*sc), bw = MW.width*sc, bh = MW.height*sc; /* oltre il bordo della mappa dei borghi la campagna continua a specchio (San Martino e Ceresola sono vicine al bordo) */
-      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++){ const x = bx + i*bw, y = by + j*bh; if (x > SW || y > SH || x + bw < 0 || y + bh < 0) continue; g.save(); g.translate(i ? x + (i < 0 ? bw : bw) : x, j ? y + bh : y); g.scale(i ? -1 : 1, j ? -1 : 1); g.drawImage(MW, 0, 0, bw, bh); g.restore(); if (i || j){ g.fillStyle = 'rgba(10,16,12,.4)'; g.fillRect(x, y, bw, bh); } }
+    let BD = null; try { if (MW) BD = CQ.bordo(); } catch(e){}
+    if (MW && PS && !BD){ /* la campagna oltre il bordo non è ancora pronta (qualche secondo, solo la prima volta): sotto resta lo sfondo sfocato */ if (!sf._sfoca){ const c = document.createElement('canvas'); c.width = Math.ceil(sf.width/4); c.height = Math.ceil(sf.height/4); const cg = c.getContext('2d'); cg.filter = 'blur(3px) brightness(.55) saturate(.8)'; cg.drawImage(sf, -8, -8, c.width + 16, c.height + 16); sf._sfoca = c; }
+      const bz = sf._sfoca, k = Math.max(SW/bz.width, SH/bz.height)*1.08; g.imageSmoothingEnabled = true; g.drawImage(bz, (SW - bz.width*k)/2, (SH - bz.height*k)/2, bz.width*k, bz.height*k); }
+    if (MW && PS){ g.imageSmoothingEnabled = false; const SRC = BD || MW, mg = BD ? BD._mg : 0; g.drawImage(SRC, Math.round(ox - (PS.x + mg)*sc), Math.round(oy - (PS.y + mg)*sc), SRC.width*sc, SRC.height*sc);
       /* fuori dalla zona di gioco un po' più scuro, con il passaggio sfumato */ const x0 = ox, y0 = oy, x1 = ox + sf.width*sc, y1 = oy + sf.height*sc, F = 40*sc; g.fillStyle = 'rgba(10,16,12,.22)'; g.fillRect(0, 0, SW, Math.max(0, y0 - F)); g.fillRect(0, y1 + F, SW, SH); g.fillRect(0, y0 - F, Math.max(0, x0 - F), y1 - y0 + 2*F); g.fillRect(x1 + F, y0 - F, SW, y1 - y0 + 2*F);
       for (const [gx0, gy0, gx1, gy1, rx, ry, rw, rh] of [[x0, 0, x0 - F, 0, x0 - F, y0 - F, F, y1 - y0 + 2*F], [x1, 0, x1 + F, 0, x1, y0 - F, F, y1 - y0 + 2*F], [0, y0, 0, y0 - F, x0, y0 - F, x1 - x0, F], [0, y1, 0, y1 + F, x0, y1, x1 - x0, F]]){ const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, 'rgba(10,16,12,0)'); gr.addColorStop(1, 'rgba(10,16,12,.22)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); } }
     else {
@@ -8657,6 +8659,31 @@ function creaTerre(){ const N1 = griglia(60, 31), N2 = griglia(60, 37), N3 = gri
 
 // il terreno del mondo, disegnato a pezzi (così il telefono non si blocca), poi le tre mappe vere sopra
 let MONDO_OK = false, MONDO_GEN = null;
+// la campagna anche oltre il bordo della mappa dei borghi (dietro le missioni a turni sul PC): stesso terreno, stessi numeri casuali, quindi continua senza cuciture e senza specchi
+let BORDO = null, BORDO_GEN = null;
+const rumore = (sc, s) => (x, y) => { const X = x/sc, Y = y/sc, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s); return a + (b - a)*u + (c - a)*v + (a - b - c + d)*u*v; };
+function* generaBordo(){ const MG = 560, EW = WW + 2*MG, EH = WH + 2*MG, cv2 = document.createElement('canvas'); cv2.width = EW; cv2.height = EH; const c = cv2.getContext('2d'), im = c.createImageData(EW, EH), D = im.data;
+  const ALT = rumore(140, 3), BOS = rumore(70, 9), BOS2 = rumore(18, 19), CAM = rumore(110, 4), DET = rumore(6, 27), md = (a, m) => ((a % m) + m) % m;
+  const hA = (x, y) => ALT(x, y) - .45*Math.exp(-((y - fiumeY(x))**2)/(2*90*90)), NB = Math.ceil(EW/4) + 2, HR = new Float32Array(NB), LR = new Float32Array(NB);
+  for (let Y = 0; Y < EH; Y++){ const y = Y - MG, dentroY = y >= 0 && y < WH;
+    if ((Y & 3) === 0 || Y === 0){ const by = Math.floor(y/4)*4; for (let q = 0; q < NB; q++){ const bx = (q - MG/4)*4; HR[q] = hA(bx, by); LR[q] = Math.round(Math.max(.78, Math.min(1.18, 1 + (hA(bx - 4, by - 4) - hA(bx + 4, by + 4))*5))*10)/10; } }
+    for (let X = 0; X < EW; X++){ const x = X - MG; if (dentroY && x >= 0 && x < WW){ X = MG + WW - 1; continue; }
+      const q = Math.floor(x/4) + MG/4, h = HR[q], luce = LR[q], df = Math.abs(y - fiumeY(x)); let r, g, b;
+      if (df < 4){ r = 70; g = 140; b = 206; if (hash(x >> 2, y, 7) > .9){ r = 160; g = 214; b = 240; } }
+      else if (df < 6){ r = 128; g = 158; b = 100; }
+      else { const bo = BOS(x, y)*.75 + BOS2(x, y)*.25;
+        if (bo > .54 && h > .2){ const v = hash(x >> 1, y >> 1, 21), d = DET(x, y); if (v > .8 && d > .5){ r = 104; g = 138; b = 64; } else if (v > .5){ r = 74; g = 108; b = 52; } else if (d > .45){ r = 56; g = 88; b = 42; } else { r = 40; g = 68; b = 32; } }
+        else if (CAM(x, y) > .5 && h < .62){ const cx = Math.floor((x + 7)/48), cy = Math.floor((y + 3)/26), bordo = md(x + 7, 48) < 2 || md(y + 3, 26) < 2, k = hash(cx, cy, 9), sol = md(y, 3) === 0;
+          if (bordo){ r = 110; g = 146; b = 74; } else if (k < .35){ r = 206; g = 184; b = 112; if (sol){ r = 186; g = 166; b = 100; } } else if (k < .7){ r = 146; g = 170; b = 96; if (sol){ r = 130; g = 158; b = 84; } } else { r = 176; g = 156; b = 108; if (sol){ r = 158; g = 140; b = 96; } } }
+        else { const d = DET(x, y); r = 116 + d*26; g = 150 + d*20; b = 76 + d*12; if (hash(x, y, 3) > .965){ r = 92; g = 124; b = 60; } } }
+      const i = (Y*EW + X)*4; D[i] = Math.min(255, r*luce); D[i + 1] = Math.min(255, g*luce); D[i + 2] = Math.min(255, b*luce); D[i + 3] = 255; }
+    if (Y % 40 === 39) yield Y/EH; }
+  c.putImageData(im, 0, 0);
+  const strada = (pts, w) => { c.fillStyle = '#6f7268'; for (const [x, y] of pts) c.fillRect(Math.round(x + MG - w/2 - 1), Math.round(y + MG - w/2 - 1), w + 2, w + 2); c.fillStyle = '#b4b4aa'; for (const [x, y] of pts) c.fillRect(Math.round(x + MG - w/2), Math.round(y + MG - w/2), w, w); };
+  const valle = []; for (let x = -MG; x < WW + MG; x += .8) if (x < 0 || x >= WW) valle.push([x, fiumeY(x) + 26 + 3*Math.sin(x/60)]); strada(valle, 4);
+  strada(curva([[1560, 1330], [1600, 1345], [1700, 1372], [1800, 1380], [WW + MG, 1395]]).filter(([x]) => x >= WW - 2), 4); /* la SP 50 prosegue verso Montefalcone */
+  c.drawImage(cB, MG, MG); cv2._mg = MG; BORDO = cv2; }
+function preparaBordo(){ if (BORDO || BORDO_GEN || !MONDO_OK || MONDO_GEN) return; BORDO_GEN = generaBordo(); const pezzo = () => { if (!BORDO_GEN) return; let r; try { const t0 = performance.now(); do { r = BORDO_GEN.next(); } while (!r.done && performance.now() - t0 < 12); } catch(e){ console.error(e); r = {done:true}; } if (!r.done) setTimeout(pezzo, 40); else BORDO_GEN = null; }; setTimeout(pezzo, 200); }
 // la mappa dei borghi si può preparare in sottofondo (serve anche dietro alle missioni a turni sul PC): a pezzetti, senza bloccare
 function preparaMondo(){ if (MONDO_OK || MONDO_GEN) return; MONDO_GEN = generaMondo(); const pezzo = () => { if (!MONDO_GEN) return; let r; try { const t0 = performance.now(); do { r = MONDO_GEN.next(); } while (!r.done && performance.now() - t0 < 12); } catch(e){ r = {done:true}; } if (!r.done) setTimeout(pezzo, 40); else MONDO_GEN = null; }; setTimeout(pezzo, 400); }
 function* generaMondo(){
@@ -10663,7 +10690,7 @@ function suProposta(a, b, p){ const A = S.fz[a], B = S.fz[b]; for (const k in RI
   const k = pk(a, b); if (p.patto === 'patto') S.patti[k] = S.turno + 8; else if (p.patto === 'acc') S.acc[k] = true; else if (p.patto === 'all'){ S.all[k] = true; stat('all'); } else if (p.patto === 'sangue'){ S.all[k] = true; (S.sangue = S.sangue || {})[k] = true; cron(`${mpNomeDi(a)} e ${mpNomeDi(b)} firmano un patto di sangue.`, 3); mpEsito(); } salva(); aggiornaUI(); }
 const testoSu = p => { const l = o2 => Object.keys(RISP).filter(k => o2[k]).map(k => `${o2[k]} ${RISP[k][1]}`).join(', '); const d = l(p.dai), c = l(p.chiedi), pt = {patto:'un patto di non aggressione', acc:'un accordo commerciale', all:'un’alleanza', sangue:'un <b>patto di sangue</b>: alleati fino alla fine, vi mandate soldati e, se restate solo voi, vincete insieme'}[p.patto];
   return [d ? `Ti dà <b>${d}</b>.` : '', c ? `Ti chiede <b>${c}</b>.` : '', pt ? `Propone ${pt}.` : ''].filter(Boolean).join(' '); };
-return {esci: () => esci(), daiGloria, mondo: () => MONDO_OK && !MONDO_GEN ? cB : null, preparaMondo, scene: SCENE, mondoW: WW, mondoH: WH,
+return {esci: () => esci(), daiGloria, mondo: () => MONDO_OK && !MONDO_GEN ? cB : null, preparaMondo, bordo: () => { if (!BORDO) preparaBordo(); return BORDO; }, scene: SCENE, mondoW: WW, mondoH: WH,
   formeDaTrovare: rar => SFOR.filter(f => FORME_SCR[f[0]] != null && FORME_SCR[f[0]] <= rar && !formeScr().includes(f[2])).map(f => f[0]).concat(SSAG.filter(g => SAG_SCR[g[0]] != null && SAG_SCR[g[0]] <= rar && !formeScr().includes(g[2])).map(g => 's_' + g[0])),
   daiForma: k => { const L = formeScr(); if (!L.includes('scr:' + k)) L.push('scr:' + k); try { localStorage.setItem(KFORME, JSON.stringify(L)); } catch(e){} },
   nomeForma: k => k.startsWith('s_') ? `Scudo «${(SSAG.find(g => g[0] === k.slice(2)) || [k, k])[1]}»` : `Stemma «${(SFOR.find(f => f[0] === k) || [k, k])[1]}»`, rarForma: k => (k.startsWith('s_') ? SAG_SCR[k.slice(2)] : FORME_SCR[k]) || 1,
