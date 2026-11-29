@@ -6817,6 +6817,8 @@ let SCENA_SM = null, SCENA_CE = null; const sfondo = () => M && M.luogo === 'sm'
 function limitaCam(){ const LG = M && M.luogo === 'sm' ? SM : M && M.luogo === 'ce' ? CE : null, W = LG ? LG.W : 480, H = LG ? LG.H : 690; sc = Math.max(fitS*.8, Math.min(fitS*3, sc)); camX = Math.max(0, Math.min(W, camX)); { const hw = SW/2/sc, hh = SH/2/sc; if (W > 2*hw) camX = Math.max(hw, Math.min(W - hw, camX)); else camX = W/2; /* schermo più largo della mappa (PC): la mappa sta al centro, niente metà vuota */ { const mt = 70/sc, mb = 150/sc; camY = Math.max(hh - mt, Math.min(H - hh + mb, camY)); } } /* si può trascinare oltre il bordo: niente resta sotto i bottoni */ ox = SW/2 - camX*sc; oy = SH/2 - camY*sc; }
 const scr = (e, n, z) => { const [x,y] = P(e, n, z); return [ox + x*sc, oy + y*sc]; };
 const scrN = id => { const N = NODI[id]; return scr(N.e, N.n, N.z); };
+/* anello della guida attorno al soldato: grande quanto il soldato sullo schermo, anche con la mappa ingrandita (prima era un cerchio fisso sui piedi) */
+const puntoU = id => { if (!S || !NODI[id]) return null; const [x, y] = scrN(id), r = cvt.getBoundingClientRect(); let h = 0; try { const o = occ(S, id), im = o && IMG[o.u.tipo]; if (im) h = im.height*K*sc*1.1*scalaU; } catch(e){} return h ? {x: r.left + x, y: r.top + y - h*.48, r: Math.max(30, Math.min(120, h*.62))} : {x: r.left + x, y: r.top + y - 8, r: 30}; };
 function lungoVia(da, a, t){ const w = VIA[da+'|'+a]; if (!w) return NODI[a]; let tot = 0; const L = []; for (let i = 1; i < w.length; i++){ L.push(Math.hypot(w[i][0]-w[i-1][0], w[i][1]-w[i-1][1])); tot += L[i-1]; }
   let d = t*tot; for (let i = 0; i < L.length; i++){ if (d <= L[i] || i === L.length-1){ const f = L[i] ? Math.min(1, d/L[i]) : 1; return {e:w[i][0] + (w[i+1][0]-w[i][0])*f, n:w[i][1] + (w[i+1][1]-w[i][1])*f, z:w[i][2] + (w[i+1][2]-w[i][2])*f}; } d -= L[i]; } return NODI[a]; }
 
@@ -7152,7 +7154,7 @@ function provaCoach(){ if (!PROVA || !S) return; const P = PROVE[PROVA.k], u = S
     salta: f === 'ok' ? null : () => provaFine(true), bottone: f === 'ok' ? (ultima ? 'Alla missione ▸' : 'Avanti ▸') : null, // il tasto dice cosa fa (prima c'era solo una freccina)
     ok: () => { if (!PROVA) return; if (ultima) provaFine(false); else provaVia(PROVA.k + 1); },
     pausa: () => !attivo || ovAperto || !S || !!V,
-    dove: () => { if (!S || !PROVA || f === 'ok') return null; const id = f === 'sel' ? u.nodo : PROVA.k === 2 ? 'piazzale' : (S.nem[0] && S.nem[0].nodo); if (!id || !NODI[id]) return null; const [px, py] = scrN(id), r = cvt.getBoundingClientRect(); return {x: r.left + px, y: r.top + py - 8, r: 30}; }}); }
+    dove: () => { if (!S || !PROVA || f === 'ok') return null; const id = f === 'sel' ? u.nodo : PROVA.k === 2 ? 'piazzale' : (S.nem[0] && S.nem[0].nodo); if (!id || !NODI[id]) return null; return puntoU(id); }}); }
 function fineGuida(){ guida = -1; if (COACH_TB !== -1){ COACH_TB = -1; try { COACH.nascondi(); } catch(e){} } try { localStorage.setItem(GUIDAKEY, '1'); } catch(e){} el('tbFine').classList.remove('guida'); }
 // ---------- 💡 Aiuto: nelle prime missioni ti mostra col dito una mossa buona ----------
 let AIUTO = null;
@@ -7177,7 +7179,7 @@ setInterval(() => { try { if (!S || !el('tb') || el('tb').hidden || ev || coda.l
   if (Date.now() - ULT_INPUT > (MI === 0 ? 6000 : 10000)){ /* dopo la prova dei soldati la mano non ripete subito le stesse cose */ ULT_INPUT = Date.now(); aiuto(); } } catch(e){} }, 1000);
 function aiutoStop(){ if (!AIUTO) return; clearInterval(AIUTO.t); AIUTO = null; try { COACH.nascondi(); } catch(e){} }
 function aiuto(mm){ if (!aiutoOk()) return; if (guida >= 0){ fineGuida(); COACH_TB = -1; } aiutoStop(); const m = mm || mossaBuona(), turno = S.turno; SUONI.suona('tocco'); try { RITORNO.traccia && RITORNO.traccia('aiuto', {mi: MI}); } catch(e){}
-  const punto = id => () => { if (!S || !NODI[id]) return null; const [x, y] = scrN(id), r = cvt.getBoundingClientRect(); return {x: r.left + x, y: r.top + y - 8, r: 30}; };
+  const punto = id => () => puntoU(id);
   let fase = '';
   const giro = () => { if (!AIUTO) return; if (!S || S.esito || V || S.turno !== turno || ovAperto){ aiutoStop(); return; }
     let f, cfg;
@@ -7250,7 +7252,7 @@ function info(){
     if (COACH_TB !== guida){ COACH_TB = guida; const fine = () => { COACH_TB = -1; COACH.nascondi(); fineGuida(); info(); render(); };
       const g0 = guida, avanti = () => { if (guida !== g0) return; if (guida >= GUIDA.length - 1) return fine(); guida++; COACH_TB = -1; COACH.nascondi(); info(); render(); }; // un doppio tocco non salta un passo
       COACH.mostra({solo: true, saltaT: '✕', passo: guida + 1, tot: GUIDA.length, testo: pg.t, sotto: pg.sub, salta: pg.bottone ? null : fine, bottone: pg.bottone || null, ok: avanti,
-        pausa: () => !attivo || ovAperto || !S, dove: () => { if (!S) return null; if (pg.punta === 'fine') return el('tbFine'); if (pg.punta === 'aiuto'){ const ba = el('tbAiuto'); return ba && !ba.hidden ? ba : null; } if (typeof pg.punta === 'function'){ const id = pg.punta(); if (!id || !NODI[id]) return null; const [x, y] = scrN(id), r = cvt.getBoundingClientRect(); return {x: r.left + x, y: r.top + y - 8, r: 30}; } return null; }}); }
+        pausa: () => !attivo || ovAperto || !S, dove: () => { if (!S) return null; if (pg.punta === 'fine') return el('tbFine'); if (pg.punta === 'aiuto'){ const ba = el('tbAiuto'); return ba && !ba.hidden ? ba : null; } if (typeof pg.punta === 'function'){ const id = pg.punta(); if (!id || !NODI[id]) return null; return puntoU(id); } return null; }}); }
     return; }
   if (COACH_TB !== -1){ COACH_TB = -1; COACH.nascondi(); }
   const u = sel && sel.k === 'dif' ? S.dif.find(x => x.id === sel.id) : sel && sel.k === 'nem' ? S.nem.find(x => x.id === sel.id) : null;
