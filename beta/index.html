@@ -11417,3 +11417,18 @@ const STORIA = (() => {
   return {dopo, condividi, immagine, _bottone: bottone};
 })();
 </script>
+
+<style id="pcGrande">
+/* PC con schermo grande: finestre, testi e pulsanti crescono insieme (mappa e telefono non cambiano) */
+html.pcbig :is(#tbOv,#cards,#end,#cqOv,#accOv,#rtOv) > *, html.pcbig #titleC > .pan { zoom: var(--pcz, 1); }
+</style>
+<script>
+(() => {
+  /* scala dell'interfaccia sui PC grandi: 1 fino a circa 1500x880, poi cresce fino a 1.45 */
+  const fine = () => { try { return matchMedia('(pointer:fine)').matches; } catch(e){ return true; } };
+  const agg = () => { const W = innerWidth, H = innerHeight; let z = Math.min(W / 1300, H / 820);
+    const big = fine() && W >= 1500 && H >= 880 && z > 1.05; z = big ? Math.min(1.45, Math.round(z * 20) / 20) : 1;
+    document.documentElement.classList.toggle('pcbig', big); document.documentElement.style.setProperty('--pcz', z); };
+  agg(); addEventListener('resize', agg);
+})();
+</script>
