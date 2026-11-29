@@ -1636,6 +1636,9 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 .cq-az{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cq-az .big{font-size:17px;padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px}
 .cq-az .big:only-child,.cq-az .big:last-child:nth-child(odd){grid-column:1 / -1}
+/* telefono: scheda più bassa, così si vede più mappa. Tre pulsanti stanno su una riga sola (prima Sposta andava da solo sotto) */
+.cq-az:has(> .big:nth-child(3):last-child){grid-template-columns:1fr 1fr 1fr}.cq-az:has(> .big:nth-child(3):last-child) > .big{grid-column:auto;font-size:15px;padding:6px 4px;gap:4px}
+@media (max-width:700px) and (orientation:portrait){ #cqPan{max-height:34vh;padding:8px 10px;gap:6px} #cqPan .cq-ph small{font-size:12.5px;line-height:1.3} .cq-az .big{min-height:44px} }
 .cq-nota{margin:0;font-size:13px;color:var(--grigio);grid-column:1 / -1;line-height:1.35}
 .cq-warn{margin:0;padding:8px 10px;border-radius:12px;background:#ffe8e3;border:2px solid #ff4d4d;font-size:14px;color:#7a1d10!important;font-weight:700}
 .cq-bar{display:grid;grid-template-columns:58px 1fr 1.35fr;gap:8px}
@@ -4656,7 +4659,7 @@ window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode ===
   const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
   return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
-  scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, 4);
+  scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, Math.max(2.6, SW/W, SH/H)); /* prima 4: troppo vicino, quadrettoni sfocati */
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
   const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 170) : 0, pL = 0, pR = 0; // ai lati no: si vedrebbe il bordo scuro
   camX = Math.max((SW/2 - pL)/scale, Math.min(W - (SW/2 - pR)/scale, camX)); camY = Math.max((SH/2 - pT)/scale, Math.min(H - (SH/2 - pB)/scale, camY));
@@ -6814,7 +6817,7 @@ function fitCam(){
   sc = fitS; camX = (x0+x1)/2; camY = (y0+y1)/2 - (tp-bp)/2/fitS; limitaCam(); // tutte le altre mappe: si vedono intere
 }
 let SCENA_SM = null, SCENA_CE = null; const sfondo = () => M && M.luogo === 'sm' ? (SCENA_SM || (SCENA_SM = SM.crea())) : M && M.luogo === 'ce' ? (SCENA_CE || (SCENA_CE = CE.crea())) : (scena || (scena = creaScena()));
-function limitaCam(){ const LG = M && M.luogo === 'sm' ? SM : M && M.luogo === 'ce' ? CE : null, W = LG ? LG.W : 480, H = LG ? LG.H : 690; sc = Math.max(fitS*.8, Math.min(fitS*3, sc)); camX = Math.max(0, Math.min(W, camX)); { const hw = SW/2/sc, hh = SH/2/sc; if (W > 2*hw) camX = Math.max(hw, Math.min(W - hw, camX)); else camX = W/2; /* schermo più largo della mappa (PC): la mappa sta al centro, niente metà vuota */ { const mt = 70/sc, mb = 150/sc; camY = Math.max(hh - mt, Math.min(H - hh + mb, camY)); } } /* si può trascinare oltre il bordo: niente resta sotto i bottoni */ ox = SW/2 - camX*sc; oy = SH/2 - camY*sc; }
+function limitaCam(){ const LG = M && M.luogo === 'sm' ? SM : M && M.luogo === 'ce' ? CE : null, W = LG ? LG.W : 480, H = LG ? LG.H : 690; sc = Math.max(fitS*.8, Math.min(fitS*2.5, sc)); /* prima ×3: troppo vicino, la mappa diventava sfocata */ camX = Math.max(0, Math.min(W, camX)); { const hw = SW/2/sc, hh = SH/2/sc; if (W > 2*hw) camX = Math.max(hw, Math.min(W - hw, camX)); else camX = W/2; /* schermo più largo della mappa (PC): la mappa sta al centro, niente metà vuota */ { const mt = 70/sc, mb = 150/sc; camY = Math.max(hh - mt, Math.min(H - hh + mb, camY)); } } /* si può trascinare oltre il bordo: niente resta sotto i bottoni */ ox = SW/2 - camX*sc; oy = SH/2 - camY*sc; }
 const scr = (e, n, z) => { const [x,y] = P(e, n, z); return [ox + x*sc, oy + y*sc]; };
 const scrN = id => { const N = NODI[id]; return scr(N.e, N.n, N.z); };
 /* anello della guida attorno al soldato: grande quanto il soldato sullo schermo, anche con la mappa ingrandita (prima era un cerchio fisso sui piedi) */
@@ -7879,7 +7882,7 @@ cvt.addEventListener('pointerup', e => { const tap = punti.size === 1 && tr && !
 cvt.addEventListener('pointercancel', sollevato); cvt.addEventListener('lostpointercapture', e => { if (punti.has(e.pointerId)) sollevato(e); });
 addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); tr = null; dP = 0; mP = null; });
 el('tbZp').onclick = () => zoomA(1.4, SW/2, SH/2); el('tbZm').onclick = () => zoomA(1/1.4, SW/2, SH/2);
-let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
+let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); try { evitaCoach(h); } catch(e){} clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
 cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]), g = rotella(e); if (g.pan){ camX += g.dx/sc; camY += g.dy/sc; limitaCam(); return; } zoomA(g.f, x, y); }, {passive:false}); /* come nel tempo reale: touchpad sposta, pizzico e rotella ingrandiscono */
 el('tbAiuto').onclick = () => aiuto(); /* senza freccia il clic arrivava come 'mossa' e il tasto Aiuto andava in errore */ el('tbUndo').onclick = annulla; el('tbFine').onclick = fineTurno; el('tbShop').onclick = () => { if (!ev && S && !S.esito && !V) bottega(); }; el('tbMenu').onclick = () => { if (!ev) menuPausa(); };
 el('tbCentra').onclick = fitCam; el('tbCentra').innerHTML = ico('centra', 3); el('tbUndo').innerHTML = ico('annulla') + ' Annulla'; el('tbFine').innerHTML = 'Fine turno ' + ico('play');
@@ -9156,7 +9159,7 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
     ctx.save(); ctx.globalAlpha = Math.max(0, e.t > 1 ? 1 - (e.t - 1)/.3 : 1); { let yy = sy - 30 - e.t*18; if (yy < INS.t + 16) yy = sy + 28 + e.t*10; ctx.translate(Math.round(sx), Math.round(yy)); } ctx.scale(pop, pop); ctx.font = `400 ${F}px "Lilita One", "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText(e.txt, 0, 0); ctx.fillStyle = e.col; ctx.fillText(e.txt, 0, 0); ctx.restore(); }
   // terra conquistata: una bandiera del tuo colore cade dal cielo, si pianta con un rimbalzo e sventola; sopra sale la scritta "Tua!"
   for (let i = BAND.length - 1; i >= 0; i--){ const f = BAND[i]; f.t += dt; if (!TERRE[f.a] || f.t > 2.4){ BAND.splice(i, 1); continue; }
-    const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0), al = q > 2 ? 1 - (q - 2)/.4 : 1, P = 3;
+    const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, P = 3; let drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0); if (q < .32) drop = Math.max(drop, Math.min(0, INS.t + 6 - sy + 14*P)); /* cade da sotto la barra in alto, non ci passa sopra */ const al = q > 2 ? 1 - (q - 2)/.4 : Math.min(1, q/.1);
     ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.translate(Math.round(sx), Math.round(sy + drop)); ctx.imageSmoothingEnabled = false;
     if (q >= .32 && q < .6){ ctx.globalAlpha = Math.max(0, al)*(1 - (q - .32)/.28); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 10 + (q - .32)*120, 4 + (q - .32)*40, 0, 0, 7); ctx.fill(); ctx.globalAlpha = Math.max(0, al); }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-2*P, -P, 5*P, P); ctx.fillStyle = '#141433'; ctx.fillRect(-P/2 - 1, -14*P - 1, P + 2, 14*P + 1); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-P/2, -14*P, P, 14*P);
@@ -10022,7 +10025,7 @@ function dlgMercato(g, scelta){ const F = S.fz[S.io], G = S.fz[g], v = amic(S.io
   const riga = (chi, R, cls = '') => `<div class="cq-mr ${cls}"><small>${chi}</small>${RIS.map(k => `<span data-r="${k}">${ico(IC[k], 2)} <b>${R[k]}</b></span>`).join('')}</div>`;
   const pallini = `<span class="cq-mpal" aria-label="Scambi rimasti: ${rimasti}">${[0, 1, 2, 3].map(i => `<i class="${i < rimasti ? 'on' : ''}"></i>`).join('')}</span>`;
   const n = LOTTO, r = quanto(sc.d, sc.a), mot = rimasti <= 0 ? 'Hai finito gli scambi di questa stagione: tornano nella prossima.' : F[sc.d] < n ? `Non hai abbastanza ${NOMI[sc.d]}: ne servono ${n}.` : G[sc.a] < r ? `${FZ[g].corto} ha solo ${G[sc.a]} ${NOMI[sc.a]}.` : '';
-  const o = ov(`<div class="dlg box cq-dlg cq-merc"><span class="kicker">${ico('moneta', 2)} Mercato</span><h2>Scambi con ${FZ[g].corto}</h2><p class="cq-mrim">Scambi rimasti in questa stagione: ${pallini} <b>${Math.max(0, rimasti)}</b></p>
+  const o = ov(`<div class="dlg box cq-dlg cq-merc"><button type="button" class="cq-xx" id="cqX" aria-label="Chiudi il mercato">✕</button><span class="kicker">${ico('moneta', 2)} Mercato</span><h2>Scambi con ${FZ[g].corto}</h2><p class="cq-mrim">Scambi rimasti in questa stagione: ${pallini} <b>${Math.max(0, rimasti)}</b></p>
     <div class="cq-mstat">${riga('Tu hai', F, 'io')}${riga(FZ[g].corto + ' ha', G)}</div>
     ${sc.fatto ? `<p class="cq-mok">${ico('ok', 2)}<span>Fatto! Hai dato <b>${sc.fatto.n} ${NOMI[sc.fatto.d]}</b> e ricevuto <b>${sc.fatto.r} ${NOMI[sc.fatto.a]}</b>.</span></p>` : ''}
     <p class="cq-mq">1. Cosa ti serve?</p><div class="cq-mch">${RIS.map(k => `<button type="button" data-a="${k}" class="${k === sc.a ? 'on' : ''}">${ico(IC[k], 3)}<span>${NOMI[k]}</span></button>`).join('')}</div>
@@ -10031,15 +10034,16 @@ function dlgMercato(g, scelta){ const F = S.fz[S.io], G = S.fz[g], v = amic(S.io
       <small>Dopo lo scambio avrai: ${NOMI[sc.a]} ${F[sc.a]} → <b>${F[sc.a] + r}</b> · ${NOMI[sc.d]} ${F[sc.d]} → <b>${Math.max(0, F[sc.d] - n)}</b></small>
       <small>Prezzo <b>${prezzoT}</b>${perche ? ' (' + perche + ')' : ''}.${acc ? '' : ' Con un accordo commerciale riceveresti il 30% in più.'}</small></div>
     ${mot ? `<p class="cq-warn">${mot}</p>` : ''}
-    <button class="big" id="cqSc" ${mot ? 'disabled' : ''}>Scambia</button>
+    <button class="big" id="cqSc" ${mot ? 'disabled' : ''}>${sc.fatto ? 'Scambia ancora' : 'Scambia'}</button>
     <p class="cq-nota">Gli scambi non usano mosse e ognuno fa salire un po’ l’amicizia.</p>
-    <button class="big alt" id="cqNo">Indietro</button></div>`);
-  if (sc.fatto){ o.querySelectorAll('.cq-mr.io [data-r]').forEach(e => { if (e.dataset.r === sc.fatto.a) e.classList.add('su'); if (e.dataset.r === sc.fatto.d) e.classList.add('giu'); }); sc.fatto = null; }
+    <div class="cq-adb"><button type="button" class="big mini alt" id="cqNo">Indietro</button><button type="button" class="big mini${sc.fatto ? ' cq-mfin' : ''}" id="cqFatto">Ho finito ${ico('ok', 2)}</button></div></div>`); /* prima dopo lo scambio la finestra tornava uguale e non si capiva come uscire */
+  if (sc.fatto){ o.querySelectorAll('.cq-mr.io [data-r]').forEach(e => { if (e.dataset.r === sc.fatto.a) e.classList.add('su'); if (e.dataset.r === sc.fatto.d) e.classList.add('giu'); }); sc.fatto = null; try { const box = o.querySelector('.dlg'); box.scrollTop = 0; o.scrollTop = 0; } catch(e){} }
+  o.querySelector('#cqX').onclick = () => { suona('tocco'); chiudiOv(); }; o.querySelector('#cqFatto').onclick = () => { suona('tocco'); chiudiOv(); };
   o.querySelector('#cqNo').onclick = () => MERC_DA === 'mercato' ? dlgMercatoTutto() : dlgDiplomazia(g);
   o.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; let d = sc.d === a ? RIS.filter(x => x !== a).sort((x, y) => F[y] - F[x])[0] : sc.d; suona('tocco'); dlgMercato(g, {a, d, fatto:null}); });
   o.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { suona('tocco'); dlgMercato(g, {a:sc.a, d:b.dataset.d, fatto:null}); });
   o.querySelector('#cqSc').onclick = () => { if ((S.scambi || 0) >= 4 || F[sc.d] < n || G[sc.a] < r) return; F[sc.d] -= n; G[sc.d] += n; F[sc.a] += r; G[sc.a] -= r; S.scambi = (S.scambi || 0) + 1; setAmic(S.io, g, amic(S.io, g) + 2); suona('moneta'); salva(); aggiornaUI(); stat('scambi'); dlgMercato(g, {a:sc.a, d:sc.d, fatto:{n, r, a:sc.a, d:sc.d}}); }; }
-function toast(t){ const x = el('cqToast'); x.textContent = t; x.className = 'cq-toast on'; clearTimeout(toast.tm); toast.tm = setTimeout(() => { x.className = 'cq-toast'; }, 1800); }
+function toast(t){ const x = el('cqToast'); x.textContent = t; x.className = 'cq-toast on'; try { evitaCoach(x); } catch(e){} clearTimeout(toast.tm); toast.tm = setTimeout(() => { x.className = 'cq-toast'; }, 1800); }
 // ===== il resoconto della stagione: una sola finestra con cosa è successo e cosa devi decidere =====
 let ULTIMO_REP = '';
 function altriInBreve(altri, tag){ const per = {}; for (const e of altri) if (FZ[e.f] && e.t !== 'opera') (per[e.f] = per[e.f] || []).push(e);
@@ -11021,6 +11025,10 @@ document.addEventListener('keydown', e => {
   else if (k === '+' || k === '=') clic('#zIn'); else if (k === '-') clic('#zOut');
 });
 // ===== COACH: la guida che indica col dito cosa toccare (usata da missioni, tempo reale e Conquista) =====
+// un avviso non deve finire sopra la nuvoletta o l'anello della guida: se si toccano, l'avviso scende sotto
+window.evitaCoach = function(t){ try { t.style.marginTop = ''; const c = document.getElementById('coach'), r0 = document.getElementById('coachRing'); const a = t.getBoundingClientRect(); let giu = 0;
+  for (const e of [c, r0]){ if (!e || e.hidden || getComputedStyle(e).visibility === 'hidden') continue; const b = e.getBoundingClientRect(); if (b.width && a.left < b.right && a.right > b.left && a.top < b.bottom + 6 && a.bottom > b.top - 6) giu = Math.max(giu, b.bottom + 10 - a.top); }
+  if (giu > 0) t.style.marginTop = Math.round(giu) + 'px'; } catch(e){} };
 const COACH = window.COACH = (() => {
   let box = null, ring = null, dito = null, cfg = null, raf = 0, tMini = 0;
   const MINI_DOPO = 4200; // millisecondi di lettura prima di farsi piccola
@@ -11592,6 +11600,8 @@ html.pcbig #cqStagFx{zoom:var(--pcz,1)}
 .cq-nconta b{display:inline-block;animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes cqConta{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 .cq-vola{position:fixed;left:0;top:0;z-index:100005;pointer-events:none;image-rendering:pixelated}
+.cq-merc{position:relative}.cq-merc > *,.cq-dlg > .big,.cq-dlg > .cq-adb,.cq-dlg > button{flex-shrink:0} /* il tasto Scambia veniva schiacciato */.cq-xx{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:3px solid #141433;background:#fff;color:#141433;font:900 16px/1 system-ui;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}.cq-xx::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.cq-merc .cq-adb .cq-mfin{animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @media (max-width:620px){ #cqStagFx{top:calc(6px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
 @media (prefers-reduced-motion: reduce){ #cqStagFx.on,#cqStagFx .csf-ic{animation:none!important} }
 /* tempo reale: vita persa (bordo rosso), poche vite (bordo che pulsa), numeri vicino ai contatori */
