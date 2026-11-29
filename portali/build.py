@@ -21,7 +21,9 @@ TESTA = r'''<script>
 window.CG_BUILD = true; window.GD_BUILD = true;
 (() => {
   // sui portali funzionano anche account (facoltativo) e classifica; restano spenti solo gli aggiornamenti automatici e i link esterni
-  const permesso = u => /supabase\.co\/rest\/v1\/rpc\//.test(u);
+  // il server si usa solo se il giocatore ha detto sì all'avviso iniziale (regola dei portali: avviso + possibilità di dire no)
+  const consenso = () => { try { return localStorage.getItem('difendi-smerillo-server') === 'si'; } catch(e){ return false; } };
+  const permesso = u => consenso() && /supabase\.co\/rest\/v1\/rpc\//.test(u);
   const blocca = u => { u = String(u); return permesso(u) ? false : /supabase\.co|version\.json|unpkg\.com|jsdelivr\.net|github\.io/.test(u); };
   const f0 = window.fetch.bind(window);
   window.fetch = (u, o) => blocca(u && u.url || u) ? Promise.resolve(new Response('null', {status: 503, headers: {'Content-Type': 'application/json'}})) : f0(u, o);
@@ -55,6 +57,7 @@ sost("vero = /github\\.io$/.test(location.hostname) && !/\\/beta\\//.test(locati
 # 5) pulsante lingua nel pannello "Altro"
 sost('''<button class="big alt" data-p="home">Indietro</button></div>`;
   } else if (pannello === 'profilo')''', '''<button class="big alt" onclick="cgPrivacy()">Privacy</button>
+      <button class="big alt" onclick="cgConsenso(true)">${window.CG_LINGUA === 'it' ? 'Server e classifica' : 'Server and leaderboard'}</button>
       ${window.CG_LINGUA === 'it' ? '<button class="big alt" onclick="cambiaLingua()">🌐 English</button>' : '<button class="big alt" onclick="cambiaLingua()">🌐 Italiano</button>'}
       <button class="big alt" data-p="home">Indietro</button></div>`;
   } else if (pannello === 'profilo')''')
@@ -91,6 +94,25 @@ window.cgPrivacy = () => {
   o.querySelector('button').onclick = () => o.remove(); o.onclick = e => { if (e.target === o) o.remove(); };
   document.body.appendChild(o);
 };
+/* avviso all'avvio: classifica, account e statistiche anonime passano dal nostro server solo se il giocatore dice sì */
+window.cgConsenso = (forza) => {
+  let v = null; try { v = localStorage.getItem('difendi-smerillo-server'); } catch(e){}
+  if (v && !forza) return;
+  const it = window.CG_LINGUA === 'it';
+  const T = it ? {t:'Prima di giocare', p:'Classifica, account (facoltativo) e statistiche anonime usano il nostro server (Supabase, UE). Nessun nome reale, nessuna pubblicità. Se dici no il gioco funziona lo stesso, ma senza classifica e senza account: nessun dato viene inviato.', si:'Va bene', no:'No, grazie', pv:'Leggi la privacy', nota:'Puoi cambiare idea dal menu ··· (Altro).'}
+                 : {t:'Before you play', p:'Leaderboard, (optional) account and anonymous statistics use our server (Supabase, EU). No real names, no ads. If you say no the game works the same, without leaderboard and account: no data is sent.', si:'OK', no:'No, thanks', pv:'Read the privacy notice', nota:'You can change your mind from the ··· (More) menu.'};
+  const o = document.createElement('div');
+  o.setAttribute('style', 'position:fixed;inset:0;z-index:2147483646;background:rgba(8,10,30,.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif');
+  o.innerHTML = `<div style="background:#1b1f4b;color:#fff;border:3px solid #141433;border-radius:18px;max-width:440px;width:100%;padding:20px;box-shadow:0 8px 0 #141433;line-height:1.4;font-size:15px">
+    <h2 style="margin:0 0 8px;font-size:22px;color:#ffd03a">${T.t}</h2><p style="margin:0 0 14px">${T.p}</p>
+    <button type="button" data-k="si" style="width:100%;font:700 17px system-ui,sans-serif;color:#141433;background:#ffd03a;border:3px solid #141433;border-radius:14px;padding:10px;cursor:pointer;margin-bottom:8px">${T.si}</button>
+    <button type="button" data-k="no" style="width:100%;font:700 16px system-ui,sans-serif;color:#fff;background:#3a3f7a;border:3px solid #141433;border-radius:14px;padding:9px;cursor:pointer">${T.no}</button>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;opacity:.8"><a href="#" data-k="pv" style="color:#ffd03a">${T.pv}</a><span>${T.nota}</span></div></div>`;
+  o.addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (!k) return; e.preventDefault(); if (k.dataset.k === 'pv'){ window.cgPrivacy(); return; }
+    try { localStorage.setItem('difendi-smerillo-server', k.dataset.k); } catch(er){} o.remove(); if (forza || k.dataset.k === 'si') location.reload(); });
+  (document.body || document.documentElement).appendChild(o);
+};
+addEventListener('DOMContentLoaded', () => setTimeout(() => window.cgConsenso(), 300));
 window.cambiaLingua = () => { try { localStorage.setItem('difendi-smerillo-lingua', window.CG_LINGUA === 'it' ? 'en' : 'it'); } catch(e){} location.reload(); };''')
 
 sost("localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };\n})();", "localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };\n})();\nwindow.SUONI_CG = SUONI;")
