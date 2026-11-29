@@ -4402,7 +4402,8 @@ function colpisci(x, danno, perfora){
   if (x.id === 'cavaliere_nero' && !x.evocato && x.hp > 0 && x.hp < x.max/2){ x.evocato = true; for (let k = 0; k < 3; k++) genera('fante_fantasma', x); S.shake = Math.max(S.shake, 4); S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:20, col:'#a02c20'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+16, t:0, s:'A me, fanti!', col:'#f8f8f0'}); }
   // il Lupo della Rocca, ferito a metà, ulula: i nemici vicini corrono di più per qualche secondo
   if (x.id === 'lupo_della_rocca' && !x.ululato && x.hp < x.max/2 && x.hp > 0){ x.ululato = true; for (const o of S.nemici) if (!o.morto && dist3(o,x) < 30) o.veloce = 4; S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:30, col:'#e04830'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+14, t:0, s:'Auuuu!', col:'#f8f8f0'}); }
-  if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr;
+  if (x.d.boss && x.hp > 0 && danno >= 10) S.shake = Math.max(S.shake, danno >= 25 ? 2.5 : 1.2); /* il boss incassa: lo schermo trema un po' */
+  if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr; if (x.d.boss){ S.rallenty = 1.1; try { rtBossGiu(); } catch(e){} }
     const zc = x.z + (x.d.vola ? 12 : 4);
     scoppio(x.e, x.n, zc, x.d.boss ? 55 : 20, COLORI_NEM[x.id] || ['#f8f8f0'], x.d.boss ? 34 : 24, x.d.boss ? 1.1 : .7); scoppio(x.e, x.n, zc, 6, ['#ffffff','#e8ecf6'], 10, .45, 4); S.fx.push({k:'anima', e:x.e, n:x.n, z:zc + 4, t:0, big: !!x.d.boss}); /* nuvoletta bianca e fantasmino che sale */
     if (x.d.fantasma) for (let k = 0; k < 3; k++) S.part.push({e:x.e + (Math.random()-.5)*2, n:x.n, z:zc, ve:0, vn:0, vz:10 + Math.random()*6, t:0, vita:1.1, col:'#d8f0ff', g:-2, s:2});
@@ -4604,6 +4605,10 @@ function annunciaOndata(n, tot, nome, desc, coda, ultima){ let d = document.getE
 function rtVitaPersa(k){ let v = document.getElementById('rtVig'); if (!v){ v = document.createElement('div'); v.id = 'rtVig'; document.body.append(v); } v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   rtNumeroHud('hVite', '−' + k, '#ff5a44'); rtPericolo(); }
 function rtPericolo(){ document.body.classList.toggle('rt-pericolo', !!(S && !S.fine && S.vite > 0 && S.vite <= Math.max(3, Math.round(S.viteMax*.25)))); }
+// boss abbattuto: lampo bianco su tutto lo schermo e scritta che sbatte
+function rtBossGiu(){ let d = document.getElementById('rtBoss'); if (!d){ d = document.createElement('div'); d.id = 'rtBoss'; document.body.append(d); }
+  d.innerHTML = '<div class="rtb-flash"></div><b class="rtb-t">BOSS SCONFITTO!</b>'; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(rtBossGiu.t); rtBossGiu.t = setTimeout(() => d.classList.remove('on'), 1700);
+  try { EPICO.coriandoli(90); } catch(e){} }
 // castagne spese: "-70" rosso che scende dal contatore
 function rtSpesa(c){ rtNumeroHud('hCast', '−' + c, '#ff7a5c', true); }
 function rtNumeroHud(id, testo, col, giu){ const h = document.getElementById(id); if (!h || !h.getClientRects().length) return; const r = h.getBoundingClientRect(), d = document.createElement('div'); d.className = 'rt-hudn'; d.textContent = testo; d.style.color = col;
@@ -10896,7 +10901,7 @@ window.toastMenu = toastMenu;
 
 let last = performance.now(), T = 0;
 function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; T += dt;
-  if (S && !S.fine && !S.attesaCarta && !S.pausa) update(dt * S.vel);
+  if (S && !S.fine && !S.attesaCarta && !S.pausa){ let rall = 1; if (S.rallenty > 0){ S.rallenty -= dt; rall = S.rallenty > .25 ? .25 : .25 + (.25 - Math.max(0, S.rallenty))*3; } update(dt * S.vel * rall); } /* rallentatore quando cade un boss */
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
   if (S && S.camT){ camX += (S.camT.x - camX)*Math.min(1, dt*6); camY += (S.camT.y - camY)*Math.min(1, dt*6); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
@@ -11498,6 +11503,14 @@ html.pcbig #rtAnn .rta-box{zoom:var(--pcz,1)}
 body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 50px 12px rgba(230,40,30,.45);animation:rtPer 1.4s ease-in-out infinite;z-index:5}
 @keyframes rtPer{0%,100%{opacity:.35}50%{opacity:1}}
 .rt-hudn{position:fixed;z-index:62;pointer-events:none;font:400 22px var(--f-big),"Lilita One",sans-serif;-webkit-text-stroke:2px #141433;paint-order:stroke fill;text-shadow:0 3px 0 #141433;white-space:nowrap}
+/* boss abbattuto */
+#rtBoss{position:fixed;inset:0;z-index:63;pointer-events:none;display:none}
+#rtBoss.on{display:block}
+#rtBoss .rtb-flash{position:absolute;inset:0;background:#fff;animation:rtbFlash .45s ease-out forwards}
+#rtBoss .rtb-t{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);white-space:nowrap;font:400 clamp(30px,7vw,58px) var(--f-big),"Lilita One",sans-serif;color:#ffd03a;-webkit-text-stroke:3px #141433;paint-order:stroke fill;text-shadow:0 6px 0 #141433,0 0 30px rgba(255,208,58,.7);animation:rtbT 1.6s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes rtbFlash{0%{opacity:.85}100%{opacity:0}}
+@keyframes rtbT{0%{transform:translate(-50%,-50%) scale(3);opacity:0}18%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{transform:translate(-50%,-50%) scale(1.04);opacity:1}100%{transform:translate(-50%,-80%) scale(.9);opacity:0}}
+@media (prefers-reduced-motion: reduce){ #rtBoss .rtb-flash{display:none} #rtBoss .rtb-t{animation-duration:1.2s} }
 @media (prefers-reduced-motion: reduce){ #rtVig.on{animation-duration:.2s} body.rt-pericolo #stage::after{animation:none;opacity:.6} }
 /* fine ondata: castagne che volano al contatore */
 .rt-vola{position:fixed;left:0;top:0;z-index:61;pointer-events:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
