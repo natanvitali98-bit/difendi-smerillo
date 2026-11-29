@@ -4368,7 +4368,8 @@ function avviaOndata(){
   // prova su PC: la mappa non sta tutta nello schermo, quindi a ogni ondata la telecamera si mette una volta sola sulla strada dei nemici (poi resta ferma)
   if (PCK && totOndate() < ONDATE && S.vieAttive && S.vieAttive.length){ const V0 = VIE[S.vieAttive[0]]; if (V0 && V0.length){ let sx = 0, sy = 0; for (const q of V0){ const [x, y] = P(q[0], q[1], alt(q[0], q[1])); sx += x; sy += y; } S.camT = {x: sx/V0.length, y: sy/V0.length}; } }
   if (S.inizioFacile && S.ondata <= 3 && !PCK){ const L = S.luoghi.find(q => q.lvl); if (L){ const [x, y] = P(L.e, L.n + 3, L.z); S.camT = {x, y}; } } // prima partita: la telecamera va dove si combatte, così vedi i nemici cadere
-  S.banner = {t:0, onda:true, titolo: S.ondata === ONDATE ? 'Ultima ondata: ' + CMISSIONI[S.miss || 1].capo : S.ev.nome ? 'Ondata ' + S.ondata + ': ' + S.ev.nome : 'Ondata ' + S.ondata, testo: S.ev.desc};
+  { const ultimaO = S.ondata === ONDATE; let ok = false; try { ok = annunciaOndata(S.ondata, totOndate(), ultimaO ? CMISSIONI[S.miss || 1].capo : (S.ev.nome || ''), S.ev.desc || '', pr.coda, ultimaO); } catch(e){ ok = false; } /* annuncio grande in HTML; se non va, resta il vecchio cartello disegnato */
+    if (!ok) S.banner = {t:0, onda:true, titolo: ultimaO ? 'Ultima ondata: ' + CMISSIONI[S.miss || 1].capo : S.ev.nome ? 'Ondata ' + S.ondata + ': ' + S.ev.nome : 'Ondata ' + S.ondata, testo: S.ev.desc}; }
   S.coda = pr.coda;
   S.intervallo = Math.max(.35, 1.4 / (1 + .06*S.ondata)); S.multVita = (1 + .11*(S.ondata-1)) * S.hpDiff * (S.miss === 2 ? .82 : S.miss === 3 ? .95 : 1); if (S.inizioFacile && S.ondata <= (totOndate() < ONDATE ? 3 : 2)) S.multVita *= .4; // i cavalieri hanno l'armatura: un po' meno vita S.multVel = (1 + .02*S.ondata) * (S.ev.vel || 1); S.timer = .4;
   aggiornaHud(); ui();
@@ -4587,7 +4588,23 @@ function festaOndata(premio){ let d = document.getElementById('rtFesta'); if (!d
   const tot = totOndate(), ultima = S.ondata >= tot;
   d.innerHTML = `<b>${ultima ? 'VITTORIA!' : 'Ondata superata!'}</b><span>${S.ondata}/${tot} · +${premio} <i class="rtf-n"></i></span>`; d.querySelector('.rtf-n').append(nutIcon());
   d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(festaOndata.t); festaOndata.t = setTimeout(() => d.classList.remove('on'), 1450);
-  try { EPICO.coriandoli(ultima ? 150 : 70); } catch(e){} try { SUONI.suona(ultima ? 'leggenda' : 'stella2'); } catch(e){} S.shake = Math.max(S.shake || 0, 3); }
+  try { EPICO.coriandoli(ultima ? 150 : 70); } catch(e){} try { SUONI.suona(ultima ? 'leggenda' : 'stella2'); } catch(e){} S.shake = Math.max(S.shake || 0, 3); try { castagneVolano(premio); } catch(e){} }
+// annuncio dell'ondata: bordo rosso che pulsa, "ONDATA 3" che sbatte dentro, i nemici in arrivo che saltano fuori uno dopo l'altro
+function annunciaOndata(n, tot, nome, desc, coda, ultima){ let d = document.getElementById('rtAnn'); if (!d){ d = document.createElement('div'); d.id = 'rtAnn'; document.body.append(d); }
+  const conta = {}; for (const q of (coda || [])) conta[q.id] = (conta[q.id] || 0) + 1;
+  d.className = 'rta' + (ultima ? ' ultima' : '');
+  d.innerHTML = `<div class="rta-vig"></div><div class="rta-box"><div class="rta-k">${ultima ? 'ULTIMA ONDATA' : 'ONDATA'}</div><div class="rta-n">${n}<small>/${tot}</small></div>${nome ? `<div class="rta-nome"></div>` : ''}<div class="rta-nem"></div>${desc ? `<div class="rta-desc"></div>` : ''}</div>`;
+  if (nome) d.querySelector('.rta-nome').textContent = nome; if (desc) d.querySelector('.rta-desc').textContent = desc;
+  const riga = d.querySelector('.rta-nem'); let i = 0;
+  for (const [id, k] of Object.entries(conta).slice(0, 6)){ const g = document.createElement('span'); g.className = 'rta-g'; g.style.setProperty('--i', i++); try { g.append(sprIcon(id)); } catch(e){} const b = document.createElement('b'); b.textContent = '×' + k; g.append(b); riga.append(g); }
+  void d.offsetWidth; d.classList.add('on'); clearTimeout(annunciaOndata.t); annunciaOndata.t = setTimeout(() => d.classList.remove('on'), desc ? 2600 : 2100);
+  S.shake = Math.max(S.shake || 0, ultima ? 5 : 2.5); return true; }
+// castagne del premio che volano dal centro al contatore in alto, che poi pulsa
+function castagneVolano(k){ const h = document.getElementById('hCast'); if (!h || !h.getClientRects().length) return; const r = h.getBoundingClientRect(), x0 = innerWidth/2, y0 = innerHeight*0.42;
+  for (let i = 0; i < Math.min(10, Math.max(4, k)); i++){ const c = document.createElement('div'); c.className = 'rt-vola'; try { c.append(nutIcon()); } catch(e){ c.textContent = '•'; } document.body.append(c);
+    const ax = x0 + (Math.random() - .5)*160, ay = y0 + (Math.random() - .5)*90;
+    const an = c.animate([{transform:`translate(${x0}px,${y0}px) scale(.4)`, opacity:0}, {transform:`translate(${ax}px,${ay}px) scale(1.3)`, opacity:1, offset:.3}, {transform:`translate(${r.left + r.width/2}px,${r.top + r.height/2}px) scale(.7)`, opacity:1}], {duration:900 + i*60, delay:350 + i*45, easing:'cubic-bezier(.5,0,.3,1)', fill:'both'});
+    an.onfinish = () => { c.remove(); h.classList.remove('rt-pulsa'); void h.offsetWidth; h.classList.add('rt-pulsa'); }; } }
 // nell'assaggio la partita è di 3 ondate: il contatore lo dice, così la fine non arriva a sorpresa
 function totOndate(){ try { if (RITORNO.stato().in === 'tempo') return RITORNO.ONDATE_ASS; } catch(e){} return ONDATE; }
 
@@ -11436,6 +11453,35 @@ html.pcbig :is(#tbOv,#cards,#end,#cqOv,#accOv,#rtOv) > *, html.pcbig #titleC > .
 html.pcbig .scr-stage :is(.scr-tit,.scr-zona,.scr-hint,.scr-salta) { zoom: var(--pcz, 1); }
 html.pcbig .scr-stage .scr-carta-zona { zoom: calc(var(--pcz, 1) * 1.25); }
 html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100px 0 0 -1100px; }
+/* tempo reale: annuncio dell'ondata */
+#rtAnn{position:fixed;inset:0;z-index:60;pointer-events:none;display:none}
+#rtAnn.on{display:block}
+#rtAnn .rta-vig{position:absolute;inset:0;box-shadow:inset 0 0 0 0 rgba(224,72,48,0);animation:rtaVig 1.2s ease-out 2}
+#rtAnn.ultima .rta-vig{animation-duration:.9s;animation-iteration-count:3}
+#rtAnn .rta-box{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 26px 12px;min-width:220px;max-width:min(92vw,460px);background:linear-gradient(180deg,#f0573c,#c9321f);border:4px solid #141433;border-radius:22px;box-shadow:0 7px 0 #141433,0 0 40px rgba(240,87,60,.45);color:#fff;text-align:center;animation:rtaIn .5s cubic-bezier(.2,1.5,.4,1) both, rtaOut .35s ease-in 1.75s forwards}
+#rtAnn.ultima .rta-box{background:linear-gradient(180deg,#5a2a7a,#2a1240);box-shadow:0 7px 0 #141433,0 0 50px rgba(255,80,80,.6)}
+#rtAnn .rta-k{font:400 15px var(--f-big),"Lilita One",sans-serif;letter-spacing:3px;color:#ffe2a8}
+#rtAnn .rta-n{font:400 64px/0.95 var(--f-big),"Lilita One",sans-serif;-webkit-text-stroke:3px #141433;paint-order:stroke fill;text-shadow:0 5px 0 #141433;animation:rtaNum .55s cubic-bezier(.3,1.8,.5,1) .12s both}
+#rtAnn .rta-n small{font-size:26px;-webkit-text-stroke:2px #141433;margin-left:2px;opacity:.85}
+#rtAnn .rta-nome{font:400 19px var(--f-big),"Lilita One",sans-serif;color:#ffd03a;text-shadow:0 2px 0 #141433}
+#rtAnn .rta-nem{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+#rtAnn .rta-g{display:inline-flex;align-items:center;gap:3px;padding:3px 8px 3px 4px;background:rgba(20,20,51,.55);border-radius:999px;animation:rtaPop .35s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(.35s + var(--i)*.09s)}
+#rtAnn .rta-g canvas{height:30px;width:auto;image-rendering:pixelated}
+#rtAnn .rta-g b{font:400 17px var(--f-big),"Lilita One",sans-serif}
+#rtAnn .rta-desc{font:600 13px/1.3 var(--f-body);max-width:380px;opacity:.95;margin-top:2px}
+#rtAnn:has(.rta-desc) .rta-box{animation:rtaIn .5s cubic-bezier(.2,1.5,.4,1) both, rtaOut .35s ease-in 2.25s forwards}
+@keyframes rtaVig{0%{box-shadow:inset 0 0 0 0 rgba(224,72,48,0)}30%{box-shadow:inset 0 0 90px 24px rgba(224,72,48,.55)}100%{box-shadow:inset 0 0 0 0 rgba(224,72,48,0)}}
+@keyframes rtaIn{0%{transform:translate(-50%,-50%) scale(2.6);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes rtaOut{to{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+@keyframes rtaNum{0%{transform:scale(.3) rotate(-12deg)}100%{transform:none}}
+@keyframes rtaPop{0%{transform:scale(0) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
+html.pcbig #rtAnn .rta-box{zoom:var(--pcz,1)}
+/* fine ondata: castagne che volano al contatore */
+.rt-vola{position:fixed;left:0;top:0;z-index:61;pointer-events:none;margin:-11px 0 0 -11px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.rt-vola canvas,.rt-vola svg,.rt-vola img{width:22px;height:22px}
+.rt-pulsa{animation:rtPulsa .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes rtPulsa{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){ #rtAnn .rta-box,#rtAnn .rta-n,#rtAnn .rta-g,#rtAnn .rta-vig{animation-duration:.01s!important;animation-delay:0s!important} #rtAnn .rta-box{animation:rtaOut .3s ease-in 1.8s forwards!important} .rt-vola{display:none} }
 /* PC con mouse: tutto ciò che si clicca reagisce quando ci passi sopra e quando lo premi */
 @media (hover:hover) and (pointer:fine){
   :is(.mo-m,.gp-tile,.gp-n,#cards .card,.tbcarta,#torri .chip,.chip.shop,#bGo,#bFalco,#bFrana,#bShop,.cr-tab,.pr-box button,.tbcol > button,.dlg .big,.scr-salta,.cq-it,.tbmis){transition:transform .16s cubic-bezier(.3,1.4,.5,1),filter .16s,box-shadow .16s;cursor:pointer}
