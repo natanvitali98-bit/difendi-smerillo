@@ -4979,11 +4979,16 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
 let COACH_RT = '';
 // negozio a tendina: chiuso di solito, così la mappa si vede tutta
 let NEG = false;
+const DOCK_MQ = '(min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1)';
+function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false; try { d = matchMedia(DOCK_MQ).matches; } catch(e){}
+  document.body.classList.toggle('rt-dock', d); if (d && ng.parentElement !== app) app.insertBefore(ng, $('#bar')); else if (!d && ng.parentElement !== st) st.appendChild(ng); }
+addEventListener('resize', () => { try { if (S) ui(); else dockNegozio(); } catch(e){} });
 function aggiornaNegozio(){ const ok = !!S && !MOD && !S.fine;
   if (!ok || (S.modo && S.modo.tipo === 'costruisci') || S.sel !== null) NEG = false;
   const ng = $('#negozio'), b = $('#bShop'); if (!ng || !b) return;
-  ng.hidden = !(ok && NEG); b.hidden = !ok || NEG || !!(S && S.modo && S.modo.tipo === 'costruisci');
-  if (ok && NEG){ const sd = $('#ngSoldi'); if (sd){ sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + Math.floor(S.castagne))); } } }
+  dockNegozio(); const DOCK = document.body.classList.contains('rt-dock'); /* PC largo: il negozio resta sempre aperto nella colonna a destra */
+  ng.hidden = !(ok && (NEG || DOCK)); b.hidden = !ok || NEG || DOCK || !!(S && S.modo && S.modo.tipo === 'costruisci');
+  if (ok && (NEG || DOCK)){ const sd = $('#ngSoldi'); if (sd){ sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + Math.floor(S.castagne))); } } }
 function ui(){
   setTimeout(guidaCl, 0); aggiornaNegozio(); document.body.classList.toggle('rt-onda', !!(S && S.inCorso && S.sel === null && !S.modo)); document.body.classList.toggle('rt-sel', !!(S && S.sel !== null)); document.body.classList.toggle('rt-modo', !!(S && S.modo));
   const txt = $('#infoTxt'), acts = $('#infoActs'); acts.innerHTML = '';
@@ -11425,6 +11430,20 @@ html.pcbig :is(#tbOv,#cards,#end,#cqOv,#accOv,#rtOv) > *, html.pcbig #titleC > .
 html.pcbig .scr-stage :is(.scr-tit,.scr-zona,.scr-hint,.scr-salta) { zoom: var(--pcz, 1); }
 html.pcbig .scr-stage .scr-carta-zona { zoom: calc(var(--pcz, 1) * 1.25); }
 html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100px 0 0 -1100px; }
+
+/* tempo reale su PC largo: negozio sempre aperto nella colonna a destra (prima era vuota), colonna e comandi più grandi sugli schermi grandi */
+@media (min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1){
+  body.rt-dock #app{grid-template-rows:auto auto 1fr auto!important;grid-template-areas:"hud hud" "stage info" "stage shop" "stage bar"!important}
+  body.rt-dock #app > #negozio{grid-area:shop;position:static!important;align-self:start;animation:none;margin:0;max-height:100%;overflow-y:auto;left:auto!important;right:auto!important;bottom:auto!important;padding:10px 10px 8px!important}
+  body.rt-dock #negozio #ngX{display:none!important}
+  body.rt-dock #negozio .ng-top{font-size:20px!important;padding:0 2px 8px!important}
+  body.rt-dock #negozio #torri{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
+  body.rt-dock #negozio #torri .chip{height:auto;min-height:74px;padding:8px 6px}
+  body.rt-dock #negozio #torri .chip:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--linea)}
+  body.rt-dock #bShop{display:none!important}
+  html.pcbig body.rt-dock #app{grid-template-columns:1fr calc(400px * var(--pcz, 1))!important}
+  html.pcbig body.rt-dock #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
+}
 </style>
 <script>
 (() => {
