@@ -7334,7 +7334,7 @@ function mostraScrigno(tipo, poi){
   (async () => {
     const cad = cassa.animate([{transform:'translateY(-55vh) rotate(-8deg)', easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:'translateY(0) scale(1.18,.78)', offset:.7, easing:'cubic-bezier(.2,.8,.4,1)'}, {transform:'translateY(-22px) scale(.94,1.08) rotate(2deg)', offset:.86, easing:'cubic-bezier(.5,0,.8,.4)'}, {transform:'translateY(0) scale(1.05,.95)', offset:.94}, {transform:'translateY(0) scale(1)'}], {duration:calma ? 1 : 680, fill:'both'});
     $('.scr-ombra').animate([{transform:'scale(.2)', opacity:0}, {transform:'scale(1)', opacity:1}], {duration:calma ? 1 : 750, fill:'both'});
-    $('.scr-tit').animate([{opacity:0, transform:'translateY(-20px)'}, {opacity:1, transform:'none'}], {duration:400, delay:300, fill:'both'});
+    $('.scr-tit').animate([{opacity:0, transform:'translateY(-20px)'}, {opacity:1, transform:'none'}], {duration:400, delay:300, fill:'backwards'}); /* 'backwards': finita l'entrata comanda il CSS, così durante le carte il titolo sparisce davvero e RARO!/EPICO! non ci va sopra */
     await att(600); SUONI.suona('tonfo'); trema(9, 350); const [cx, cy] = centro(); scoppio(cx, cy + 60, 26, ['#c8b89a','#a89878','#e8dcc8'], 4, .12, 40, 6);
     hint.classList.add('su'); atterrato = true;
     await att(140); if (finito || aperto) return; try { cad.cancel(); } catch(e){}
