@@ -11430,6 +11430,27 @@ html.pcbig :is(#tbOv,#cards,#end,#cqOv,#accOv,#rtOv) > *, html.pcbig #titleC > .
 html.pcbig .scr-stage :is(.scr-tit,.scr-zona,.scr-hint,.scr-salta) { zoom: var(--pcz, 1); }
 html.pcbig .scr-stage .scr-carta-zona { zoom: calc(var(--pcz, 1) * 1.25); }
 html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100px 0 0 -1100px; }
+/* PC con mouse: tutto ciò che si clicca reagisce quando ci passi sopra e quando lo premi */
+@media (hover:hover) and (pointer:fine){
+  :is(.mo-m,.gp-tile,.gp-n,#cards .card,.tbcarta,#torri .chip,.chip.shop,#bGo,#bFalco,#bFrana,#bShop,.cr-tab,.pr-box button,.tbcol > button,.dlg .big,.scr-salta,.cq-it,.tbmis){transition:transform .16s cubic-bezier(.3,1.4,.5,1),filter .16s,box-shadow .16s;cursor:pointer}
+  :is(.mo-m,.gp-tile,.tbcol > button,.tbmis):not(:disabled):hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 7px 0 #141433}
+  .mo-m:not(:disabled):hover .mo-art{animation:pcBalza .5s cubic-bezier(.3,1.6,.5,1)}
+  .mo-m:not(:disabled):hover .mo-fr{transform:translateX(4px);transition:transform .16s}
+  .gp-n:not(:disabled):hover{transform:translateY(-3px) scale(1.08)}
+  #cards .card:hover{transform:translateY(-6px) scale(1.04);filter:brightness(1.06);box-shadow:0 10px 0 var(--linea)}
+  .tbcarta:hover{transform:translateY(-2px);filter:brightness(1.04)}
+  :is(#bGo,#bFalco,#bFrana,#bShop):not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.1)}
+  :is(.mo-m,.gp-tile,.gp-n,#cards .card,#torri .chip,#bGo,#bFalco,#bFrana,#bShop,.tbcol > button,.dlg .big,.tbmis):not(:disabled):active{transform:translateY(1px) scale(.97);filter:brightness(.96);transition-duration:.06s}
+  .scr-salta:hover{filter:brightness(1.2);transform:translateY(-1px)}
+  #cards:not([hidden]) .card{animation:pcCarta .38s cubic-bezier(.2,1.3,.4,1) backwards}
+  #cards:not([hidden]) .card:nth-child(2){animation-delay:.07s}
+  #cards:not([hidden]) .card:nth-child(3){animation-delay:.14s}
+  @keyframes pcBalza{0%{transform:none}40%{transform:translateY(-6px) rotate(-6deg) scale(1.08)}100%{transform:none}}
+  @keyframes pcCarta{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion: reduce){
+  #cards:not([hidden]) .card,.mo-m:hover .mo-art{animation:none!important}
+}
 
 /* tempo reale su PC largo: negozio sempre aperto nella colonna a destra (prima era vuota), colonna e comandi più grandi sugli schermi grandi */
 @media (min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1){
