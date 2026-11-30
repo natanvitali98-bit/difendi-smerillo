@@ -4660,6 +4660,10 @@ window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode ===
   const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
   return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
+  if (document.body.classList.contains('rt-full') && !RTMAP && !ORIZ){ /* PC a tutto schermo: la mappa può stare intera nello schermo, intorno c'è la mappa dei borghi */
+    scale = Math.max(scale, SH/H*1.2); scale = Math.min(scale, 2.6); /* non troppo lontano: il paese resta grande */ const m = 90, hx = SW/2/scale, hy = SH/2/scale, mt = 70/scale, mb = 110/scale;
+    camX = W*scale <= SW - 2*m ? W/2 : Math.max(hx - m/scale, Math.min(W - hx + m/scale, camX)); camY = H*scale <= SH - 180 ? H/2 + (mb - mt)/2 : Math.max(hy - mt - m/scale, Math.min(H - hy + mb + m/scale, camY));
+    ox = SW/2 - camX*scale; oy = SH/2 - camY*scale; return; }
   scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, Math.max(2.6, SW/W, SH/H)); /* prima 4: troppo vicino, quadrettoni sfocati */
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
   const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 170) : 0, pL = 0, pR = 0; // ai lati no: si vedrebbe il bordo scuro
@@ -4669,7 +4673,7 @@ function limita(){
 function fit(){
   const r = $('#stage').getBoundingClientRect(); dpr = Math.min(ORIZ ? 1.5 : 2, window.devicePixelRatio || 1); SW = r.width; SH = r.height; // a tutto schermo sul telefono: un po' meno pixel, più fluido
   cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cv.style.width = r.width+'px'; cv.style.height = r.height+'px';
-  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
+  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); if (document.body.classList.contains('rt-full') && !RTMAP && !ORIZ) scale = Math.min(2.2, Math.max(SH/H*1.45, 1.6)); /* PC a tutto schermo: si vede quasi tutto il paese */ /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
   limita();
 }
 // da dove arrivano i nemici: un cartello rosso grande su ogni ingresso, con quanti ne arrivano.
@@ -4825,7 +4829,7 @@ function anelloMondo(){ if (BORGHI_BG) return BORGHI_BG; if (RTMAP || MOD || inn
   const M = 760, c = document.createElement('canvas'); c.width = W + 2*M; c.height = H + 2*M; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(BD, -(PS.x + BD._mg - M), -(PS.y + BD._mg - M));
   const im = g.getImageData(M, M, W, H), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
   const rum = (x, y, S2) => { const X = x/S2, Y = y/S2, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hs(x0, y0), b2 = hs(x0 + 1, y0), cc = hs(x0, y0 + 1), d = hs(x0 + 1, y0 + 1); return a + (b2 - a)*u + (cc - a)*v + (a - b2 - cc + d)*u*v; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const dist = Math.min(x, y, W - 1 - x, H - 1 - y), o = (y*W + x)*4 + 3; if (dist > 60){ D[o] = 0; continue; } const n = rum(x, y, 22)*.65 + rum(x + 99, y + 57, 8)*.35, lim = 6 + n*34, k = Math.max(0, Math.min(1, (dist - lim + 10)/20)); D[o] = Math.round(D[o]*(1 - k)); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const dist = Math.min(x, y, W - 1 - x, H - 1 - y), o = (y*W + x)*4 + 3; if (dist > 92){ D[o] = 0; continue; } const n = rum(x, y, 26)*.65 + rum(x + 99, y + 57, 9)*.35, lim = 14 + n*58, k = Math.max(0, Math.min(1, (dist - lim + 12)/24)); D[o] = Math.round(D[o]*(1 - k)); }
   g.putImageData(im, M, M); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,16,12,.24)'; g.fillRect(0, 0, c.width, c.height); c._m = M; BORGHI_BG = c; return c; }
 function draw(T){
   if (!scena) scena = creaScena();
@@ -5036,8 +5040,9 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
 let COACH_RT = '';
 // negozio a tendina: chiuso di solito, così la mappa si vede tutta
 let NEG = false;
-const DOCK_MQ = '(min-width:1200px) and (min-height:560px) and (pointer:fine) and (min-aspect-ratio:1/1)';
-function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false; try { d = matchMedia(DOCK_MQ).matches; } catch(e){}
+const DOCK_MQ = '(min-width:1200px) and (min-height:560px) and (pointer:fine) and (min-aspect-ratio:1/1)'; const FULL_MQ = '(min-width:1000px) and (min-height:520px) and (pointer:fine) and (min-aspect-ratio:1/1)';
+function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false, full = false; try { d = matchMedia(DOCK_MQ).matches; full = matchMedia(FULL_MQ).matches; } catch(e){}
+  /* PC: mappa a tutto schermo, comandi che galleggiano sopra */ const eraFull = document.body.classList.contains('rt-full'); document.body.classList.toggle('rt-full', full); if (full) d = true; if (full !== eraFull){ primo = true; requestAnimationFrame(() => { try { fit(); } catch(e){} }); }
   document.body.classList.toggle('rt-dock', d); if (d && ng.parentElement !== app) app.insertBefore(ng, $('#bar')); else if (!d && ng.parentElement !== st) st.appendChild(ng); }
 addEventListener('resize', () => { try { if (S) ui(); else dockNegozio(); } catch(e){} });
 function aggiornaNegozio(){ const ok = !!S && !MOD && !S.fine;
@@ -11689,6 +11694,25 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
   html.pcbig body.rt-dock #app{grid-template-columns:1fr calc(400px * var(--pcz, 1))!important}
   html.pcbig body.rt-dock #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
 }
+/* ===== PC: Difesa in tempo reale a tutto schermo, comandi che galleggiano sopra la mappa ===== */
+@media (min-width:1000px) and (min-height:520px) and (pointer:fine) and (min-aspect-ratio:1/1){
+  body.rt-full #app{display:block!important;position:fixed!important;inset:0!important;padding:0!important;max-width:none!important;margin:0!important}
+  body.rt-full #app > #stage{position:fixed!important;inset:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;width:auto!important;height:auto!important}
+  body.rt-full #app > .hud{position:fixed!important;top:10px;left:50%;transform:translateX(-50%);width:min(820px, calc(100% - 24px));z-index:30;margin:0!important;background:rgba(18,22,58,.82)!important;backdrop-filter:blur(6px);border-radius:18px!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
+  body.rt-full #app > #info{position:fixed!important;top:76px;right:12px;width:300px;max-height:40vh;z-index:30;margin:0!important;border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important;background:rgba(255,255,255,.94)!important}
+  body.rt-full #app > #info:has(#infoTxt:empty):has(#infoActs:empty){display:none!important}
+  body.rt-full.rt-dock #app > #negozio{position:fixed!important;left:12px!important;bottom:12px!important;right:auto!important;top:auto!important;transform:none!important;z-index:30;margin:0!important;max-height:none!important;overflow:visible!important;padding:8px 10px 6px!important;border-radius:18px!important;background:rgba(18,22,58,.82)!important;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35)!important;width:auto!important}
+  body.rt-full.rt-dock #negozio .ng-top{display:none!important}
+  body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(6, 104px)!important;gap:8px!important}
+  body.rt-full.rt-dock #negozio #torri .chip{min-height:64px!important;flex-direction:column!important;justify-content:center!important;padding:6px 4px!important}
+  body.rt-full #app > #bar{position:fixed!important;right:12px;bottom:12px;z-index:30;margin:0!important;display:flex!important;gap:8px!important;align-items:stretch}
+  body.rt-full #app > #bar .go{min-width:200px;font-size:20px}
+  body.rt-full #pcTasti,body.rt-full #bShop{display:none!important}
+  body.rt-full #stage .zoom{top:auto!important;bottom:100px!important;right:12px!important;left:auto!important}
+  body.rt-full #stage > #menu.overlay{background:rgba(10,16,52,.55)}
+}
+@media (min-width:1000px) and (max-width:1420px) and (pointer:fine) and (min-aspect-ratio:1/1){ body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(6, 86px)!important} body.rt-full.rt-dock #negozio #torri .chip{font-size:12.5px!important} body.rt-full #app > #bar .go{min-width:150px;font-size:17px} }
+html.pcbig body.rt-full #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
 </style>
 <script>
 (() => {
