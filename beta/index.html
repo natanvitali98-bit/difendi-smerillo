@@ -7025,8 +7025,14 @@ function fumetto(x, y, k, q){ const p = q < .18 ? 1 + .35*Math.sin(q/.18*Math.PI
   else { g.fillStyle = '#f5c518'; g.strokeStyle = '#a06a00'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 3 : 7, an = -Math.PI/2 + i*Math.PI/5; g.lineTo(Math.cos(an)*r, -2 + Math.sin(an)*r); } g.closePath(); g.fill(); g.stroke(); }
   g.restore(); }
 // la mappa della missione con i bordi che sfumano (sotto c'è la stessa mappa dentro la mappa dei borghi: niente cornice dritta)
-function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.createElement('canvas'); c.width = sf.width; c.height = sf.height; const cg = c.getContext('2d'); cg.drawImage(sf, 0, 0); cg.globalCompositeOperation = 'destination-out'; const F = 40;
-  for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0,0,F,0, 0,0,F,c.height], [c.width,0,c.width - F,0, c.width - F,0,F,c.height], [0,0,0,F, 0,0,c.width,F], [0,c.height,0,c.height - F, 0,c.height - F,c.width,F]]){ const gr = cg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); cg.fillStyle = gr; cg.fillRect(rx, ry, rw, rh); }
+function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.createElement('canvas'), w = c.width = sf.width, h = c.height = sf.height, cg = c.getContext('2d'); cg.drawImage(sf, 0, 0);
+  /* bordo irregolare (come i boschi e i campi), non una linea dritta: dove finisce la missione la mappa sotto continua senza che si veda la cornice */
+  const im = cg.getImageData(0, 0, w, h), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
+  const rum = (x, y, S) => { const X = x/S, Y = y/S, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hs(x0, y0), b = hs(x0 + 1, y0), cc = hs(x0, y0 + 1), d = hs(x0 + 1, y0 + 1); return a + (b - a)*u + (cc - a)*v + (a - b - cc + d)*u*v; };
+  const F = 70;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const dist = Math.min(x, y, w - 1 - x, h - 1 - y); if (dist > F + 30) continue;
+    const n = rum(x, y, 26)*.65 + rum(x + 99, y + 57, 9)*.35, lim = 18 + n*F, k = Math.max(0, Math.min(1, (dist - lim + 14)/28)); if (k < 1){ const o = (y*w + x)*4 + 3; D[o] = D[o]*k; } }
+  cg.putImageData(im, 0, 0);
   sf._morb = c; return c; }
 function render(T = performance.now()/1000){
   if (!attivo) return; consiglioRupe();
