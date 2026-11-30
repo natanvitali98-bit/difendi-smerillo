@@ -11708,10 +11708,11 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
   body.rt-full #app > #bar{position:fixed!important;right:12px;bottom:12px;z-index:30;margin:0!important;display:flex!important;gap:8px!important;align-items:stretch}
   body.rt-full #app > #bar .go{min-width:200px;font-size:20px}
   body.rt-full #pcTasti,body.rt-full #bShop{display:none!important}
+  body.rt-full #app:has(#stage > :is(#cards,#end,#pausa,#menu):not([hidden])) > :is(#negozio,#bar,#info){display:none!important} /* con una finestra aperta i comandi sopra la mappa spariscono */
   body.rt-full #stage .zoom{top:auto!important;bottom:100px!important;right:12px!important;left:auto!important}
   body.rt-full #stage > #menu.overlay{background:rgba(10,16,52,.55)}
 }
-@media (min-width:1000px) and (max-width:1420px) and (pointer:fine) and (min-aspect-ratio:1/1){ body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(6, 86px)!important} body.rt-full.rt-dock #negozio #torri .chip{font-size:12.5px!important} body.rt-full #app > #bar .go{min-width:150px;font-size:17px} }
+@media (min-width:1000px) and (max-width:1420px) and (pointer:fine) and (min-aspect-ratio:1/1){ body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(6, 98px)!important;gap:6px!important} body.rt-full.rt-dock #negozio #torri .chip{font-size:12px!important;padding:6px 2px!important} body.rt-full.rt-dock #negozio #torri .chip .cn{white-space:nowrap;overflow:visible!important;text-overflow:clip!important;max-width:none!important} body.rt-full #app > #bar .go{min-width:150px;font-size:17px} }
 html.pcbig body.rt-full #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
 </style>
 <script>
