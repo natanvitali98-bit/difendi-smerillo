@@ -4622,11 +4622,11 @@ function annunciaOndata(n, tot, nome, desc, coda, ultima){ let d = document.getE
   void d.offsetWidth; d.classList.add('on'); clearTimeout(annunciaOndata.t); annunciaOndata.t = setTimeout(() => d.classList.remove('on'), desc ? 2600 : 2100);
   S.shake = Math.max(S.shake || 0, ultima ? 5 : 2.5); return true; }
 // vita persa: bordo rosso, "-1" con il cuore che salta fuori dal contatore; con poche vite il bordo continua a pulsare piano (pericolo)
-function rtVitaPersa(k){ let v = document.getElementById('rtVig'); if (!v){ v = document.createElement('div'); v.id = 'rtVig'; document.body.append(v); } v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
+function rtVitaPersa(k){ try { SUONI.vibra([50, 40, 80]); } catch(e){} let v = document.getElementById('rtVig'); if (!v){ v = document.createElement('div'); v.id = 'rtVig'; document.body.append(v); } v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   rtNumeroHud('hVite', '−' + k, '#ff5a44'); rtPericolo(); }
 function rtPericolo(){ document.body.classList.toggle('rt-pericolo', !!(S && !S.fine && S.vite > 0 && S.vite <= Math.max(3, Math.round(S.viteMax*.25)))); }
 // boss abbattuto: lampo bianco su tutto lo schermo e scritta che sbatte
-function rtBossGiu(){ let d = document.getElementById('rtBoss'); if (!d){ d = document.createElement('div'); d.id = 'rtBoss'; document.body.append(d); }
+function rtBossGiu(){ try { SUONI.vibra([60, 40, 60, 40, 160]); } catch(e){} let d = document.getElementById('rtBoss'); if (!d){ d = document.createElement('div'); d.id = 'rtBoss'; document.body.append(d); }
   d.innerHTML = '<div class="rtb-flash"></div><b class="rtb-t">BOSS SCONFITTO!</b>'; d.classList.remove('on'); void d.offsetWidth; d.classList.add('on'); clearTimeout(rtBossGiu.t); rtBossGiu.t = setTimeout(() => d.classList.remove('on'), 1700);
   try { EPICO.coriandoli(90); } catch(e){} }
 // castagne spese: "-70" rosso che scende dal contatore
@@ -5783,6 +5783,9 @@ const SUONI = (() => {
     apri:   t => { rumore(t, .35, .25, 1800); [523, 784, 1047].forEach((f, i) => nota(f, t + .05 + i*.07, .3, 'triangle', .07)); },
     leggenda:t => { rumore(t, .5, .3, 1200); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => nota(f, t + i*.07, .4, 'square', .055)); nota(131, t, .8, 'sawtooth', .05); },
     esce:   t => nota(300, t, .18, 'triangle', .06, 900),
+    abbatti:t => { rumore(t, .12, .16, 2200); nota(392, t, .07, 'square', .055); nota(587, t + .06, .07, 'square', .055); nota(784, t + .12, .14, 'square', .05); }, /* nemico abbattuto: piccola fanfara che sale */
+    perdi:  t => { nota(440, t, .18, 'triangle', .07, 330); nota(330, t + .16, .3, 'triangle', .06, 196); rumore(t, .2, .12, 500); }, /* tuo soldato caduto: due note che scendono */
+    vita:   t => { nota(200, t, .22, 'sawtooth', .06, 120); rumore(t, .18, .18, 700); }, /* il nemico colpisce il posto da difendere */
     moneta: t => { nota(1320, t, .06, 'square', .035); nota(1760, t + .05, .1, 'square', .035); },
     flip:   t => { rumore(t, .07, .1, 4000); nota(880, t + .03, .08, 'square', .04); },
     stella0:t => { nota(784, t, .22, 'square', .05); rumore(t, .08, .08, 3000); },
@@ -5824,6 +5827,7 @@ const SUONI = (() => {
           } else { const m = T.mel[k % T.mel.length]; if (m) nota(fq(m), t, d*.9, 'triangle', .045); if (k % 4 === 0) nota(fq(T.bas[(k/4|0) % T.bas.length]), t, d*3.6, 'triangle', .035); }
           t += d; k++; } }, 90)}; },
     ferma: fermaMus,
+    vibra(p){ if (muto || !p) return; try { const ora = performance.now(); if (this._vu && ora - this._vu < 90) return; this._vu = ora; if (navigator.vibrate && matchMedia('(pointer:coarse)').matches) navigator.vibrate(p); } catch(e){} }, /* vibrazione sui telefoni Android (l'iPhone non la permette ai siti); spenta insieme all'audio */
     suona(n){ if (muto) return; apri(); if (!ctx || !LISTA[n]) return; const now = ctx.currentTime; if (ultimo[n] && now - ultimo[n] < .05) return; ultimo[n] = now; try { LISTA[n](now + .01); } catch(e){} },
     get muto(){ return muto; }, set muto(v){ muto = v; if (v){ fermaMus(); try { sblocco && sblocco.pause(); } catch(e){} } else sblocca(); try { localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };
 })();
@@ -6874,7 +6878,7 @@ function dopoAzione(evs){
     if (!vivo) FANT.push({u:A.x, fino:t0 + imp}); else if (vivo.nodo !== A.x.nodo) POS.set(vivo.id, {k:'mossa', da:A.x.nodo, t0:t0 + imp, d:.22}); }
   ritardoFx = imp;
   for (const e of evs) if (e.k === 'armatura') testo(e.nodo, 'Armatura!', '#c8d0dc', -20);
-  { const ks = new Set(evs.map(e => e.k)), sv = evs.find(e => e.k === 'suono'), fai = () => { SUONI.suona(ks.has('rupe') ? 'rupe' : ks.has('speciale') ? 'boom' : ks.has('cade') ? 'cade' : sv ? (sv.s === 'tiro' && imp ? 'colpo' : sv.s) : ks.has('colpo') ? 'colpo' : 'passo'); if (ks.has('rupe')) scossa = 8; if (ks.has('speciale')) scossa = 8; if (ks.has('colpo')) scossa = Math.max(scossa, ks.has('cade') ? 5 : 3); }; imp ? setTimeout(fai, imp*1000) : fai(); }
+  { const ks = new Set(evs.map(e => e.k)), sv = evs.find(e => e.k === 'suono'), fai = () => { if (ks.has('cade')) setTimeout(() => SUONI.suona('moneta'), 260); SUONI.vibra(ks.has('rupe') || ks.has('speciale') ? [40, 30, 60] : ks.has('cade') ? 35 : ks.has('colpo') ? 18 : 0); SUONI.suona(ks.has('rupe') ? 'rupe' : ks.has('speciale') ? 'boom' : ks.has('cade') ? 'abbatti' : sv ? (sv.s === 'tiro' && imp ? 'colpo' : sv.s) : ks.has('colpo') ? 'colpo' : 'passo'); if (ks.has('rupe')) scossa = 8; if (ks.has('speciale')) scossa = 8; if (ks.has('colpo')) scossa = Math.max(scossa, ks.has('cade') ? 5 : 3); }; imp ? setTimeout(fai, imp*1000) : fai(); }
   for (const e of evs) if (e.k === 'cade' && e.chi === 'nem'){ const c = evs.find(x => x.k === 'colpo' && x.a === e.id && x.da); if (c && S.dif.some(q => q.id === c.da)) reagisci(c.da, 'evviva', .8, imp + .12); } // chi abbatte un nemico saltella con la stella
   { const k = evs.filter(e => e.k === 'cade' && e.chi === 'nem').length; if (k){ uccisiT += k; const N = evs.find(e => e.k === 'cade' && e.chi === 'nem').nodo; if (uccisiT >= 2) testo(N, ['', '', 'DOPPIO!', 'TRIPLO!', 'QUADRUPLO!'][uccisiT] || 'INARRESTABILE!', '#ffd84a', -62, true); } }
   for (const e of evs) if (e.k === 'colpo' && e.a !== 'porta') scintille(e.nodo, ['#ffffff','#f8d048','#ffe9a8'], 8);
@@ -6962,13 +6966,13 @@ function festaVittoria(){ if (S && S.esito === 'vinto') S.dif.forEach((d, i) => 
 function applica(e){ // aggiorna la copia che si vede durante l'animazione
   const suona = n => SUONI.suona(n);
   if (e.k === 'passo'){ const x = V.nem.find(q => q.id === e.id); if (x) x.nodo = e.a; }
-  else if (e.k === 'colpo'){ if (e.da) ULT_DA = e.da; suona(e.a === 'porta' ? 'allarme' : 'colpo'); fermoColpo(.06); if (e.a === 'porta'){ scossa = 6; } if (e.a === 'porta') V.porta = Math.max(0, V.porta - e.danno); else { const u = [...V.dif, ...V.nem, ...V.bar].find(q => q.id === e.a); if (u) u.hp -= e.danno; } testo(e.nodo, e.a === 'porta' ? 'Porta −' + e.danno : '−' + e.danno, '#ff6a4a'); { const N = NODI[e.nodo]; if (N && !riduci) fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:0}); scintille(e.nodo, ['#ffffff','#ff9a7a'], 8); } }
+  else if (e.k === 'colpo'){ if (e.da) ULT_DA = e.da; suona(e.a === 'porta' ? 'vita' : 'colpo'); SUONI.vibra(e.a === 'porta' ? [50, 40, 80] : 18); fermoColpo(.06); if (e.a === 'porta'){ scossa = 6; } if (e.a === 'porta') V.porta = Math.max(0, V.porta - e.danno); else { const u = [...V.dif, ...V.nem, ...V.bar].find(q => q.id === e.a); if (u) u.hp -= e.danno; } testo(e.nodo, e.a === 'porta' ? 'Porta −' + e.danno : '−' + e.danno, '#ff6a4a'); { const N = NODI[e.nodo]; if (N && !riduci) fx.push({k:'ring', e:N.e, n:N.n, z:N.z, t:0}); scintille(e.nodo, ['#ffffff','#ff9a7a'], 8); } }
   else if (e.k === 'cade'){ effettoCaduta(e);
     if (e.chi === 'nem' && ULT_DA && V.dif.some(q => q.id === ULT_DA)) reagisci(ULT_DA, 'evviva', .8, .1);
     if (e.chi === 'dif'){ for (const q of V.dif) if (q.id !== e.id && NODI[q.nodo] && gdist(q.nodo, e.nodo) <= 2) reagisci(q.id, 'paura', .9); if (ULT_DA && V.nem.some(q => q.id === ULT_DA)) reagisci(ULT_DA, 'evviva', .7, .1); }
-    suona('cade'); V.dif = V.dif.filter(q => q.id !== e.id); V.nem = V.nem.filter(q => q.id !== e.id); V.bar = V.bar.filter(q => q.id !== e.id); scintille(e.nodo, e.chi === 'dif' ? ['#e04830','#f8d048'] : ['#c8a060','#5c3818']); }
+    suona(e.chi === 'dif' ? 'perdi' : 'abbatti'); SUONI.vibra(e.chi === 'dif' ? [70, 50, 70] : 30); V.dif = V.dif.filter(q => q.id !== e.id); V.nem = V.nem.filter(q => q.id !== e.id); V.bar = V.bar.filter(q => q.id !== e.id); scintille(e.nodo, e.chi === 'dif' ? ['#e04830','#f8d048'] : ['#c8a060','#5c3818']); }
   else if (e.k === 'cura'){ suona('cura'); const u = V.dif.find(q => q.id === e.id); if (u) u.hp++; testo(e.nodo, '+1', '#7ee070'); }
-  else if (e.k === 'arriva'){ const boss = e.x.tipo === 'nero' || e.x.tipo === 'mammone'; suona(boss ? 'boss' : 'arriva'); V.nem.push(clona(e.x)); testo(e.x.nodo, 'Arriva!', '#f8b8a8', -16); if (boss){ scossa = 10; V.dif.forEach(q => reagisci(q.id, 'paura', 1.2, .3)); const nero = e.x.tipo === 'nero'; EPICO.capo(nero ? SPR.cavaliere_nero : SPR.gatto_mammone, nero ? 'Il Cavaliere Nero' : 'Il Gatto Mammone', TIPI[e.x.tipo].corto, nero ? '#ff4d4d' : '#ff9a3a', nero ? '#3a0a0a' : '#4a2200'); } }
+  else if (e.k === 'arriva'){ const boss = e.x.tipo === 'nero' || e.x.tipo === 'mammone'; suona(boss ? 'boss' : 'arriva'); if (boss) SUONI.vibra([120, 60, 120]); V.nem.push(clona(e.x)); testo(e.x.nodo, 'Arriva!', '#f8b8a8', -16); if (boss){ scossa = 10; V.dif.forEach(q => reagisci(q.id, 'paura', 1.2, .3)); const nero = e.x.tipo === 'nero'; EPICO.capo(nero ? SPR.cavaliere_nero : SPR.gatto_mammone, nero ? 'Il Cavaliere Nero' : 'Il Gatto Mammone', TIPI[e.x.tipo].corto, nero ? '#ff4d4d' : '#ff9a3a', nero ? '#3a0a0a' : '#4a2200'); } }
   else if (e.k === 'bloccato'){} // ingresso occupato: il nemico aspetta (niente scritta, era solo confusione)
   else if (e.k === 'boom'){ suona('boom'); scossa = 7; testo(e.nodo, 'BOOM!', '#ff9a4a', -16); scintille(e.nodo, ['#ff9a4a','#f8d048','#4a4a58']); }
   else if (e.k === 'masso'){ suona('boom'); scossa = 9; testo(e.nodo, 'Masso!', '#d8c8a8', -16); for (const n of [e.nodo, ...ADJ[e.nodo]]) scintille(n, ['#a8a090','#d8c8a8','#4a4a58']); }
@@ -7806,7 +7810,7 @@ function obiettivi(){ const L = (!SFIDA && !M.evento && !RUN && OBI[M.num]) || [
 function stelle(){ return [true, ...obiettivi().map(o => o.ok())]; }
 function fine(){
   if (!S || ovAperto) return;
-  if (!S.suonato){ S.suonato = true; SUONI.ferma(); SUONI.suona((S.fase ? esitoMio() : S.esito === 'vinto') ? 'vinto' : 'perso'); }
+  if (!S.suonato){ S.suonato = true; SUONI.ferma(); SUONI.suona((S.fase ? esitoMio() : S.esito === 'vinto') ? 'vinto' : 'perso'); SUONI.vibra((S.fase ? esitoMio() : S.esito === 'vinto') ? [40, 60, 40, 60, 120] : [200]); }
   if (S.fase){ fineOnline(); return; } // le partite online non contano per Incarichi e imprese
   if (!S.registrato){ S.registrato = true; registraPartita(S); salvaAbitudini(S); try { RITORNO.partita(RUN ? 'assedio' : SFIDA ? 'sfida' : M.evento ? 'evento' : 'missione', S.esito === 'vinto', RUN ? {tappa: RUN.tappa} : {m: M.num, stelle: S.esito === 'vinto' ? stelle().filter(Boolean).length : 0}); } catch(e){} }
   if (!S.bottinoFatto && !S.fase){ S.bottinoFatto = true; bottino(S.esito === 'vinto'); }
