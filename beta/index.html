@@ -1277,7 +1277,7 @@ img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;
 @media (max-height:640px){ .cr-arena .logo{font-size:clamp(32px,10vw,44px)!important} .cr-arena{gap:8px} }
 /* ===== animazioni di transizione ===== */
 .tr-velo{position:fixed;inset:0;z-index:100010;background:radial-gradient(circle at 50% 45%,#2f54d6,#141f52 70%);display:grid;place-items:center;pointer-events:all;clip-path:circle(0px at 50% 50%)}
-.tr-velo.stend{clip-path:none;background:linear-gradient(180deg,#a82a1e 0%,#d8402f 18%,#d8402f 82%,#b3301f 100%)!important;transform:translateY(-112%);bottom:28px;box-shadow:inset 26px 0 0 -16px #ffd03a,inset -26px 0 0 -16px #ffd03a}
+.tr-velo.stend{clip-path:none;background:linear-gradient(180deg,#a82a1e 0%,#d8402f 18%,#d8402f 82%,#b3301f 100%)!important;transform:translateY(-112%);bottom:28px;box-shadow:inset 26px 0 0 -16px #ffd03a,inset -26px 0 0 -16px #ffd03a,0 -30vh 0 #a82a1e} /* l'ombra rossa sopra copre il bordo alto quando lo stendardo rimbalza: prima si vedeva un pezzo di gioco */
 .tr-velo.stend::before{content:'';position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(135deg,#b3301f 50%,transparent 50%) 0 0/28px 28px repeat-x,linear-gradient(225deg,#b3301f 50%,transparent 50%) 0 0/28px 28px repeat-x;filter:drop-shadow(0 4px 0 #141433)}
 .tr-velo.stend::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,transparent 3px 22px);pointer-events:none}
 .tr-velo.stend .st-logo{width:min(80vw,360px);margin:0 auto 10px;opacity:0;transform:scale(.7);will-change:transform,opacity}
@@ -1313,7 +1313,7 @@ img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;
 @keyframes pgLogo{from{opacity:0;transform:translateY(-26px) scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
 .cr-top{animation:crTop .45s ease-out both}
 .cr.fermo .cr-top,.cr.fermo .cr-nav{animation:none!important} /* tornando sulla stessa pagina la barra non rientra di nuovo */
-.cr.quieto .cr-top,.cr.quieto .cr-nav,.cr.quieto .cr-pg > *,.cr.quieto .logo{animation:none!important}
+.cr.quieto .cr-top,.cr.quieto .cr-nav,.cr.quieto .logo{animation:none!important}
 .cr-nav{animation:crNav .45s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes crTop{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
 @keyframes crNav{from{transform:translateY(100%)}to{transform:none}}
@@ -2991,6 +2991,14 @@ body:has(#tbOv:not([hidden])) #pcTasti,body:has(#cqOv:not([hidden])) #pcTasti{di
 #cqOv:not(.scelta) .dlg.box{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
 #cqOv .dlg .dlgfoot.fisso{background:linear-gradient(180deg,rgba(20,24,69,0) 0,#141845 14px)!important;z-index:2;flex-direction:column}
 @media (max-height:620px){ #cqOv:not(.scelta){padding-top:8px;padding-bottom:8px} }
+/* lo scuro dietro le finestre della Conquista sfuma invece di cambiare di colpo (prima: velo leggero -> velo pesante a scatto) */
+#cqOv,#cqOv.scelta{background:none!important}
+#cqOv::before,#cqOv::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;transition:opacity .35s ease}
+#cqOv::before{background:rgba(14,22,70,.55);animation:cqVelo .3s ease backwards}
+#cqOv::after{background:linear-gradient(180deg,rgba(14,22,70,0) 30%,rgba(14,22,70,.35));opacity:0}
+#cqOv.scelta::before{opacity:0}#cqOv.scelta::after{opacity:1}
+@media (min-width:860px) and (min-aspect-ratio:1/1), (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){#cqOv::after{background:linear-gradient(90deg,rgba(14,22,70,.35),rgba(14,22,70,0) 45%)}}
+@keyframes cqVelo{from{opacity:0}}
 @media (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){ body:has(#cq:not([hidden])) #coach.sopra{top:112px} }
 #asChip small{font-size:10.5px;letter-spacing:.5px;display:block;line-height:1;opacity:.85}
 
@@ -5556,6 +5564,9 @@ function mostraMenu(pannello){
       // se il dito tocca le pagine mentre stanno ancora scorrendo da sole, comanda il dito
       for (const evn of ['touchstart', 'pointerdown', 'wheel']) pag.addEventListener(evn, () => { if (tgt >= 0 || auto){ tgt = -1; auto = false; } }, {passive:true});
       const R0 = RIENTRO; RIENTRO = null; let quieto = !!R0; if (R0){ const cr = c.querySelector('.cr'); if (cr) cr.classList.add('quieto'); }
+      /* rientro dopo uno scrigno: le animazioni d'entrata delle schede saltano subito alla fine (prima ripartivano e sembrava che la pagina si ricaricasse) */
+      const finisciEntrate = () => { if (!R0) return; c.querySelectorAll('.cr-pg *').forEach(e => { try { e.getAnimations().forEach(a => { const t = a.effect && a.effect.getComputedTiming(); if (t && t.iterations !== Infinity) a.finish(); }); } catch(_){} }); };
+      finisciEntrate(); if (R0){ requestAnimationFrame(finisciEntrate); setTimeout(finisciEntrate, 120); setTimeout(finisciEntrate, 400); }
       let k0 = 'gioca'; try { k0 = sessionStorage.getItem('ds-tab') || 'gioca'; } catch(e){} requestAnimationFrame(() => { vai(R0 ? R0.tab : k0, false); if (R0){ const pg = pgs.find(s => s.dataset.tab === R0.tab); if (pg) pg.scrollTop = R0.top; requestAnimationFrame(() => { if (pg) pg.scrollTop = R0.top; quieto = false; setTimeout(() => { const cr = c.querySelector('.cr'); if (cr){ cr.classList.add('fermo'); cr.classList.remove('quieto'); } }, 300); }); } });
       { const bt = c.querySelector('#crTorri'); if (bt){ const T = leggiTorri(); for (const k of ['vedetta','piazza','logge','nido','milizia','campanile']){ const x = T[k] || {liv:1, copie:0}, d = document.createElement('div'); d.className = 'cr-dif cr-tor'; d.style.setProperty('--rc', ['#6b7280','#3d8bfd','#a855f7'][{vedetta:0,piazza:0,logge:0,nido:1,milizia:1,campanile:2}[k]]);
           d.innerHTML = `<span class="cr-di"></span><b>${{vedetta:'Balestra',piazza:'Braciere',logge:'Castagneto',nido:'Falco',milizia:'Soldati',campanile:'Campana'}[k]}</b><small>liv. ${x.liv}${x.liv < 5 ? ' · ' + (x.copie || 0) + '/' + (x.liv + 1) : ' MAX'}</small>`; try { d.querySelector('.cr-di').append(iconaTorre(k, 40)); } catch(e){} bt.append(d); } } }
@@ -6954,8 +6965,8 @@ function tocca(cx, cy){
     if (d){ const costr = !!TIPI[d.tipo].costruisce, ok = new Set();
       if (!costr || modoC) bersagli(S, d).forEach(b => ok.add(b.nodo)); if (!costr || !modoC) mossePer(S, d).filter(m => m.k !== 'scambio' || modoS).forEach(m => ok.add(m.nodo));
       const v = cand.find(c => ok.has(c[0]) && c[1] < cand[0][1] + 14); if (v) cand = [v]; } }
-  // troppi personaggi vicini? ingrandisco lì invece di indovinare
-  if (cand.length > 1 && cand[1][1] - cand[0][1] < 9 && occ(S, cand[0][0]) && occ(S, cand[1][0]) && sc < fitS*2.6){ zoomA(1.8, cx, cy); suggerisci('Ingrandito: tocca di nuovo'); render(); return; }
+  /* due personaggi vicini: niente zoom automatico (dava fastidio). Prendo il più vicino; se è quello già scelto, ritoccando passo all'altro */
+  if (cand.length > 1 && cand[1][1] - cand[0][1] < 9 && sel){ const o0 = occ(S, cand[0][0]), o1 = occ(S, cand[1][0]); if (o0 && o1 && o0.k === sel.k && o0.u.id === sel.id) cand = [cand[1], cand[0]]; }
   const nodo = cand.length ? cand[0][0] : undefined;
   if (piazza && S.turno === 1){ const f = S.dif.find(d => d.id === piazza.id);
     if (f && postoFalcoOk(nodo)){ f.nodo = nodo; piazza = null; sel = null; SUONI.suona('costruisci'); testo(nodo, 'Qui!', '#ffd03a', -16); aggiornaAnteprima(); render(); return; }
