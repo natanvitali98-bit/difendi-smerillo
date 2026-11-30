@@ -10053,7 +10053,7 @@ function dlgMercato(g, scelta){ const F = S.fz[S.io], G = S.fz[g], v = amic(S.io
   o.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; let d = sc.d === a ? RIS.filter(x => x !== a).sort((x, y) => F[y] - F[x])[0] : sc.d; suona('tocco'); dlgMercato(g, {a, d, fatto:null}); });
   o.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { suona('tocco'); dlgMercato(g, {a:sc.a, d:b.dataset.d, fatto:null}); });
   o.querySelector('#cqSc').onclick = () => { if ((S.scambi || 0) >= 4 || F[sc.d] < n || G[sc.a] < r) return; F[sc.d] -= n; G[sc.d] += n; F[sc.a] += r; G[sc.a] -= r; S.scambi = (S.scambi || 0) + 1; setAmic(S.io, g, amic(S.io, g) + 2); suona('moneta'); salva(); aggiornaUI(); stat('scambi'); dlgMercato(g, {a:sc.a, d:sc.d, fatto:{n, r, a:sc.a, d:sc.d}}); }; }
-function toast(t){ const x = el('cqToast'); x.textContent = t; x.className = 'cq-toast on'; try { evitaCoach(x); } catch(e){} clearTimeout(toast.tm); toast.tm = setTimeout(() => { x.className = 'cq-toast'; }, 1800); }
+function toast(t){ const x = el('cqToast'); x.textContent = t; x.className = 'cq-toast on'; try { evitaCoach(x); [200, 500, 900].forEach(ms => setTimeout(() => { if (x.classList.contains('on')) evitaCoach(x); }, ms)); } catch(e){} /* la guida può spostarsi subito dopo: ricontrollo */ clearTimeout(toast.tm); toast.tm = setTimeout(() => { x.className = 'cq-toast'; }, 1800); }
 // ===== il resoconto della stagione: una sola finestra con cosa è successo e cosa devi decidere =====
 let ULTIMO_REP = '';
 function altriInBreve(altri, tag){ const per = {}; for (const e of altri) if (FZ[e.f] && e.t !== 'opera') (per[e.f] = per[e.f] || []).push(e);
@@ -10084,7 +10084,6 @@ function cartaRichiesta(r){ if (!r || !S.fz[r.f] || !S.fz[r.f].vivo || (r.contro
 function cartaEvento(){ const E = S.evento; if (!E) return null; const D = EVENTI[E.k]; if (!D || (D.prepara && Object.values(E.d).some(v => v == null)) || (E.d.g && !S.fz[E.d.g].vivo) || (E.d.t && S.terre[E.d.t].own !== S.io)){ S.evento = null; return null; }
   const sc = D.scelte(E.d); return {ic:D.ic, kick:'Evento', tit:D.tit, testo:D.testo(E.d), scelte: sc.map(([t, ok, fn]) => [t, ok, () => { const r = fn(); S.eventi.push(E.k); S.evento = null; return r; }])}; }
 function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePartita(); return; }
-  if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; try { cambioStagione(); } catch(e){} } /* il cartello della stagione passa in alto mentre si apre il resoconto: nessuna attesa */
   const mie = ev.filter(e => !e.muto || e.t === 'att' || e.t === 'ribelle'), entrate = rendita(S.io), dc = prodCibo(S.io, S.turno) - mangia(S.io), q = (S.turno - 1) % 4;
   const tag = f => `<span class="cq-ntag" style="--c:${FZ[f].col}">${FZ[f].corto}</span>`;
   const contro = mie.filter(e => e.t === 'att' && e.contro === S.io), gruppi = {};
@@ -10101,11 +10100,11 @@ function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePar
       h += gruppi[f].map(e => `<div class="cq-nrow ${e.ok ? 'ko' : 'ok'}"><span>${TERRE[e.a] ? TERRE[e.a].nome : ''}</span><b>${e.ok ? 'Persa' : 'Difesa'}</b></div>`).join('') + '</div>'; }
     h += '</div>'; }
   if (io.length) h += `<div class="cq-nsez"><div class="cq-nh">${ico('bandiera', 2)} Il tuo borgo</div>${io.map(e => `<div class="cq-nmsg ${e.t === 'cresce' || e.t === 'autdif' ? 'ok' : e.t === 'neve' || e.t === 'nebbia' || e.t === 'carattere' || e.t === 'autonoma' || (e.t === 'autatt' && e.vs !== S.io) ? 'info' : 'ko'}">${e.testo}</div>`).join('')}</div>`;
-  if (altri.length) h += `<div class="cq-nsez"><div class="cq-nh">${ico('mappa', 2)} Gli altri borghi</div><div class="cq-nbs">${altriInBreve(altri, tag)}</div></div>`;
+  if (altri.length) h += `<details class="cq-nsez cq-ndet"><summary class="cq-nh">${ico('mappa', 2)} Gli altri borghi <small class="cq-ndn">${altri.length === 1 ? '1 fatto' : altri.length + ' fatti'} · tocca per leggere</small></summary><div class="cq-nbs">${altriInBreve(altri, tag)}</div></details>`; /* chiuso: una cosa alla volta, lo apri se vuoi */
   if (!h) h = `<div class="cq-nmsg info">Una stagione tranquilla: nessuno ha attaccato.</div>`;
   ULTIMO_REP = `<span class="kicker">${ico('pergamena', 2)} ${stagione(S.turno)}</span><h2>Cosa è successo</h2><div class="cq-nbody">${h}</div>`;
   const nota = q === 2 ? 'In autunno le castagne danno più cibo.' : q === 3 ? 'In inverno si raccoglie poco cibo.' : '';
-  const D = []; if (!S.mp){ while (S.proposte.length){ const c = cartaProposta(S.proposte.shift()); if (c) D.push(c); } while ((S.richieste || []).length){ const c = cartaRichiesta(S.richieste.shift()); if (c) D.push(c); } const ce = cartaEvento(); if (ce) D.push(ce); salva(); }
+  const D = []; if (!S.mp && !CG){ /* durante la guida niente proposte da decidere: arrivano dopo, una cosa alla volta */ while (S.proposte.length){ const c = cartaProposta(S.proposte.shift()); if (c) D.push(c); } while ((S.richieste || []).length){ const c = cartaRichiesta(S.richieste.shift()); if (c) D.push(c); } const ce = cartaEvento(); if (ce) D.push(ce); salva(); }
   const dec = D.length ? `<div class="cq-nsez cq-decs"><div class="cq-nh">${ico('pergamena', 2)} Da decidere <span class="cq-nconto"><i class="warn" id="cqDecN">${D.length}</i></span></div>${D.map((c, i) => `<div class="cq-dec" data-i="${i}"><span class="cq-deck">${ico(c.ic, 2)} ${c.kick}</span><b class="cq-dect">${c.tit}</b><p>${c.testo}</p><div class="cq-decb">${c.scelte.map(([t], j) => `<button type="button" class="big mini ${j ? 'alt' : ''}" data-dc="${i}|${j}">${t}</button>`).join('')}</div></div>`).join('')}</div>` : '';
   const o = ov(`<div class="dlg box cq-dlg cq-notizie"><span class="kicker">${ico('pergamena', 2)} ${stagione(S.turno)}</span><h2>Resoconto della stagione</h2>
     <div class="cq-nbody">${S.turno === TREGUA() + 1 ? `<p class="cq-warn">La tregua è finita: da ora i borghi si possono attaccare.</p>` : ''}${S.veloce && S.turno > VEL.stag - 4 && S.turno <= VEL.stag ? `<p class="cq-warn">${S.turno === VEL.stag ? 'Ultima stagione!' : 'Mancano ' + (VEL.stag - S.turno + 1) + ' stagioni alla fine.'} Ora vince ${FZ[classifica()[0]].corto} con ${punti(classifica()[0])} punti.</p>` : ''}${h}${dec}</div>
@@ -10123,7 +10122,7 @@ function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePar
   // le scelte da fare si vedono subito: la finestra scorre fin lì, e il pulsante grigio ci riporta
   const vaiScelta = () => { const c = o.querySelector('.cq-dec:not(.fatto)'); if (c) c.scrollIntoView({behavior:'smooth', block:'center'}); };
   if (resta()) setTimeout(vaiScelta, 700); const ft = ok.parentElement; if (ft) ft.addEventListener('click', () => { if (ok.disabled) vaiScelta(); });
-  ok.onclick = () => { if (resta()) return; chiudiOv(); if (S.mp && !mpAttesa()) proposte(); const dc = prodCibo(S.io, S.turno + 1) - mangia(S.io); if (dc < 0 && !ovAperto()) toast(`Attenzione: il cibo cala di ${-dc} a stagione`); pannello(); if (!S.mp && !CG) try { RITORNO.dopoStagione(); } catch(e){} }; aggiornaUI(); } // con la guida ancora aperta non ti chiedo di uscire
+  ok.onclick = () => { if (resta()) return; chiudiOv(); if (S.mp && !mpAttesa()) proposte(); let stag = false; if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; stag = true; try { cambioStagione(); } catch(e){} } /* prima il resoconto, poi il cartello della nuova stagione: non più tutto insieme */ const dc = prodCibo(S.io, S.turno + 1) - mangia(S.io); if (dc < 0) setTimeout(() => { if (!ovAperto()) toast(`Attenzione: il cibo cala di ${-dc} a stagione`); }, stag ? 1950 : 0); pannello(); if (!S.mp && !CG) try { RITORNO.dopoStagione(); } catch(e){} }; aggiornaUI(); } // con la guida ancora aperta non ti chiedo di uscire
 function rivediStagione(){ if (!ULTIMO_REP) return; const o = ov(`<div class="dlg box cq-dlg cq-notizie">${ULTIMO_REP}<button class="big" id="cqOk">Chiudi</button></div>`); o.querySelector('#cqOk').onclick = chiudiOv; }
 function proposte(){ let p; if (S.mp){ const i = S.proposte.findIndex(x => !x.per || x.per === S.io); p = i >= 0 ? S.proposte.splice(i, 1)[0] : null; } else p = S.proposte.shift(); salva(); if (typeof p === 'string') p = {f:p, tipo:'all'}; const f = p && p.f;
   if (!p){ richieste(); return; }
@@ -10339,13 +10338,13 @@ function passoCG(){ if (!CG || !S) return; if (!attivo){ COACH.nascondi(); CG.vi
   if (CG.vista === CG.k) return; CG.vista = CG.k;
   const pausa = () => !attivo || ovAperto() || !!GIOCA || !!SCELTA || !!modo;
   const P = [
-    {t:'🏰 <b>Tocca qui</b>', s:'', dove: () => puntoTerra(S.io)},
-    {t:'<b>Arruola</b>', s:'', dove: () => { const b = el('cqRec'); return b && b.offsetWidth && sel === S.io ? b : puntoTerra(S.io); }},
-    {t:'<b>Tocca qui</b>', s:'', dove: () => puntoTerra(CG && CG.terra)},
+    {t:'🏰 <b>Tocca qui</b>', s:'È il tuo borgo', dove: () => puntoTerra(S.io)},
+    {t:'<b>Arruola</b>', s:'Più soldati per attaccare', dove: () => { const b = el('cqRec'); return b && b.offsetWidth && sel === S.io ? b : puntoTerra(S.io); }},
+    {t:'<b>Tocca qui</b>', s:'Una terra vicina da prendere', dove: () => puntoTerra(CG && CG.terra)},
     {t:'⚔️ <b>Attacca!</b>', s:'', dove: () => { const b = el('cqAtt'); return b && b.offsetWidth ? b : puntoTerra(CG && CG.terra); }},
-    {t:'<b>Fine stagione</b>', s:'', dove: () => el('cqFine')},
-    {t:'<b>Monete · cibo · legna</b>', s:'', dove: () => el('cqRis'), btn:'▸', next: () => { if (CG){ CG.k = 6; CG.vista = -1; passoCG(); } }},
-    {t:'💡 <b>= aiuto</b>', s:'', dove: () => el('cqCosa'), btn:'👍', next: fineCG}];
+    {t:'<b>Fine stagione</b>', s:'Poi muovono gli altri borghi', dove: () => el('cqFine')},
+    {t:'<b>Le tue risorse</b>', s:'Ogni stagione arrivano monete, cibo e legna. Toccale per vendere e scambiare.', dove: () => el('cqRis'), btn:'Ho capito ▸', next: () => { if (CG){ CG.k = 6; CG.vista = -1; passoCG(); } }},
+    {t:'💡 <b>= aiuto</b>', s:'Non sai cosa fare? Ti indica una mossa.', dove: () => el('cqCosa'), btn:'Ho capito 👍', next: fineCG}];
   const x = P[CG.k]; if (!x){ fineCG(); return; }
   if (CG.k === 0) vaiA(S.io);
   COACH.mostra({solo: true, saltaT: '✕', passo: CG.k + 1, tot: P.length, testo: x.t, sotto: x.s, dove: x.dove, pausa, su: true, bottone: x.btn || null, ok: x.next || fineCG, salta: x.btn ? null : fineCG}); }
@@ -11074,7 +11073,7 @@ const COACH = window.COACH = (() => {
       const vic = !!(cfg.solo && b); box.classList.toggle('vicino', vic);
       // se il punto da toccare è un bottone, bastano anello e mano: la nuvoletta finiva sopra le scritte vicine (Leggi, titoli, tasti)
       const fuori = !!(b && (b.x < 4 || b.y < 4 || b.x > innerWidth - 4 || b.y > innerHeight - 4));   // il punto è fuori dallo schermo: niente nuvoletta che indica il vuoto
-      box.style.visibility = (vic && b.el) || (vic && fuori) ? 'hidden' : '';
+      box.style.visibility = (vic && b.el && !cfg.bottone) || (vic && fuori) ? 'hidden' : ''; /* se il passo spiega qualcosa (ha il tasto ▸) la nuvoletta si vede anche sopra un pulsante */
       if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; const ora = performance.now(); if (!posiziona.lt || ora - posiziona.lt > 300){ posiziona.lt = ora; let lim = innerHeight - 80; /* la nuvoletta non va sopra la scheda e i tasti in basso (misurato 3 volte al secondo, non a ogni fotogramma) */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #tbAiuto, #cqPan, .cq-bar')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 8); } posiziona.lim = lim; } const lim = posiziona.lim; let y = b.y + b.h/2 + 40; if (y + bh > lim) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
         /* important: anche da piccola (mini) la nuvoletta resta attaccata alla mano, non scappa in fondo allo schermo */ box.style.setProperty('left', Math.max(8, Math.min(innerWidth - bw - 8, b.x - bw/2)) + 'px', 'important'); box.style.setProperty('top', y + 'px', 'important'); box.style.setProperty('bottom', 'auto', 'important'); }
       else { box.style.removeProperty('left'); box.style.removeProperty('top'); box.style.removeProperty('bottom'); } } }
@@ -11610,6 +11609,8 @@ html.pcbig #cqStagFx{zoom:var(--pcz,1)}
 .cq-nconta b{display:inline-block;animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes cqConta{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 .cq-vola{position:fixed;left:0;top:0;z-index:100005;pointer-events:none;image-rendering:pixelated}
+.cq-ndet > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cq-ndet > summary::-webkit-details-marker{display:none}.cq-ndet > summary::after{content:'▸';margin-left:auto;opacity:.7;transition:transform .2s}.cq-ndet[open] > summary::after{transform:rotate(90deg)}.cq-ndn{font-weight:600;opacity:.75;font-size:12px}.cq-ndet:not([open]) .cq-nbs{display:none}
+#coach.solo .co-s{max-width:290px;margin:4px auto 0;font-size:14.5px;line-height:1.3;white-space:normal;color:#3a3a5a} /* la riga di spiegazione sotto le 2 parole della guida */
 .cq-merc{position:relative}.cq-merc > *,.cq-dlg > .big,.cq-dlg > .cq-adb,.cq-dlg > button{flex-shrink:0} /* il tasto Scambia veniva schiacciato */.cq-xx{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:3px solid #141433;background:#fff;color:#141433;font:900 16px/1 system-ui;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}.cq-xx::after{content:'';position:absolute;inset:-6px;border-radius:50%}
 .cq-merc .cq-adb .cq-mfin{animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @media (max-width:620px){ #cqStagFx{top:calc(6px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
