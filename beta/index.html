@@ -2845,6 +2845,27 @@ body:has(#tb.tb-pan:not([hidden])) #pcTasti{visibility:hidden}
 .cq-adip{display:block;text-align:left;border-left:3px solid #6aa8ff;padding-left:8px;margin-top:6px}.cq-adb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}.cq-adb .big{width:100%;font-size:14px}.cq-adip small{display:block;opacity:.85}
 .cq-map{flex-wrap:wrap}
 
+#natFin{position:fixed;inset:0;z-index:100050;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 16px calc(18px + env(safe-area-inset-bottom));background:radial-gradient(120% 80% at 50% 30%,#3b3f8f 0%,#1d1f4a 60%,#0e0f26 100%);animation:nfIn .45s ease-out;overflow:hidden}
+#natFin.via{animation:nfOut .45s ease-in forwards}
+@keyframes nfIn{from{opacity:0}to{opacity:1}} @keyframes nfOut{to{opacity:0}}
+#natFin .nf-cielo{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff8,transparent),radial-gradient(2px 2px at 78% 12%,#fff9,transparent),radial-gradient(2px 2px at 40% 30%,#fff6,transparent),radial-gradient(2px 2px at 88% 42%,#fff7,transparent),radial-gradient(2px 2px at 22% 48%,#fff5,transparent),radial-gradient(3px 3px at 62% 22%,#ffe9a8,transparent);opacity:.9}
+#natFin .nf-scena{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;width:100%;min-height:0;padding-bottom:6px}
+#natFin .nf-io{width:min(170px,34vh);height:auto;image-rendering:pixelated;position:relative;z-index:2;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35));animation:nfSalta .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes nfSalta{from{transform:translateY(60px) scale(.6);opacity:0}}
+#natFin .nf-om{position:absolute;bottom:0;left:50%;width:min(150px,30vh);height:16px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:1}
+#natFin .nf-fumetto{position:relative;width:min(560px,100%);background:#fff;color:#141433;border:3px solid #141433;border-radius:20px;box-shadow:0 6px 0 #141433;padding:14px 16px 10px;cursor:pointer;z-index:3}
+#natFin .nf-fumetto::before{content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);border:14px solid transparent;border-bottom-color:#141433;border-top:0}
+#natFin .nf-fumetto::after{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);border:11px solid transparent;border-bottom-color:#fff;border-top:0}
+#natFin .nf-chi{display:block;font-family:var(--f-big);font-weight:400;font-size:18px;color:#e8422f;margin-bottom:4px}#natFin .nf-chi small{font-family:var(--f-body);font-size:12px;color:#6a6a8a;font-weight:700;margin-left:4px}
+#natFin .nf-txt{font-size:17px;line-height:1.45;min-height:3.2em}
+#natFin .nf-rec{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 2px}#natFin .nf-fumetto:has(.nf-rec:not([hidden])) .nf-txt{min-height:0}
+#natFin .nf-r{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center;background:#f2f2fa;border:2px solid #141433;border-radius:12px;padding:5px 8px;font-size:12.5px;line-height:1.15;animation:nfR .35s cubic-bezier(.3,1.5,.5,1) both}
+#natFin .nf-r > :first-child{grid-row:1 / span 2}#natFin .nf-r span{color:#4a4a6a;font-weight:700}#natFin .nf-r b{font-family:var(--f-big);font-weight:400;font-size:17px}
+@keyframes nfR{from{transform:translateX(-20px);opacity:0}}
+#natFin .nf-giu{display:flex;align-items:center;justify-content:space-between;margin-top:8px}#natFin .nf-pag{font-size:12px;font-weight:700;color:#8a8aa8}
+#natFin .nf-av{font-family:var(--f-big);font-size:17px;background:#ffd23f;color:#141433;border:3px solid #141433;border-radius:12px;padding:6px 14px;box-shadow:0 3px 0 #141433;opacity:.55;transition:opacity .2s}#natFin .nf-av.pronto{opacity:1;animation:nfPulse 1.2s ease-in-out infinite}
+@keyframes nfPulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion: reduce){#natFin .nf-av.pronto,#natFin .nf-io,#natFin .nf-r{animation:none}}
 .pr-sfida{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:3px solid #141433;border-radius:18px;background:linear-gradient(135deg,#ff8a3d,#e8422f);color:#fff;font:inherit;text-align:left;box-shadow:0 5px 0 #141433;cursor:pointer;position:relative;overflow:hidden}
 .pr-sfida::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-100%);animation:psLuce 3.2s ease-in-out infinite}
 @keyframes psLuce{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
@@ -5783,6 +5804,7 @@ const SUONI = (() => {
     apri:   t => { rumore(t, .35, .25, 1800); [523, 784, 1047].forEach((f, i) => nota(f, t + .05 + i*.07, .3, 'triangle', .07)); },
     leggenda:t => { rumore(t, .5, .3, 1200); [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => nota(f, t + i*.07, .4, 'square', .055)); nota(131, t, .8, 'sawtooth', .05); },
     esce:   t => nota(300, t, .18, 'triangle', .06, 900),
+    voce:   t => nota(300 + Math.random()*160, t, .035, 'square', .018),
     abbatti:t => { rumore(t, .12, .16, 2200); nota(392, t, .07, 'square', .055); nota(587, t + .06, .07, 'square', .055); nota(784, t + .12, .14, 'square', .05); }, /* nemico abbattuto: piccola fanfara che sale */
     perdi:  t => { nota(440, t, .18, 'triangle', .07, 330); nota(330, t + .16, .3, 'triangle', .06, 196); rumore(t, .2, .12, 500); }, /* tuo soldato caduto: due note che scendono */
     vita:   t => { nota(200, t, .22, 'sawtooth', .06, 120); rumore(t, .18, .18, 700); }, /* il nemico colpisce il posto da difendere */
@@ -7838,6 +7860,7 @@ function fine(){
     ${am ? `<p class="sfres ${vinto && pt > (+am.p || 0) ? 'ok' : ''}">${vinto && pt > (+am.p || 0) ? `⚔️ Hai battuto ${escH(am.n || 'il tuo amico')}! (${pt} contro ${+am.p || 0})` : `⚔️ ${escH(am.n || 'Il tuo amico')} ha fatto ${+am.p || 0} punti. Riprova a batterlo!`}</p>` : ''}
     ${S.trovata ? `<p class="incok fort">${ico('trifoglio')} Trovata fortunata: <b>${S.trovata}</b></p>` : ''}${S.serie >= 2 ? `<p class="incok serie">🔥 <b>${S.serie} vittorie di fila</b>: la fortuna cresce!</p>` : ''}
     ${S.incFatti && S.incFatti.length ? `<p class="incok">📜 Incarico fatto: <b>${S.incFatti.join(', ')}</b></p>` : ''}
+    ${!dopo && vinto && MI === MISSIONI.length - 1 && !RUN && !SFIDA && !M.evento && !SFIDA_AMICO ? `<button class="big" id="tbNat">${(() => { try { return localStorage.getItem('difendi-smerillo-finale') === '1'; } catch(e){ return false; } })() ? 'Rivedi il saluto di Natan' : 'Avanti'} ${ico('play')}</button>` : ''}
     ${dopo ? `<button class="big" id="tbNext">Missione ${dopo.num} ${ico('play')}</button>` : `<button class="big" id="tbAgain">Riprova ${ico('play')}</button>`}
     <div class="rigabtn">${dopo ? `<button class="big alt mini" id="tbAgain">Riprova</button>` : ''}${vinto ? `<button class="big alt mini" id="tbShare">⚔️ Sfida un amico</button>` : ''}<button class="big alt mini" id="tbScegli">Missioni</button><button class="big alt mini" id="tbDifF">Difensori</button><button class="big alt mini" id="tbMenuF">🏠 Menu</button></div><p class="fz" id="tbShTxt"></p></div>`);
   if (vinto){ EPICO.coriandoli(n >= 3 ? 160 : 90); [0,1,2].forEach(k => setTimeout(() => { if (k < n) SUONI.suona('stella' + k); const st = o.querySelectorAll('.stelle > *')[k]; if (st){ st.classList.add('boom'); } if (k === 2 && n >= 3){ const d = o.querySelector('.dlg'); d && d.classList.add('scuoti'); } }, 350 + k*260)); }
@@ -7849,6 +7872,7 @@ function fine(){
   o.querySelector('#tbAgain').onclick = () => { chiudiOv(); avvia(false); };
   o.querySelector('#tbScegli').onclick = () => { chiudiOv(); scelta(); };
   const nx = o.querySelector('#tbNext'); if (nx) nx.onclick = () => { chiudiOv(); prepara(MI + 1); };
+  const nt = o.querySelector('#tbNat'); if (nt){ nt.onclick = () => { finaleNatan(); }; const ag = o.querySelector('#tbAgain'); if (ag && ag.classList.contains('big') && !ag.classList.contains('alt')) ag.classList.add('alt'); }
   const sh = o.querySelector('#tbShare'); if (sh) sh.onclick = async () => {
     let nome = ''; try { nome = localStorage.getItem(NOMEKEY) || ''; } catch(e){}
     const cod = btoa(unescape(encodeURIComponent(JSON.stringify({m:M.num, s:n, t:turni, p:pt, n:nome.slice(0, 16)})))), link = location.href.split('#')[0] + '#sfida=' + encodeURIComponent(cod);
@@ -7856,6 +7880,48 @@ function fine(){
     try { if (navigator.share){ await navigator.share({text:t}); return; } await navigator.clipboard.writeText(t); o.querySelector('#tbShTxt').textContent = 'Copiato! Incollalo in chat ai tuoi amici.'; }
     catch(e){ o.querySelector('#tbShTxt').textContent = t; } };
 }
+// ===== il saluto di Natan quando finisci l'ultima missione =====
+const NAT_PAL = {k:'#1e1c24', C:'#d2d2cc', c:'#a9a9a3', L:'#ececE6', e:'#e8bf98', E:'#c9966f', h:'#2b211c', H:'#45362d', w:'#f4f4ee', m:'#7a3b34', S:'#cfcfcb', s:'#a6a6a2', T:'#e3e3df', J:'#a8c3db', j:'#7d98b3', D:'#3a3a46', o:'#101014'};
+const NAT_ROWS = ["......kkkkkkkk......", ".....kLLLCCCCCk.....", "....kLCCCCCCCCCk....", "....kCCCCCCCCCCCk...", "...kkcccccccccccck..", "....khhcccccccchhk..", "....kheeeeeeeeeehk..", "....keeHHeeeeHHeek..", "....keeeoeeeeoeeek..", "....keeeeeEEeeeeek..", "....kheeeeEEeeeehko.", "....kheeHHHHHHeehk..", "....khhhhhkkhhhhhk..", ".....khhhhHHhhhhk...", "......kkhhhhhhkk....", "........keeeek......", "......kkTSssSTkk....", "....kkSSSSsSSSSSkk..", "...kSSSSSSSSSSSSSSk.", "...kSSSSSSSSSSSSSSk.", "...kSsSSSSSSSSSSsSk.", "...kSskSSSSSSSSksSk.", "...kSskSSSSSSSSksSk.", "...kSskSSSSSSSSksSk.", "...kSskSSSSSSSSksSk.", "...kSSkSSSSSSSSkSSk.", "...kSSSkkSSSSkkSSSk.", "....kssskeeeeksssk..", ".....kJJkeEEekJJk...", ".....kJJJkeekJJJk...", ".....kJJJjJJjJJJk...", ".....kJJJjJJjJJJk...", ".....kJJJjk.kjJJk...", ".....kJJJk...kJJk...", ".....kJJJk...kJJk...", ".....kJJJk...kJJk...", ".....kjJJk...kJjk...", "....kDDDDk...kDDDk..", "....kkkkkk...kkkkk.."];
+function natFrame(bocca, occhi){ const r = NAT_ROWS.slice(); if (bocca) r[12] = "....khhhhemmehhhhk.."; if (!occhi) r[8] = "....keeEEeeeeEEeek.."; const c = document.createElement('canvas'); c.width = 20; c.height = r.length; const g = c.getContext('2d');
+  r.forEach((row, y) => { for (let x = 0; x < row.length; x++){ const col = NAT_PAL[row[x]]; if (col){ g.fillStyle = col; g.fillRect(x, y, 1, 1); } } }); return c; }
+window.finaleNatan = finaleNatan;
+/* anteprima del saluto: indirizzo del gioco con #finale in fondo (non conta tra chi ha visto il finale) */
+setTimeout(() => { if (/^#finale$/.test(location.hash)){ const prova = () => { if (document.getElementById('caricamento') && !document.getElementById('caricamento').classList.contains('via') && getComputedStyle(document.getElementById('caricamento')).display !== 'none'){ setTimeout(prova, 500); return; } finaleNatan(() => { try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} }, true); }; setTimeout(prova, 1200); } }, 0);
+function finaleNatan(poi, anteprima){ if (document.getElementById('natFin')) return; if (!anteprima) try { localStorage.setItem('difendi-smerillo-finale', '1'); } catch(e){}
+  const esc2 = t => String(t).replace(/[<>&"]/g, c => ({'<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;'}[c]));
+  let nome = ''; try { nome = mioNome(); } catch(e){} if (!nome || nome === 'Amico') nome = ''; const N = nome ? esc2(nome) : '';
+  const rec = leggiRec(), d = leggiInc(), T = d.tot || {}, vinte = MISSIONI.filter(m => rec['m' + m.num]).length, stelleT = MISSIONI.reduce((a, m) => a + ((rec['m' + m.num] || {}).stelle || 0), 0);
+  const voci = [[ico('stella', 2), 'Missioni vinte', vinte + ' di ' + MISSIONI.length], [ico('stella', 2), 'Stelle', stelleT + ' di ' + MISSIONI.length*3], [ico('spade', 2), 'Nemici abbattuti', T.k || 0], [ico('martello', 2), 'Barricate costruite', T.bar || 0], [ico('attenzione', 2), 'Giù dalla rupe', T.rupe || 0]];
+  if (T['k:nero']) voci.push([ico('coppa', 2), 'Cavaliere Nero sconfitto', T['k:nero'] === 1 ? '1 volta' : T['k:nero'] + ' volte']);
+  if (T.rt_ond) voci.push([ico('torre', 2), 'Ondate respinte', T.rt_ond]); if (T.cq_terre) voci.push([ico('bandiera', 2), 'Terre conquistate', T.cq_terre]);
+  let posto = null; /* quante persone hanno visto il finale: lo chiede al server, se non risponde la frase cambia */
+  const chiedi = (async () => { try { let an = null; try { an = anteprima ? 'anteprima' : localStorage.getItem('difendi-smerillo-anon'); } catch(e){} if (!an) return; const r = await fetch(SBURL + 'ds_finale', {method:'POST', headers:{apikey:SBKEY, Authorization:'Bearer ' + SBKEY, 'Content-Type':'application/json'}, body: JSON.stringify({p_anon: an, p_nome: nome || null})}); if (r.ok){ const j = await r.json(); if (j && j.n) posto = j.n; } } catch(e){} })();
+  const PAG = [
+    {t: 'Ciao! Non pensavo che avresti finito il gioco.'},
+    {t: 'Guarda cosa hai fatto:', recap: true},
+    {t: 'Spero che questa avventura ti sia piaciuta: ci ho messo tanto impegno e spero davvero che ne sia valsa la pena.'},
+    {t: () => `Un gioco di questo genere per Smerillo si vede da poche parti. L’ho fatto per scopi turistici e sono felice che tu${N ? ', <b>' + N + '</b>,' : ''} sia arrivato fino a questo punto: come puoi vedere, Smerillo non è solo un borgo, ma è un portale che ti apre nuovi modi per vederlo.`},
+    {t: () => `Lo so, lo so: questo discorso lo farò solo a 2 o 3 persone, ma per il momento queste sono le uniche che hanno visto questo finale e tu sei una di loro. ${posto ? `Complimenti, sei la persona <b>numero ${posto}</b>!` : 'Complimenti!'}`, attendi: true},
+    {t: () => `Ora ti devo lasciare, perché ho altri progetti da preparare per questo posto magnifico. Rimani aggiornato!<br>Buon divertimento${N ? ', <b>' + N + '</b>' : ''}.`, fine: true},
+  ];
+  const ov = document.createElement('div'); ov.id = 'natFin'; ov.innerHTML = `<div class="nf-cielo"></div><div class="nf-scena"><canvas class="nf-io" width="20" height="39" aria-label="Natan, che ha fatto il gioco"></canvas><div class="nf-om"></div></div>
+    <div class="nf-fumetto"><b class="nf-chi">Natan <small>ha fatto questo gioco</small></b><div class="nf-txt" aria-live="polite"></div><div class="nf-rec" hidden></div><div class="nf-giu"><span class="nf-pag"></span><button type="button" class="nf-av">Avanti ▸</button></div></div>`;
+  document.body.append(ov); try { SUONI.ferma(); } catch(e){} try { SUONI.musica && SUONI.musica('menu'); } catch(e){}
+  const cv = ov.querySelector('.nf-io'), g = cv.getContext('2d'), FR = {a: natFrame(false, true), b: natFrame(true, true), c: natFrame(false, false)}, txt = ov.querySelector('.nf-txt'), recEl = ov.querySelector('.nf-rec'), av = ov.querySelector('.nf-av'), pagEl = ov.querySelector('.nf-pag');
+  let parla = false, k = -1, timer = 0, vivo = true, t0 = performance.now();
+  const disegna = now => { if (!vivo) return; const t = (now - t0)/1000, chiudi = (t % 3.4) > 3.25, aperta = parla && Math.floor(t*8) % 2 === 0; g.clearRect(0, 0, 20, 39); g.drawImage(chiudi ? FR.c : aperta ? FR.b : FR.a, 0, 0); cv.style.transform = `translateY(${Math.round(Math.sin(t*2.2)*3)}px)`; requestAnimationFrame(disegna); };
+  requestAnimationFrame(disegna);
+  const scrivi = html => { clearInterval(timer); const tmp = document.createElement('div'); tmp.innerHTML = html; const piano = tmp.textContent; let i = 0; parla = true; txt.innerHTML = ''; av.classList.remove('pronto');
+    timer = setInterval(() => { i += 2; if (i >= piano.length){ clearInterval(timer); txt.innerHTML = html; parla = false; av.classList.add('pronto'); return; } txt.textContent = piano.slice(0, i); if (i % 6 === 0) try { SUONI.suona('voce'); } catch(e){} }, 28); txt._fine = () => { clearInterval(timer); txt.innerHTML = html; parla = false; av.classList.add('pronto'); }; };
+  const vai = async () => { if (parla && txt._fine){ txt._fine(); return; } k++; if (k >= PAG.length){ chiudiTutto(); return; } const P = PAG[k];
+    if (P.attendi) await Promise.race([chiedi, new Promise(r => setTimeout(r, 2500))]);
+    recEl.hidden = !P.recap; if (P.recap){ recEl.innerHTML = voci.map((v, i) => `<div class="nf-r" style="animation-delay:${.15 + i*.12}s">${v[0]}<span>${v[1]}</span><b>${v[2]}</b></div>`).join(''); }
+    pagEl.textContent = (k + 1) + ' / ' + PAG.length; av.innerHTML = P.fine ? 'Grazie Natan! ♥' : 'Avanti ▸'; scrivi(typeof P.t === 'function' ? P.t() : P.t); try { SUONI.suona(k ? 'flip' : 'banner'); } catch(e){}
+    if (P.fine){ try { EPICO.coriandoli(140); } catch(e){} ov.classList.add('festa'); } };
+  const chiudiTutto = () => { vivo = false; clearInterval(timer); ov.classList.add('via'); try { SUONI.suona('tocco'); } catch(e){} setTimeout(() => { ov.remove(); if (poi) poi(); }, 450); };
+  av.onclick = e => { e.stopPropagation(); vai(); }; ov.querySelector('.nf-fumetto').onclick = () => vai();
+  setTimeout(vai, 700); }
 // la bottega: le monete si guadagnano abbattendo i nemici (1, catapulta 2, Cavaliere Nero 4)
 const OFFERTE = [
   {id:'legno', nome:'Legname', desc:'+1 barricata da costruire', costo:2, ok:S => true, fa:S => { S.legname++; }},
