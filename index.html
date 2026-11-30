@@ -749,7 +749,8 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
   #pcTasti.cl{width:clamp(300px, 25vw, 360px)!important}
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1), (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){
-  #stage > #cards.overlay,#stage > #end.overlay{position:fixed;inset:0;z-index:40;justify-content:center;align-items:center;padding:16px;background:rgba(10,16,52,.55)}
+  #stage > #cards.overlay,#stage > #end.overlay,#stage > #pausa.overlay{position:fixed;inset:0;z-index:40;justify-content:center;align-items:center;padding:16px;background:rgba(10,16,52,.55)}
+  #stage > #pausa.overlay > .dlg{margin:auto;width:min(440px,100%)} /* PC: la pausa al centro dello schermo, non attaccata in basso a sinistra */
   #stage > #cards.overlay > .dlg,#stage > #end.overlay > .dlg{margin:auto;width:min(600px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
   #app #bar > *{min-width:0}
 }
@@ -1638,6 +1639,7 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 .cq-az .big:only-child,.cq-az .big:last-child:nth-child(odd){grid-column:1 / -1}
 /* telefono: scheda più bassa, così si vede più mappa. Tre pulsanti stanno su una riga sola (prima Sposta andava da solo sotto) */
 .cq-az:has(> .big:nth-child(3):last-child){grid-template-columns:1fr 1fr 1fr}.cq-az:has(> .big:nth-child(3):last-child) > .big{grid-column:auto;font-size:15px;padding:6px 4px;gap:4px}
+@media (max-width:700px) and (orientation:portrait){ #cqPan .fd-ric{display:none} #cqPan .cq-ed > span.z{display:none} /* telefono: niente targa e niente contatori a zero nella scheda */ }
 @media (max-width:700px) and (orientation:portrait){ #cqPan{max-height:34vh;padding:8px 10px;gap:6px} #cqPan .cq-ph small{font-size:12.5px;line-height:1.3} .cq-az .big{min-height:44px} }
 .cq-nota{margin:0;font-size:13px;color:var(--grigio);grid-column:1 / -1;line-height:1.35}
 .cq-warn{margin:0;padding:8px 10px;border-radius:12px;background:#ffe8e3;border:2px solid #ff4d4d;font-size:14px;color:#7a1d10!important;font-weight:700}
@@ -2843,6 +2845,20 @@ body:has(#tb.tb-pan:not([hidden])) #pcTasti{visibility:hidden}
 .cq-adip{display:block;text-align:left;border-left:3px solid #6aa8ff;padding-left:8px;margin-top:6px}.cq-adb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}.cq-adb .big{width:100%;font-size:14px}.cq-adip small{display:block;opacity:.85}
 .cq-map{flex-wrap:wrap}
 
+.pr-sfida{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:3px solid #141433;border-radius:18px;background:linear-gradient(135deg,#ff8a3d,#e8422f);color:#fff;font:inherit;text-align:left;box-shadow:0 5px 0 #141433;cursor:pointer;position:relative;overflow:hidden}
+.pr-sfida::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-100%);animation:psLuce 3.2s ease-in-out infinite}
+@keyframes psLuce{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.pr-sfida .ps-ic{flex:none;width:52px;height:52px;border-radius:14px;background:#fff;border:3px solid #141433;display:grid;place-items:center}
+.pr-sfida .ps-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pr-sfida .ps-t small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;opacity:.9}
+.pr-sfida .ps-t b{font-family:var(--f-big);font-weight:400;font-size:19px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pr-sfida .ps-t em{font-style:normal;font-size:13px;font-weight:700;color:#ffe9a8}
+.pr-sfida .ps-dx{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pr-sfida .ps-go{font-style:normal;font-family:var(--f-big);font-size:18px;background:#ffd23f;color:#141433;border:3px solid #141433;border-radius:12px;padding:6px 14px;box-shadow:0 3px 0 #141433}
+.pr-sfida .ps-dx small{font-size:11px;font-weight:700;opacity:.9;white-space:nowrap}
+.pr-sfida .ps-st{font-style:normal;font-size:20px;color:#ffd23f;letter-spacing:1px;text-shadow:0 2px 0 #141433}
+.pr-sfida.fatta{background:linear-gradient(135deg,#3f9a5a,#257a44)}.pr-sfida.fatta::after{display:none}
+@media (prefers-reduced-motion: reduce){.pr-sfida::after{animation:none;display:none}}
 .pr-scr{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:3px solid #141433;border-radius:16px;background:linear-gradient(180deg,#ffe27a,#f5b301);color:#141433;font:inherit;box-shadow:0 5px 0 #141433;cursor:pointer;animation:prScr 1.6s ease-in-out infinite}
 .pr-scr span:not(.pr-scri){flex:1;display:flex;flex-direction:column;text-align:left}.pr-scr b{font-size:17px}.pr-scr small{font-size:13px;opacity:.8}
 .pr-scr i{font-style:normal;font-weight:900;background:#141433;color:#ffd03a;border-radius:10px;padding:8px 12px}
@@ -4659,6 +4675,10 @@ window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode ===
   const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
   return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
+  if (document.body.classList.contains('rt-full') && !RTMAP && !ORIZ){ /* PC a tutto schermo: la mappa può stare intera nello schermo, intorno c'è la mappa dei borghi */
+    scale = Math.max(scale, SH/H*1.2); scale = Math.min(scale, 2.6); /* non troppo lontano: il paese resta grande */ const m = 90, hx = SW/2/scale, hy = SH/2/scale, mt = 70/scale, mb = 110/scale;
+    camX = W*scale <= SW - 2*m ? W/2 : Math.max(hx - m/scale, Math.min(W - hx + m/scale, camX)); camY = H*scale <= SH - 180 ? H/2 + (mb - mt)/2 : Math.max(hy - mt - m/scale, Math.min(H - hy + mb + m/scale, camY));
+    ox = SW/2 - camX*scale; oy = SH/2 - camY*scale; return; }
   scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, Math.max(2.6, SW/W, SH/H)); /* prima 4: troppo vicino, quadrettoni sfocati */
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
   const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 170) : 0, pL = 0, pR = 0; // ai lati no: si vedrebbe il bordo scuro
@@ -4668,7 +4688,7 @@ function limita(){
 function fit(){
   const r = $('#stage').getBoundingClientRect(); dpr = Math.min(ORIZ ? 1.5 : 2, window.devicePixelRatio || 1); SW = r.width; SH = r.height; // a tutto schermo sul telefono: un po' meno pixel, più fluido
   cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cv.style.width = r.width+'px'; cv.style.height = r.height+'px';
-  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
+  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); if (document.body.classList.contains('rt-full') && !RTMAP && !ORIZ) scale = Math.min(2.2, Math.max(SH/H*1.45, 1.6)); /* PC a tutto schermo: si vede quasi tutto il paese */ /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
   limita();
 }
 // da dove arrivano i nemici: un cartello rosso grande su ogni ingresso, con quanti ne arrivano.
@@ -4817,6 +4837,15 @@ function disegnaNemico(x, T){
   if (x.hp < x.max){ const w = x.d.boss ? 14 : 8, p = Math.max(0, x.hp/x.max), X = Math.round(sx - w/2);
     b.fillStyle = '#202028'; b.fillRect(X-1, top-2, w+2, 3); b.fillStyle = p > .5 ? '#58c838' : p > .25 ? '#f8d048' : '#e04830'; b.fillRect(X, top-1, Math.max(1, Math.round(w*p)), 1); }
 }
+// PC largo: la mappa dei borghi (quella di Conquista) intorno al paese del tempo reale, con un buco sfumato dove si gioca
+let BORGHI_BG = null, BORGHI_NO = 0;
+function anelloMondo(){ if (BORGHI_BG) return BORGHI_BG; if (RTMAP || MOD || innerWidth < 1000 || !matchMedia('(pointer:fine)').matches) return null; const ora = performance.now(); if (ora - BORGHI_NO < 800) return null; BORGHI_NO = ora;
+  let BD = null, PS = null; try { CQ.preparaMondo(); if (!CQ.mondo()) return null; BD = CQ.bordo(); PS = CQ.scene.smerillo; } catch(e){ return null; } if (!BD || !PS) return null;
+  const M = 760, c = document.createElement('canvas'); c.width = W + 2*M; c.height = H + 2*M; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(BD, -(PS.x + BD._mg - M), -(PS.y + BD._mg - M));
+  const im = g.getImageData(M, M, W, H), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
+  const rum = (x, y, S2) => { const X = x/S2, Y = y/S2, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hs(x0, y0), b2 = hs(x0 + 1, y0), cc = hs(x0, y0 + 1), d = hs(x0 + 1, y0 + 1); return a + (b2 - a)*u + (cc - a)*v + (a - b2 - cc + d)*u*v; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const dist = Math.min(x, y, W - 1 - x, H - 1 - y), o = (y*W + x)*4 + 3; if (dist > 92){ D[o] = 0; continue; } const n = rum(x, y, 26)*.65 + rum(x + 99, y + 57, 9)*.35, lim = 14 + n*58, k = Math.max(0, Math.min(1, (dist - lim + 12)/24)); D[o] = Math.round(D[o]*(1 - k)); }
+  g.putImageData(im, M, M); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,16,12,.24)'; g.fillRect(0, 0, c.width, c.height); c._m = M; BORGHI_BG = c; return c; }
 function draw(T){
   if (!scena) scena = creaScena();
   b.drawImage(RTMAP ? RTMAP.scena : scena, 0, 0);
@@ -4907,6 +4936,7 @@ function draw(T){
   ctx.imageSmoothingEnabled = false;
   const tre = S && S.shake > 0 && !riduci && !S.attesaCarta && !S.pausa && !S.fine ? S.shake : 0, /* a gioco fermo (scelta del dono, pausa, fine) lo schermo non trema */ dx = (Math.random()-.5)*tre*2, dy = (Math.random()-.5)*tre*2;
   ctx.drawImage(buf, Math.round((ox+dx)*dpr), Math.round((oy+dy)*dpr), Math.round(W*scale*dpr), Math.round(H*scale*dpr));
+  { const A = anelloMondo(); if (A) ctx.drawImage(A, Math.round((ox + dx - A._m*scale)*dpr), Math.round((oy + dy - A._m*scale)*dpr), Math.round(A.width*scale*dpr), Math.round(A.height*scale*dpr)); } /* PC: intorno al paese la mappa vera dei borghi, non il vuoto */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if (S && S.miss === 2 && !MOD){ ctx.fillStyle = 'rgba(14,22,70,.32)'; ctx.fillRect(0, 0, SW, SH); } // di notte
   if (S && !MOD && !S.fine) ingressiNemici(T);
@@ -5025,8 +5055,9 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
 let COACH_RT = '';
 // negozio a tendina: chiuso di solito, così la mappa si vede tutta
 let NEG = false;
-const DOCK_MQ = '(min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1)';
-function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false; try { d = matchMedia(DOCK_MQ).matches; } catch(e){}
+const DOCK_MQ = '(min-width:1200px) and (min-height:560px) and (pointer:fine) and (min-aspect-ratio:1/1)'; const FULL_MQ = '(min-width:1000px) and (min-height:520px) and (pointer:fine) and (min-aspect-ratio:1/1)';
+function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false, full = false; try { d = matchMedia(DOCK_MQ).matches; full = matchMedia(FULL_MQ).matches; } catch(e){}
+  /* PC: mappa a tutto schermo, comandi che galleggiano sopra */ const eraFull = document.body.classList.contains('rt-full'); document.body.classList.toggle('rt-full', full); if (full) d = true; if (full !== eraFull){ primo = true; requestAnimationFrame(() => { try { fit(); } catch(e){} }); }
   document.body.classList.toggle('rt-dock', d); if (d && ng.parentElement !== app) app.insertBefore(ng, $('#bar')); else if (!d && ng.parentElement !== st) st.appendChild(ng); }
 addEventListener('resize', () => { try { if (S) ui(); else dockNegozio(); } catch(e){} });
 function aggiornaNegozio(){ const ok = !!S && !MOD && !S.fine;
@@ -5418,7 +5449,10 @@ function mostraMenu(pannello){
       <header class="cr-top"><div id="hmProf"></div><button type="button" class="cr-res" id="crStel" aria-label="Stelle delle missioni: ${tot}">${TB.ico('stella', 2)} <b>${tot}</b></button><button type="button" class="cr-res" id="crTal" aria-label="Talismani: ${nTal}">${TB.ico('trifoglio', 2)} <b>${nTal}</b></button><button class="cr-ing" id="crSnd" aria-label="Musica e suoni">${TB.ico(SUONI.muto ? 'muto' : 'suono', 2)}</button><button class="cr-ing" data-p="altro" aria-label="Altro: salvataggio e impostazioni">${TB.ico('altro', 2)}</button></header>
       ${tester() ? `<button type="button" class="hm-tester" id="tTest">🧪 Pass di prova attivo · tocca per tornare ai tuoi progressi</button>` : ''}
       <div class="cr-pagine" id="crPag">
-        <section class="cr-pg" data-tab="premi">${scrigniAttesa().length ? `<button type="button" class="pr-scr" id="prScr"><span class="pr-scri"></span><span><b>${scrigniAttesa().length === 1 ? "Hai 1 scrigno da aprire" : "Hai " + scrigniAttesa().length + " scrigni da aprire"}</b><small>${SCRIGNI_N[scrigniAttesa()[0].tipo]} · ${scrigniAttesa()[0].da}</small></span><i>Apri</i></button>` : ""}<h2 class="cr-h">Premi</h2>
+        <section class="cr-pg" data-tab="premi">${(() => { /* la Sfida del giorno in cima: è il motivo per tornare ogni giorno */ const sf = TB.riepilogo().sfida; if (!sf || !sf.m) return ''; let ult = null; try { ult = JSON.parse(localStorage.getItem('difendi-smerillo-sfida')); } catch(e){}
+            const viva = ult && (ult.giorno === sf.giorno || ult.giorno === sf.giorno - 1) ? (ult.serie || 0) : 0, fat = !!sf.fatta, st = fat ? (sf.fatta.stelle || 0) : 0;
+            const serieTxt = viva ? `🔥 ${viva} ${viva === 1 ? 'giorno' : 'giorni'} di fila${fat ? '' : ' · non perderla!'}` : '🔥 Inizia la serie oggi';
+            return `<button type="button" class="pr-sfida${fat ? ' fatta' : ''}" id="prSfida"><span class="ps-ic">${TB.ico('calendario', 3)}</span><span class="ps-t"><small>${fat ? 'Sfida fatta oggi' : 'Sfida del giorno'}</small><b>${fat ? 'Torna domani!' : 'Missione ' + sf.m.num + ': ' + sf.m.titolo}</b><em>${serieTxt}</em></span><span class="ps-dx">${fat ? `<i class="ps-st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i><small>Nuova tra <span class="ps-tm">--:--</span></small>` : `<i class="ps-go">Gioca</i><small>Premio: scrigno</small>`}</span></button>`; })()}${scrigniAttesa().length ? `<button type="button" class="pr-scr" id="prScr"><span class="pr-scri"></span><span><b>${scrigniAttesa().length === 1 ? "Hai 1 scrigno da aprire" : "Hai " + scrigniAttesa().length + " scrigni da aprire"}</b><small>${SCRIGNI_N[scrigniAttesa()[0].tipo]} · ${scrigniAttesa()[0].da}</small></span><i>Apri</i></button>` : ""}<h2 class="cr-h">Premi</h2>
           <div class="pr-ruota ${rp ? 'pronta' : ''}" id="prRuota">
             <div class="pr-rh"><b>Ruota della fortuna</b><small id="prRsub">${rp ? 'Un giro gratis oggi!' : 'Di nuovo tra <span id="prTimer">--:--</span>'}</small></div>
             <div class="pr-rbox"><div class="rt-freccia"></div><div class="rt-ruota" id="prW" style="transform:rotate(${window.RUOTA_A || 0}deg);background:conic-gradient(${TB.RUOTA.map((x, k, A) => `${x.col} ${k*360/A.length}deg ${(k+1)*360/A.length}deg`).join(',')})">${TB.RUOTA.map((x, k, A) => { const a = (k + .5)*360/A.length; return `<span class="rt-ic" style="transform:rotate(${a}deg) translateY(-60px)">${TB.ico(x.ic, 2)}</span>`; }).join('')}<span class="rt-centro">${TB.ico('trifoglio', 2)}</span></div></div>
@@ -5617,6 +5651,8 @@ function mostraMenu(pannello){
   const tin = c.querySelector('#tInc'); if (tin) tin.onclick = () => TB.apriSopra('incarichi');
   const tru = c.querySelector('#tRuota'); if (tru) tru.onclick = () => TB.apriSopra('ruota');
   const tsf = c.querySelector('#tSfida'); if (tsf) tsf.onclick = (ev) => transizione(ev, () => { t.hidden = true; TB.apri('sfida'); });
+  const psf = c.querySelector('#prSfida'); if (psf){ psf.onclick = (ev) => { if (psf.classList.contains('fatta')){ try { SUONI.suona('tocco'); } catch(e){} return; } transizione(ev, () => { t.hidden = true; TB.apri('sfida'); }); };
+    const tm2 = psf.querySelector('.ps-tm'); if (tm2){ const agg = () => { if (!document.body.contains(tm2)) return clearInterval(iv); const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); const q = Math.max(0, Math.floor((m - d)/1000)); tm2.textContent = String(Math.floor(q/3600)).padStart(2, '0') + ':' + String(Math.floor(q/60) % 60).padStart(2, '0'); }, iv = setInterval(agg, 30000); agg(); } }
   const tts = c.querySelector('#tTest'); if (tts) tts.onclick = () => { fineTester(); location.reload(); };
   const tev = c.querySelector('#tEv'); if (tev) tev.onclick = (ev) => transizione(ev, () => { t.hidden = true; TB.apri('evento'); });
   try { RITORNO.menu(pannello, c); } catch(e){ console.error(e); }
@@ -7163,7 +7199,9 @@ function provaFine(salta){ const era = PROVA; PROVA = null; document.body.classL
   if (salta) fineGuida(); else { SUONI.suona('banner'); introMissione('Missione', M.titolo, M.num); } render(); }
 function provaCoach(){ if (!PROVA || !S) return; const P = PROVE[PROVA.k], u = S.dif[0], x = S.nem[0]; let f;
   if (!u){ provaFine(false); return; }
-  if (PROVA.k === 2 && PROVA.turno) f = V || S.turno < 2 ? 'att' : 'ok'; // dopo il turno dei nemici la prova è finita
+  if (PROVA.k < 2 && u.agito) PROVA.fatto = true; /* il colpo giusto resta fatto anche se poi il turno finisce: prima la prova ricominciava all'infinito */
+  if (PROVA.k < 2 && PROVA.fatto) f = 'ok';
+  else if (PROVA.k === 2 && PROVA.turno) f = V || S.turno < 2 ? 'att' : 'ok'; // dopo il turno dei nemici la prova è finita
   else if (!u.agito){ f = sel && sel.id === u.id ? 'az' : 'sel'; if (PROVA.k === 2) modoC = true; }
   else if (PROVA.k === 2 && !PROVA.turno){ PROVA.turno = true; f = 'att'; { const tenta = () => { if (!(PROVA && S && S.prova === 2 && !V)) return; if (ev || ovAperto || !attivo){ setTimeout(tenta, 300); return; } fineTurno(); }; setTimeout(tenta, 900); } } /* se in quel momento c'è la pausa o un'animazione riprova: prima la prova restava bloccata per sempre */
   else f = PROVA.k === 2 && (V || S.turno < 2) ? 'att' : 'ok';
@@ -7747,6 +7785,7 @@ function intro(){
   // se c'è un nemico nuovo, lo presento subito
   const primoNuovo = o.querySelector('.mis-pg.nuovo'); if (primoNuovo) primoNuovo.click();
   o.querySelector('#tbVia').onclick = () => { chiudiOv(); if (prima){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} provaVia(0); return; } usaTalismano(); if (!RUN){ SUONI.suona('banner'); introMissione(M.evento ? 'Castagnata' : SFIDA ? 'Sfida del giorno' : 'Missione', M.titolo, M.evento || SFIDA ? '' : M.num); } };
+  if (prima){ o.style.visibility = 'hidden'; requestAnimationFrame(() => { const v = o.querySelector('#tbVia'); try { if (v) v.click(); } finally { o.style.visibility = ''; } }); } /* la stessa finestra serve dopo (fine missione, scrigni): va rimostrata subito */ /* la prima volta niente cartello da leggere: si parte subito con la mano che indica il soldato (lì se ne andava chi apriva il gioco) */
   const bk = o.querySelector('#misBack'); if (bk) bk.onclick = () => { if (provenienza === 'missioni') scelta(M.evento ? undefined : (M.luogo || 'smerillo')); else esci(); };
   if (primaVolta){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} o.style.visibility = 'hidden'; setTimeout(() => { const v = o.querySelector('#tbVia'); if (v) v.click(); o.style.visibility = ''; }, 0); }
   const bq = o.querySelector('#tbSqC'); if (bq) bq.onclick = () => { chiudiOv(); squadra(MI); };
@@ -9107,7 +9146,7 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
   if (!ter) return;
   stagioneMappa(); creaCicatrici(ter); ctx.drawImage(cC, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.imageSmoothingEnabled = false;
   creaTinta(); ctx.drawImage(cT, cam.x, cam.y, WW*cam.s, WH*cam.s); disegnaNebbia();
-  if (cam.s >= .45){ const et = (txt, x, y) => { const [sx, sy] = aSchermo(x, y); if (sx < -40 || sy < -20 || sx > W + 40 || sy > H + 20) return; ctx.font = '700 11px "Atkinson Hyperlegible", sans-serif'; const w = ctx.measureText(txt).width + 8; ctx.fillStyle = 'rgba(250,250,245,.92)'; rr(sx - w/2, sy - 8, w, 16, 4); ctx.strokeStyle = '#6f7268'; ctx.lineWidth = 1; ctx.strokeRect(sx - w/2 + .5, sy - 7.5, w - 1, 15); ctx.fillStyle = '#2a2e38'; ctx.textAlign = 'center'; ctx.fillText(txt, sx, sy + 4); };
+  if (cam.s >= (W < 700 ? 1.1 : .45)){ /* sul telefono i nomi delle strade solo da vicino: meno scritte sulla mappa */ const et = (txt, x, y) => { const [sx, sy] = aSchermo(x, y); if (sx < -40 || sy < -20 || sx > W + 40 || sy > H + 20) return; ctx.font = '700 11px "Atkinson Hyperlegible", sans-serif'; const w = ctx.measureText(txt).width + 8; ctx.fillStyle = 'rgba(250,250,245,.92)'; rr(sx - w/2, sy - 8, w, 16, 4); ctx.strokeStyle = '#6f7268'; ctx.lineWidth = 1; ctx.strokeRect(sx - w/2 + .5, sy - 7.5, w - 1, 15); ctx.fillStyle = '#2a2e38'; ctx.textAlign = 'center'; ctx.fillText(txt, sx, sy + 4); };
     for (const R of STRADE) if (R.nome){ const m = R.p[Math.floor(R.p.length/2)]; et(R.nome, m[0], m[1]); } et('SP 239 Val di Tenna', 1040, fiumeY(1150) + 26); }
   { const fs = Math.round(Math.max(11, Math.min(17, 14*cam.s + 6))), [fx, fy] = aSchermo(60, fiumeY(60) - 10); ctx.font = `italic 700 ${fs}px "Atkinson Hyperlegible", sans-serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(20,50,110,.9)'; ctx.fillText('Fiume Tenna', fx, fy); }
   const q = Q*cam.s, evid = (t, col, a) => { const B = BORDI[t]; ctx.fillStyle = col; ctx.globalAlpha = a; for (let i = 0; i < B.length; i += 2) ctx.fillRect(cam.x + B[i]*q, cam.y + B[i + 1]*q, Math.max(1, q), Math.max(1, q)); ctx.globalAlpha = 1; };
@@ -9831,12 +9870,12 @@ function pannello(){ const p = el('cqPan'); if (!p || !S) return; if (mpAttesa()
   const T = TERRE[sel], st = S.terre[sel], own = st.own, mio = own === S.io, borgoMio = sel === S.io && eBorgo(sel), F = S.fz[S.io], nm = S.mosse <= 0;
   let h = `<div class="cq-ph"><b><span class="cq-dot" style="background:${own ? FZ[own].col : colAut(S.terre, sel) || '#8c8c9c'}"></span>${T.nome}</b><small>${own ? (mio ? 'Tua' : 'Di ' + FZ[own].nome) : st.aut && RIBELLI() ? (TERRE[sel].fraz ? 'Autonoma: si governa da sola' : 'Ribelle: sta con ' + TERRE[gruppo(S.terre, sel)].nome) + (nomeLega(gruppo(S.terre, sel)).length > 1 ? ' · Lega delle frazioni: ' + nomeLega(gruppo(S.terre, sel)).join(', ') : '') : 'Libera: la tengono i briganti'} · ${nebbia(sel) ? 'soldati: ? (nella nebbia)' : sol(st.sold)} · produce ${prodTerra(sel)}${T.di ? ' · Una delle terre di ' + FZ[T.di].corto + ': quando ne vengono prese ' + ASSEDIO + ', il borgo si può attaccare.' : T.desc ? ' · ' + T.desc : ''}</small></div>`;
   let inf = ''; // le informazioni vanno sotto i pulsanti: sul telefono i pulsanti si vedono sempre
-  if (eBorgo(sel)){ const E = S.fz[own].ed; h += `<div class="cq-ed">${Object.keys(ED).map(k => `<span title="${ED[k].nome}">${ico(ED[k].ic, 2)}<b>${E[k]}</b></span>`).join('')}</div>`; if (S.fz[own].assedio) h += `<p class="cq-warn">Sotto assedio da ${S.fz[own].assedio === 1 ? '1 stagione' : S.fz[own].assedio + ' stagioni'}: ogni stagione perde soldati per la fame, le mura si rovinano e si difende peggio.</p>`; else if (assediato(own)) h += `<p class="cq-warn">Circondato: dalla prossima stagione è sotto assedio.</p>`; }
+  if (eBorgo(sel)){ const E = S.fz[own].ed; h += `<div class="cq-ed">${Object.keys(ED).map(k => `<span title="${ED[k].nome}" class="${E[k] ? '' : 'z'}">${ico(ED[k].ic, 2)}<b>${E[k]}</b></span>`).join('')}</div>`; if (S.fz[own].assedio) h += `<p class="cq-warn">Sotto assedio da ${S.fz[own].assedio === 1 ? '1 stagione' : S.fz[own].assedio + ' stagioni'}: ogni stagione perde soldati per la fame, le mura si rovinano e si difende peggio.</p>`; else if (assediato(own)) h += `<p class="cq-warn">Circondato: dalla prossima stagione è sotto assedio.</p>`; }
   { const sg = CAS && CAS.segni ? CAS.segni.filter(g => g.t === sel) : []; for (const g of sg) inf += `<div class="cq-ric"><img class="cq-sgi" src="${spriteSegno(g.k).toDataURL()}" alt=""><span><b>${SEGNI[g.k]}${g.n > 1 ? ' ×' + g.n : ''}</b><small>${g.txt[0]}</small></span></div>`; }
   inf += schedaFedelta(sel);
   if (sel === 'smerillo') inf += `<div class="cq-ric fd-ric"><img class="cq-sgi" src="${spriteTarga().toDataURL()}" alt=""><span><b>Targa dei Fondatori</b><small>Sulle mura, vicino alla porta: i nomi dei primi 10 a giocare a Conquista.</small></span><button type="button" class="big alt mini" data-targa>Leggi</button></div>`;
   if (st.str) inf += `<div class="cq-rel">${ico(STR[st.str].ic, 2)} <b>${STR[st.str].nome}${STR[st.str].max > 1 ? ' liv. ' + (st.sl || 1) : ''}</b>: ${STR[st.str].desc}</div>`;
-  if ((T.fraz || T.borgo) && own) inf += `<div class="cq-rel">${T.fraz ? LIVF[prosp(sel) - 1] : 'Prosperità ' + prosp(sel) + ' di 3'}${prosp(sel) < 3 ? ` · in pace cresce (${st.cresc || 0}/${CRESCE} stagioni)` : ' · al massimo'}. La guerra la fa calare.</div>`;
+  if ((T.fraz || T.borgo) && own) inf += `<div class="cq-rel">${T.fraz ? LIVF[prosp(sel) - 1] : 'Prosperità ' + prosp(sel) + '/3'}${prosp(sel) < 3 ? ` · sale con la pace (${st.cresc || 0}/${CRESCE})` : ' · al massimo'}</div>`;
   if (own && !mio && notoCar(own)) inf += `<div class="cq-rel">${ico(CARATTERI[S.car[own]].ic, 2)} <b>${CARATTERI[S.car[own]].nome}</b>: ${CARATTERI[S.car[own]].desc}</div>`;
   if (own && !mio) inf += `<div class="cq-rel">Con te: ${barraAmic(amic(S.io, own))}${alleati(S.io, own) ? ' <b class="cq-all">Alleato</b>' : ''}${patto(S.io, own) ? ' <b class="cq-all cq-pat">Patto</b>' : ''}</div>`;
   h += cartaFev(sel);
@@ -11190,7 +11229,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261130075629';
+  const VERSIONE = window.DS_VER = '20261130205519';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
@@ -11666,7 +11705,7 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
 }
 
 /* tempo reale su PC largo: negozio sempre aperto nella colonna a destra (prima era vuota), colonna e comandi più grandi sugli schermi grandi */
-@media (min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1){
+@media (min-width:1200px) and (min-height:560px) and (pointer:fine) and (min-aspect-ratio:1/1){
   body.rt-dock #app{grid-template-rows:auto auto 1fr auto!important;grid-template-areas:"hud hud" "stage info" "stage shop" "stage bar"!important}
   body.rt-dock #app > #negozio{grid-area:shop;position:static!important;align-self:start;animation:none;margin:0;max-height:100%;overflow-y:auto;left:auto!important;right:auto!important;bottom:auto!important;padding:10px 10px 8px!important}
   body.rt-dock #negozio #ngX{display:none!important}
@@ -11678,6 +11717,26 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
   html.pcbig body.rt-dock #app{grid-template-columns:1fr calc(400px * var(--pcz, 1))!important}
   html.pcbig body.rt-dock #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
 }
+/* ===== PC: Difesa in tempo reale a tutto schermo, comandi che galleggiano sopra la mappa ===== */
+@media (min-width:1000px) and (min-height:520px) and (pointer:fine) and (min-aspect-ratio:1/1){
+  body.rt-full #app{display:block!important;position:fixed!important;inset:0!important;padding:0!important;max-width:none!important;margin:0!important}
+  body.rt-full #app > #stage{position:fixed!important;inset:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;width:auto!important;height:auto!important}
+  body.rt-full #app > .hud{position:fixed!important;top:10px;left:50%;transform:translateX(-50%);width:min(820px, calc(100% - 24px));z-index:30;margin:0!important;background:rgba(18,22,58,.82)!important;backdrop-filter:blur(6px);border-radius:18px!important;box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
+  body.rt-full #app > #info{position:fixed!important;top:76px;right:12px;width:300px;max-height:40vh;z-index:30;margin:0!important;border-radius:16px!important;box-shadow:0 6px 18px rgba(0,0,0,.3)!important;background:rgba(255,255,255,.94)!important}
+  body.rt-full #app > #info:has(#infoTxt:empty):has(#infoActs:empty){display:none!important}
+  body.rt-full.rt-dock #app > #negozio{position:fixed!important;left:12px!important;bottom:12px!important;right:auto!important;top:auto!important;transform:none!important;z-index:30;margin:0!important;max-height:none!important;overflow:visible!important;padding:8px 10px 6px!important;border-radius:18px!important;background:rgba(18,22,58,.82)!important;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35)!important;width:auto!important}
+  body.rt-full.rt-dock #negozio .ng-top{display:none!important}
+  body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(6, 104px)!important;gap:8px!important}
+  body.rt-full.rt-dock #negozio #torri .chip{min-height:64px!important;flex-direction:column!important;justify-content:center!important;padding:6px 4px!important}
+  body.rt-full #app > #bar{position:fixed!important;right:12px;bottom:12px;z-index:30;margin:0!important;display:flex!important;gap:8px!important;align-items:stretch}
+  body.rt-full #app > #bar .go{min-width:200px;font-size:20px}
+  body.rt-full #pcTasti,body.rt-full #bShop{display:none!important}
+  body.rt-full #app:has(#stage > :is(#cards,#end,#pausa,#menu):not([hidden])) > :is(#negozio,#bar,#info){display:none!important} /* con una finestra aperta i comandi sopra la mappa spariscono */
+  body.rt-full #stage .zoom{top:auto!important;bottom:100px!important;right:12px!important;left:auto!important}
+  body.rt-full #stage > #menu.overlay{background:rgba(10,16,52,.55)}
+}
+@media (min-width:1000px) and (max-width:1420px) and (pointer:fine) and (min-aspect-ratio:1/1){ body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(6, 98px)!important;gap:6px!important} body.rt-full.rt-dock #negozio #torri .chip{font-size:12px!important;padding:6px 2px!important} body.rt-full.rt-dock #negozio #torri .chip .cn{white-space:nowrap;overflow:visible!important;text-overflow:clip!important;max-width:none!important} body.rt-full #app > #bar .go{min-width:150px;font-size:17px} }
+html.pcbig body.rt-full #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
 </style>
 <script>
 (() => {
