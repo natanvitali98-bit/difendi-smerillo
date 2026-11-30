@@ -8473,7 +8473,7 @@ const missPronte = () => { try { leggiCas(); return CAS ? missDaRitirare() : 0; 
 // la cronaca della partita: i fatti importanti, scritti come in un libro
 function cron(txt, imp = 1){ if (!S || S.sim) return; S.cron = S.cron || []; S.cron.push({t:S.turno, txt, imp}); }
 let S = null, attivo = false, root = null, cv = null, ctx = null, dpr = 1, W = 0, H = 0;
-let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], BAND = [], CLASH = [], ESITO = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
+let TOCCO_ATT = 0; /* un dito sulla mappa: intanto niente lavoro pesante in sottofondo */ let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], BAND = [], CLASH = [], ESITO = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
 const rnd = Math.random;
 const pk = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 const el = id => document.getElementById(id);
@@ -8742,12 +8742,15 @@ function maschera(t, col){ const k = t + col; if (MASK[k]) return MASK[k]; const
   for (let i = 0; i < GW*GH; i++) if (idx[i] === i0){ D[i*4] = r; D[i*4 + 1] = g; D[i*4 + 2] = b; D[i*4 + 3] = 255; } x.putImageData(im, 0, 0); return MASK[k] = c; }
 function creaTinta(){ const ter = VISTA || S.terre, key = IDS.map(t => ter[t].own || colAut(ter, t) || '').join(','); if (key === tintKey && cT) return; tintKey = key;
   if (!cT){ cT = document.createElement('canvas'); cT.width = GW; cT.height = GH; } const c = cT.getContext('2d'), im = c.createImageData(GW, GH), D = im.data;
-  const colI = IDS.map(t => ter[t].own ? HEX(FZ[ter[t].own].col) : colAut(ter, t) ? HEX(colAut(ter, t)) : null);
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const i = y*GW + x, a = idx[i], col = colI[a]; let bordo = false, alt = -1;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; const b = idx[Y*GW + X]; if (b !== a){ bordo = true; alt = b; } }
-    const p = (r, g, b, al) => { D[i*4] = r; D[i*4 + 1] = g; D[i*4 + 2] = b; D[i*4 + 3] = al; };
-    if (bordo){ const stesso = alt >= 0 && ter[IDS[alt]].own === ter[IDS[a]].own && colAut(ter, IDS[alt]) === colAut(ter, IDS[a]); if (col && stesso){ if ((x + y) % 2 === 0) p(col[0], col[1], col[2], 110); } else if (col) p(col[0], col[1], col[2], 255); else if ((x + y) % 2 === 0) p(250, 250, 240, 150); }
-    else if (col) p(col[0], col[1], col[2], 52); }
+  /* veloce: i bordi tra le terre si calcolano una volta sola per mappa, i colori una volta per terra (prima ogni cambio di padrone bloccava il gioco per un attimo) */
+  if (creaTinta.idx !== idx){ const A = new Int32Array(GW*GH).fill(-1); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const i = y*GW + x, a = idx[i]; let alt = -1;
+      if (x + 1 < GW && idx[i + 1] !== a) alt = idx[i + 1]; if (x > 0 && idx[i - 1] !== a) alt = idx[i - 1]; if (y + 1 < GH && idx[i + GW] !== a) alt = idx[i + GW]; if (y > 0 && idx[i - GW] !== a) alt = idx[i - GW]; A[i] = alt; }
+    creaTinta.alt = A; creaTinta.idx = idx; }
+  const A = creaTinta.alt, aut = IDS.map(t => colAut(ter, t) || ''), colI = IDS.map((t, k) => ter[t].own ? HEX(FZ[ter[t].own].col) : aut[k] ? HEX(aut[k]) : null), chi = IDS.map((t, k) => (ter[t].own || '') + '|' + aut[k]);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const i = y*GW + x, a = idx[i], col = colI[a], alt = A[i], o = i*4; let al = 0, r = 0, g = 0, b = 0;
+    if (alt >= 0){ if (col && chi[alt] === chi[a]){ if ((x + y) % 2 === 0){ r = col[0]; g = col[1]; b = col[2]; al = 110; } } else if (col){ r = col[0]; g = col[1]; b = col[2]; al = 255; } else if ((x + y) % 2 === 0){ r = 250; g = 250; b = 240; al = 150; } }
+    else if (col){ r = col[0]; g = col[1]; b = col[2]; al = 52; }
+    if (al){ D[o] = r; D[o + 1] = g; D[o + 2] = b; D[o + 3] = al; } }
   c.putImageData(im, 0, 0); }
 
 // ===== disegno e telecamera =====
@@ -8997,9 +9000,9 @@ const STAG = () => S ? (S.turno - 1) % 4 : 0; // 0 primavera, 1 estate, 2 autunn
 let QV = -1, QP = -1, QT = 0, PRE = null, genPre = null; const STC = {}, GENS = {};
 // prima, una volta sola: luminosità di ogni pixel, la stessa sfocata, e il colore originale
 function* preparaStagioni(){ const src = cB.getContext('2d').getImageData(0, 0, WW, WH).data, N = WW*WH, LM = new Float32Array(N), T1 = new Float32Array(N), LB = new Float32Array(N), RAD = 3;
-  for (let k = 0; k < N; k++){ const i = k*4; LM[k] = (.299*src[i] + .587*src[i + 1] + .114*src[i + 2])/255; } yield;
-  for (let y = 0; y < WH; y++){ let a = 0; const o = y*WW; for (let X = -RAD; X < WW; X++){ if (X + RAD < WW) a += LM[o + X + RAD]; if (X - RAD - 1 >= 0) a -= LM[o + X - RAD - 1]; if (X >= 0) T1[o + X] = a/(2*RAD + 1); } } yield;
-  for (let X = 0; X < WW; X++){ let a = 0; for (let y = -RAD; y < WH; y++){ if (y + RAD < WH) a += T1[(y + RAD)*WW + X]; if (y - RAD - 1 >= 0) a -= T1[(y - RAD - 1)*WW + X]; if (y >= 0) LB[y*WW + X] = a/(2*RAD + 1); } } yield;
+  for (let k = 0; k < N; k++){ const i = k*4; LM[k] = (.299*src[i] + .587*src[i + 1] + .114*src[i + 2])/255; if (k % 160000 === 159999) yield; } yield;
+  for (let y = 0; y < WH; y++){ let a = 0; const o = y*WW; for (let X = -RAD; X < WW; X++){ if (X + RAD < WW) a += LM[o + X + RAD]; if (X - RAD - 1 >= 0) a -= LM[o + X - RAD - 1]; if (X >= 0) T1[o + X] = a/(2*RAD + 1); } if (y % 60 === 59) yield; } yield;
+  for (let X = 0; X < WW; X++){ let a = 0; for (let y = -RAD; y < WH; y++){ if (y + RAD < WH) a += T1[(y + RAD)*WW + X]; if (y - RAD - 1 >= 0) a -= T1[(y - RAD - 1)*WW + X]; if (y >= 0) LB[y*WW + X] = a/(2*RAD + 1); } if (X % 60 === 59) yield; } yield;
   PRE = {src, LM, LB}; genPre = null; }
 // ogni stagione ridipinge la mappa pixel per pixel
 function* generaStagione(q){ const {src, LM, LB} = PRE, c = document.createElement('canvas'); c.width = WW; c.height = WH; const x = c.getContext('2d'), im = x.createImageData(WW, WH), D = im.data;
@@ -9034,10 +9037,10 @@ function* generaStagione(q){ const {src, LM, LB} = PRE, c = document.createEleme
         else if (prato){ const n = vn(X/50 + 9, y/50), ar = n > .58; if (ar){ const st = ((y + X*.15) % 5) < 2 ? .82 : 1; tinta(140, 96, 62, st); } else tinta(150, 146, 78, 1); if (!ar && h < .04){ const p = hashP(X, y + 3); R = p < .5 ? 214 : 186; G = p < .5 ? 118 : 70; B = 40; } }
         else if (acqua){ R = r*.95; G = g*.98; B = b*.95; } }
       D[i] = R; D[i + 1] = G; D[i + 2] = B; D[i + 3] = 255; }
-    if (y % 90 === 89) yield; }
+    if (y % 8 === 7) yield; } /* pezzi piccoli: prima ogni pezzo era 90 righe e sul telefono bloccava il disegno per decine di millisecondi */
   x.putImageData(im, 0, 0); STC[q] = c; delete GENS[q]; if (q === QV) QT = performance.now(); }
 // lavora pochi millesimi a ogni fotogramma: la stagione di adesso, poi già la prossima
-function passoStagioni(q){ if (!cB) return; const t0 = performance.now(); if (!PRE){ if (!genPre) genPre = preparaStagioni(); while (genPre && performance.now() - t0 < 12) genPre.next(); return; }
+function passoStagioni(q){ if (!cB) return; if (CAMT || ANIM.length || CLASH.length || GIOCA || TOCCO_ATT) return; /* le stagioni si preparano solo quando la mappa è ferma: mentre la telecamera si muove o si attacca, niente lavoro in più */ const t0 = performance.now() - 6; if (!PRE){ if (!genPre) genPre = preparaStagioni(); while (genPre && performance.now() - t0 < 12) genPre.next(); return; }
   const da = STC[q] ? (q + 1) % 4 : q; if (STC[da]) return; for (const k in STC) if (+k !== q && +k !== QP && +k !== da) delete STC[k]; // in memoria al massimo 3 stagioni
   if (!GENS[da]) GENS[da] = generaStagione(da); while (GENS[da] && performance.now() - t0 < 12) GENS[da].next(); }
 function stagioneMappa(){ const q = STAG(), x = cam.x, y = cam.y, w = WW*cam.s, h = WH*cam.s; ctx.save();
@@ -9081,7 +9084,14 @@ function meteo(Tm){ const q = STAG(); if (q !== 2 && q !== 3) return; if (matchM
 function fumo(sx, sy, Tm, k, forza){ for (let i = 0; i < 4; i++){ const ph = ((Tm*.5 + i/4 + k*.37) % 1), r = (3 + ph*9)*forza; ctx.globalAlpha = (1 - ph)*.5; ctx.fillStyle = i % 2 ? '#5a5652' : '#7a7470'; ctx.beginPath(); ctx.arc(sx + Math.sin(ph*4 + k)*5*forza, sy - ph*34*forza, r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
 function fumoGuerra(Tm, ter){ if (cam.s < .3) return; for (let k = 0; k < IDS.length; k++){ const t = IDS[k], st = ter[t]; if ((st.bat || 0) < 2.5 && !(S && (st.guerra || 0) >= S.turno - 1 && st.bat)) continue; const T = TERRE[t], [sx, sy] = aSchermo(T.x + 26, T.y + 14); if (sx < -60 || sy < -80 || sx > W + 60 || sy > H + 60) continue; fumo(sx, sy, Tm, k, Math.max(.7, Math.min(1.3, cam.s))); } }
 function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
-  if (CAMT){ const k = Math.min(1, dt*7); if (CAMT.s){ cam.s += (CAMT.s - cam.s)*k; if (CAMT.t){ const T = TERRE[CAMT.t] || CAMT.t; CAMT.x = INS.l + (W - INS.l - INS.r)/2 - T.x*cam.s; CAMT.y = INS.t + (H - INS.t - INS.b)/2 - T.y*cam.s; } } cam.x += (CAMT.x - cam.x)*k; cam.y += (CAMT.y - cam.y)*k; const ox = cam.x, oy = cam.y; limita(); const sOk = !CAMT.s || Math.abs(CAMT.s - cam.s) < .005; if ((Math.hypot(CAMT.x - cam.x, CAMT.y - cam.y) < 2 && sOk) || (ox !== cam.x && oy !== cam.y && sOk)) CAMT = null; }
+  if (CAMT){ /* spostamento della telecamera a tempo fisso, che parte e si ferma morbido (prima rincorreva il punto per secondi e lottava contro i bordi: sembrava che laggasse) */
+    const cxS = INS.l + (W - INS.l - INS.r)/2, cyS = INS.t + (H - INS.t - INS.b)/2;
+    if (!CAMT.t0){ const s0 = cam.s, x0 = cam.x, y0 = cam.y, ts = CAMT.s || s0; let tx = CAMT.x, ty = CAMT.y; if (CAMT.t){ const T = TERRE[CAMT.t] || CAMT.t; tx = cxS - T.x*ts; ty = cyS - T.y*ts; }
+      cam.s = ts; cam.x = tx; cam.y = ty; limita(); const s1 = cam.s, x1 = cam.x, y1 = cam.y; cam.s = s0; cam.x = x0; cam.y = y0;
+      const c0x = (cxS - x0)/s0, c0y = (cyS - y0)/s0, c1x = (cxS - x1)/s1, c1y = (cyS - y1)/s1, dist = Math.hypot((c1x - c0x)*s1, (c1y - c0y)*s1);
+      Object.assign(CAMT, {t0: performance.now(), s0, s1, c0x, c0y, c1x, c1y, d: Math.max(.32, Math.min(.7, .28 + dist/1600 + Math.abs(Math.log(s1/s0))*.35))}); }
+    const q = Math.min(1, (performance.now() - CAMT.t0)/1000/CAMT.d), e = q < .5 ? 4*q*q*q : 1 - Math.pow(-2*q + 2, 3)/2;
+    cam.s = CAMT.s0*Math.pow(CAMT.s1/CAMT.s0, e); const wx = CAMT.c0x + (CAMT.c1x - CAMT.c0x)*e, wy = CAMT.c0y + (CAMT.c1y - CAMT.c0y)*e; cam.x = cxS - wx*cam.s; cam.y = cyS - wy*cam.s; if (q >= 1) CAMT = null; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#1f3a22'; ctx.fillRect(0, 0, W, H); sfondo(); ctx.imageSmoothingEnabled = cam.s < .7;
   ctx.drawImage(cB, cam.x, cam.y, WW*cam.s, WH*cam.s);
   if (S){ const q = STAG(); if (q !== QV){ QT = QV < 0 ? -9e9 : performance.now(); QP = QV; QV = q; } passoStagioni(q); const k = Math.min(1, (performance.now() - QT)/1400), ora = STC[q], prima = QP >= 0 ? STC[QP] : null;
@@ -10425,7 +10435,7 @@ function costruisciDom(){ root = document.createElement('section'); root.id = 'c
     <div id="cqToast" class="cq-toast" aria-live="polite"></div><div class="cq-zoom"><button type="button" id="cqZin" aria-label="Ingrandisci">+</button><button type="button" id="cqZout" aria-label="Rimpicciolisci">−</button></div><button class="cq-centra" id="cqCentra" aria-label="Rivedi tutta la mappa">${ico('centra', 2)}</button>
     <div class="cq-side"><div id="cqPan"></div><nav class="cq-bar"><button class="big alt cq-cosa" id="cqCosa" aria-label="Cosa faccio? Ti indico una mossa buona">${ico('lampadina', 2)}</button><button class="big alt" id="cqDip">${ico('amici', 2)} Diplomazia</button><button class="big" id="cqFine">Fine stagione ${ico('play', 2)}</button></nav></div>
     <section id="cqOv" class="overlay" hidden></section>`;
-  document.body.append(root); cv = el('cqCv'); ctx = cv.getContext('2d'); inputMappa();
+  document.body.append(root); cv = el('cqCv'); ctx = cv.getContext('2d'); inputMappa(); { let tm = 0; root.addEventListener('pointerdown', () => { clearTimeout(tm); TOCCO_ATT = 1; }, {passive: true}); const su = () => { clearTimeout(tm); tm = setTimeout(() => { TOCCO_ATT = 0; }, 350); }; addEventListener('pointerup', su, {passive: true}); addEventListener('pointercancel', su, {passive: true}); root.addEventListener('wheel', () => { TOCCO_ATT = 1; su(); }, {passive: true}); }
   root.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || b.disabled || !root.contains(b)) return; const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height)*2.2, sp = document.createElement('span'); sp.className = 'cq-rip'; sp.style.cssText = `left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px;width:${d}px;height:${d}px`; b.append(sp); setTimeout(() => sp.remove(), 520);
     const bu = document.createElement('div'); bu.className = 'cq-burst'; bu.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`; for (let i = 0; i < 8; i++){ const q = document.createElement('i'), a = i/8*Math.PI*2 + Math.random()*.4, v = 22 + Math.random()*16; q.style.setProperty('--dx', Math.cos(a)*v + 'px'); q.style.setProperty('--dy', Math.sin(a)*v + 'px'); q.style.background = ['#ffd03a', '#ffffff', '#ffe98a'][i % 3]; bu.append(q); } root.append(bu); setTimeout(() => bu.remove(), 560); }, {passive: true});
   el('cqZin').onclick = () => zoomIn(1.3); el('cqZout').onclick = () => zoomIn(1/1.3); el('cqPausa').onclick = pausa; el('cqRis').onclick = () => { if (CG && CG.k <= 4) return; if (CG && CG.k === 5){ CG.k = 6; CG.vista = -1; } dlgMercatoTutto(); }; el('cqDip').onclick = () => { if (CG && CG.k <= 4){ toast('Prima segui il dito: la Diplomazia la vediamo dopo.'); return; } dlgDiplomazia(); }; el('cqCentra').onclick = () => { if (cam.s > fitS*1.15 || !S) centra(); else vaiA(sel || S.io); };
@@ -11065,7 +11075,7 @@ const COACH = window.COACH = (() => {
       // se il punto da toccare è un bottone, bastano anello e mano: la nuvoletta finiva sopra le scritte vicine (Leggi, titoli, tasti)
       const fuori = !!(b && (b.x < 4 || b.y < 4 || b.x > innerWidth - 4 || b.y > innerHeight - 4));   // il punto è fuori dallo schermo: niente nuvoletta che indica il vuoto
       box.style.visibility = (vic && b.el) || (vic && fuori) ? 'hidden' : '';
-      if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; let lim = innerHeight - 80; /* la nuvoletta non va sopra la scheda e i tasti in basso */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #tbAiuto, #cqPan, .cq-bar')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 8); } let y = b.y + b.h/2 + 40; if (y + bh > lim) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
+      if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; const ora = performance.now(); if (!posiziona.lt || ora - posiziona.lt > 300){ posiziona.lt = ora; let lim = innerHeight - 80; /* la nuvoletta non va sopra la scheda e i tasti in basso (misurato 3 volte al secondo, non a ogni fotogramma) */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #tbAiuto, #cqPan, .cq-bar')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 8); } posiziona.lim = lim; } const lim = posiziona.lim; let y = b.y + b.h/2 + 40; if (y + bh > lim) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
         /* important: anche da piccola (mini) la nuvoletta resta attaccata alla mano, non scappa in fondo allo schermo */ box.style.setProperty('left', Math.max(8, Math.min(innerWidth - bw - 8, b.x - bw/2)) + 'px', 'important'); box.style.setProperty('top', y + 'px', 'important'); box.style.setProperty('bottom', 'auto', 'important'); }
       else { box.style.removeProperty('left'); box.style.removeProperty('top'); box.style.removeProperty('bottom'); } } }
   function armaMini(){ clearTimeout(tMini); if (cfg && !cfg.bottone) tMini = setTimeout(() => { if (cfg && !cfg.bottone && box && !box.hidden) box.classList.add('mini'); }, MINI_DOPO + (cfg.sotto ? 1200 : 0)); }
