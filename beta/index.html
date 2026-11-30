@@ -7925,7 +7925,7 @@ function natFrame(bocca, occhi, saluto){ const r = NAT_BASE.map(x => x.split('')
   if (occhi === 'chiusi') put(8, "....keeEEeeeeEEeek....");
   if (occhi === 'felici'){ put(7, "....keeeHeeeeHeeek...."); put(8, "....keekekeekekeek...."); }
   if (saluto){ for (const y of [20, 21, 22, 23, 24]){ const q = r[y].join(''); r[y] = (q.slice(0, 15) + 'SSk' + q.slice(18)).split(''); }
-    put(25, "...kSSkSSSSSSSSSSSk..."); put(26, "...kSSSkkSSSSSSSSSk..."); put(27, "....kssskeeeekssk.....");
+    put(25, "...kSSkSSSSSSSSSSSk..."); put(26, "...kSSkSSSSSSSSSSSk..."); put(27, "...keekssssssssssk...."); put(28, "...keekJJJJJJJJJk....."); put(29, "...kkkJJJJJJJJJJk.....");
     for (const [y, t] of [[6, 'kkk'], [7, 'keek'], [8, 'keek'], [9, 'kkSk'], [10, 'kSSk'], [11, 'kSSk'], [12, 'kSsk'], [13, 'kSsk'], [14, 'kSsk'], [15, 'kSsk'], [16, 'kSSk'], [17, 'kSk']]) for (let i = 0; i < t.length; i++) r[y][17 + i] = t[i]; }
   const c = document.createElement('canvas'); c.width = 22; c.height = r.length; const g = c.getContext('2d');
   r.forEach((row, y) => row.forEach((ch, x) => { const col = NAT_PAL[ch]; if (col){ g.fillStyle = col; g.fillRect(x, y, 1, 1); } })); return c; }
