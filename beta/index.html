@@ -749,7 +749,8 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
   #pcTasti.cl{width:clamp(300px, 25vw, 360px)!important}
 }
 @media (min-width:900px) and (min-aspect-ratio:1/1), (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){
-  #stage > #cards.overlay,#stage > #end.overlay{position:fixed;inset:0;z-index:40;justify-content:center;align-items:center;padding:16px;background:rgba(10,16,52,.55)}
+  #stage > #cards.overlay,#stage > #end.overlay,#stage > #pausa.overlay{position:fixed;inset:0;z-index:40;justify-content:center;align-items:center;padding:16px;background:rgba(10,16,52,.55)}
+  #stage > #pausa.overlay > .dlg{margin:auto;width:min(440px,100%)} /* PC: la pausa al centro dello schermo, non attaccata in basso a sinistra */
   #stage > #cards.overlay > .dlg,#stage > #end.overlay > .dlg{margin:auto;width:min(600px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto}
   #app #bar > *{min-width:0}
 }
@@ -4817,6 +4818,15 @@ function disegnaNemico(x, T){
   if (x.hp < x.max){ const w = x.d.boss ? 14 : 8, p = Math.max(0, x.hp/x.max), X = Math.round(sx - w/2);
     b.fillStyle = '#202028'; b.fillRect(X-1, top-2, w+2, 3); b.fillStyle = p > .5 ? '#58c838' : p > .25 ? '#f8d048' : '#e04830'; b.fillRect(X, top-1, Math.max(1, Math.round(w*p)), 1); }
 }
+// PC largo: la mappa dei borghi (quella di Conquista) intorno al paese del tempo reale, con un buco sfumato dove si gioca
+let BORGHI_BG = null, BORGHI_NO = 0;
+function anelloMondo(){ if (BORGHI_BG) return BORGHI_BG; if (RTMAP || MOD || innerWidth < 1000 || !matchMedia('(pointer:fine)').matches) return null; const ora = performance.now(); if (ora - BORGHI_NO < 800) return null; BORGHI_NO = ora;
+  let BD = null, PS = null; try { CQ.preparaMondo(); if (!CQ.mondo()) return null; BD = CQ.bordo(); PS = CQ.scene.smerillo; } catch(e){ return null; } if (!BD || !PS) return null;
+  const M = 760, c = document.createElement('canvas'); c.width = W + 2*M; c.height = H + 2*M; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(BD, -(PS.x + BD._mg - M), -(PS.y + BD._mg - M));
+  const im = g.getImageData(M, M, W, H), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
+  const rum = (x, y, S2) => { const X = x/S2, Y = y/S2, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hs(x0, y0), b2 = hs(x0 + 1, y0), cc = hs(x0, y0 + 1), d = hs(x0 + 1, y0 + 1); return a + (b2 - a)*u + (cc - a)*v + (a - b2 - cc + d)*u*v; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const dist = Math.min(x, y, W - 1 - x, H - 1 - y), o = (y*W + x)*4 + 3; if (dist > 60){ D[o] = 0; continue; } const n = rum(x, y, 22)*.65 + rum(x + 99, y + 57, 8)*.35, lim = 6 + n*34, k = Math.max(0, Math.min(1, (dist - lim + 10)/20)); D[o] = Math.round(D[o]*(1 - k)); }
+  g.putImageData(im, M, M); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,16,12,.24)'; g.fillRect(0, 0, c.width, c.height); c._m = M; BORGHI_BG = c; return c; }
 function draw(T){
   if (!scena) scena = creaScena();
   b.drawImage(RTMAP ? RTMAP.scena : scena, 0, 0);
@@ -4907,6 +4917,7 @@ function draw(T){
   ctx.imageSmoothingEnabled = false;
   const tre = S && S.shake > 0 && !riduci && !S.attesaCarta && !S.pausa && !S.fine ? S.shake : 0, /* a gioco fermo (scelta del dono, pausa, fine) lo schermo non trema */ dx = (Math.random()-.5)*tre*2, dy = (Math.random()-.5)*tre*2;
   ctx.drawImage(buf, Math.round((ox+dx)*dpr), Math.round((oy+dy)*dpr), Math.round(W*scale*dpr), Math.round(H*scale*dpr));
+  { const A = anelloMondo(); if (A) ctx.drawImage(A, Math.round((ox + dx - A._m*scale)*dpr), Math.round((oy + dy - A._m*scale)*dpr), Math.round(A.width*scale*dpr), Math.round(A.height*scale*dpr)); } /* PC: intorno al paese la mappa vera dei borghi, non il vuoto */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if (S && S.miss === 2 && !MOD){ ctx.fillStyle = 'rgba(14,22,70,.32)'; ctx.fillRect(0, 0, SW, SH); } // di notte
   if (S && !MOD && !S.fine) ingressiNemici(T);
@@ -5025,7 +5036,7 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
 let COACH_RT = '';
 // negozio a tendina: chiuso di solito, così la mappa si vede tutta
 let NEG = false;
-const DOCK_MQ = '(min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1)';
+const DOCK_MQ = '(min-width:1200px) and (min-height:560px) and (pointer:fine) and (min-aspect-ratio:1/1)';
 function dockNegozio(){ const ng = $('#negozio'), app = $('#app'), st = $('#stage'); if (!ng || !app || !st) return; let d = false; try { d = matchMedia(DOCK_MQ).matches; } catch(e){}
   document.body.classList.toggle('rt-dock', d); if (d && ng.parentElement !== app) app.insertBefore(ng, $('#bar')); else if (!d && ng.parentElement !== st) st.appendChild(ng); }
 addEventListener('resize', () => { try { if (S) ui(); else dockNegozio(); } catch(e){} });
@@ -11666,7 +11677,7 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
 }
 
 /* tempo reale su PC largo: negozio sempre aperto nella colonna a destra (prima era vuota), colonna e comandi più grandi sugli schermi grandi */
-@media (min-width:1200px) and (min-height:700px) and (pointer:fine) and (min-aspect-ratio:1/1){
+@media (min-width:1200px) and (min-height:560px) and (pointer:fine) and (min-aspect-ratio:1/1){
   body.rt-dock #app{grid-template-rows:auto auto 1fr auto!important;grid-template-areas:"hud hud" "stage info" "stage shop" "stage bar"!important}
   body.rt-dock #app > #negozio{grid-area:shop;position:static!important;align-self:start;animation:none;margin:0;max-height:100%;overflow-y:auto;left:auto!important;right:auto!important;bottom:auto!important;padding:10px 10px 8px!important}
   body.rt-dock #negozio #ngX{display:none!important}
