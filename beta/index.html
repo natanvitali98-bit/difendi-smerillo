@@ -7199,7 +7199,9 @@ function provaFine(salta){ const era = PROVA; PROVA = null; document.body.classL
   if (salta) fineGuida(); else { SUONI.suona('banner'); introMissione('Missione', M.titolo, M.num); } render(); }
 function provaCoach(){ if (!PROVA || !S) return; const P = PROVE[PROVA.k], u = S.dif[0], x = S.nem[0]; let f;
   if (!u){ provaFine(false); return; }
-  if (PROVA.k === 2 && PROVA.turno) f = V || S.turno < 2 ? 'att' : 'ok'; // dopo il turno dei nemici la prova è finita
+  if (PROVA.k < 2 && u.agito) PROVA.fatto = true; /* il colpo giusto resta fatto anche se poi il turno finisce: prima la prova ricominciava all'infinito */
+  if (PROVA.k < 2 && PROVA.fatto) f = 'ok';
+  else if (PROVA.k === 2 && PROVA.turno) f = V || S.turno < 2 ? 'att' : 'ok'; // dopo il turno dei nemici la prova è finita
   else if (!u.agito){ f = sel && sel.id === u.id ? 'az' : 'sel'; if (PROVA.k === 2) modoC = true; }
   else if (PROVA.k === 2 && !PROVA.turno){ PROVA.turno = true; f = 'att'; { const tenta = () => { if (!(PROVA && S && S.prova === 2 && !V)) return; if (ev || ovAperto || !attivo){ setTimeout(tenta, 300); return; } fineTurno(); }; setTimeout(tenta, 900); } } /* se in quel momento c'è la pausa o un'animazione riprova: prima la prova restava bloccata per sempre */
   else f = PROVA.k === 2 && (V || S.turno < 2) ? 'att' : 'ok';
@@ -7783,6 +7785,7 @@ function intro(){
   // se c'è un nemico nuovo, lo presento subito
   const primoNuovo = o.querySelector('.mis-pg.nuovo'); if (primoNuovo) primoNuovo.click();
   o.querySelector('#tbVia').onclick = () => { chiudiOv(); if (prima){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} provaVia(0); return; } usaTalismano(); if (!RUN){ SUONI.suona('banner'); introMissione(M.evento ? 'Castagnata' : SFIDA ? 'Sfida del giorno' : 'Missione', M.titolo, M.evento || SFIDA ? '' : M.num); } };
+  if (prima){ o.style.visibility = 'hidden'; requestAnimationFrame(() => { const v = o.querySelector('#tbVia'); try { if (v) v.click(); } finally { o.style.visibility = ''; } }); } /* la stessa finestra serve dopo (fine missione, scrigni): va rimostrata subito */ /* la prima volta niente cartello da leggere: si parte subito con la mano che indica il soldato (lì se ne andava chi apriva il gioco) */
   const bk = o.querySelector('#misBack'); if (bk) bk.onclick = () => { if (provenienza === 'missioni') scelta(M.evento ? undefined : (M.luogo || 'smerillo')); else esci(); };
   if (primaVolta){ try { localStorage.setItem('difendi-smerillo-prova', '1'); } catch(e){} o.style.visibility = 'hidden'; setTimeout(() => { const v = o.querySelector('#tbVia'); if (v) v.click(); o.style.visibility = ''; }, 0); }
   const bq = o.querySelector('#tbSqC'); if (bq) bq.onclick = () => { chiudiOv(); squadra(MI); };
