@@ -2844,6 +2844,20 @@ body:has(#tb.tb-pan:not([hidden])) #pcTasti{visibility:hidden}
 .cq-adip{display:block;text-align:left;border-left:3px solid #6aa8ff;padding-left:8px;margin-top:6px}.cq-adb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 4px}.cq-adb .big{width:100%;font-size:14px}.cq-adip small{display:block;opacity:.85}
 .cq-map{flex-wrap:wrap}
 
+.pr-sfida{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:3px solid #141433;border-radius:18px;background:linear-gradient(135deg,#ff8a3d,#e8422f);color:#fff;font:inherit;text-align:left;box-shadow:0 5px 0 #141433;cursor:pointer;position:relative;overflow:hidden}
+.pr-sfida::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-100%);animation:psLuce 3.2s ease-in-out infinite}
+@keyframes psLuce{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.pr-sfida .ps-ic{flex:none;width:52px;height:52px;border-radius:14px;background:#fff;border:3px solid #141433;display:grid;place-items:center}
+.pr-sfida .ps-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pr-sfida .ps-t small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;opacity:.9}
+.pr-sfida .ps-t b{font-family:var(--f-big);font-weight:400;font-size:19px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pr-sfida .ps-t em{font-style:normal;font-size:13px;font-weight:700;color:#ffe9a8}
+.pr-sfida .ps-dx{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pr-sfida .ps-go{font-style:normal;font-family:var(--f-big);font-size:18px;background:#ffd23f;color:#141433;border:3px solid #141433;border-radius:12px;padding:6px 14px;box-shadow:0 3px 0 #141433}
+.pr-sfida .ps-dx small{font-size:11px;font-weight:700;opacity:.9;white-space:nowrap}
+.pr-sfida .ps-st{font-style:normal;font-size:20px;color:#ffd23f;letter-spacing:1px;text-shadow:0 2px 0 #141433}
+.pr-sfida.fatta{background:linear-gradient(135deg,#3f9a5a,#257a44)}.pr-sfida.fatta::after{display:none}
+@media (prefers-reduced-motion: reduce){.pr-sfida::after{animation:none;display:none}}
 .pr-scr{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 10px;padding:12px 14px;border:3px solid #141433;border-radius:16px;background:linear-gradient(180deg,#ffe27a,#f5b301);color:#141433;font:inherit;box-shadow:0 5px 0 #141433;cursor:pointer;animation:prScr 1.6s ease-in-out infinite}
 .pr-scr span:not(.pr-scri){flex:1;display:flex;flex-direction:column;text-align:left}.pr-scr b{font-size:17px}.pr-scr small{font-size:13px;opacity:.8}
 .pr-scr i{font-style:normal;font-weight:900;background:#141433;color:#ffd03a;border-radius:10px;padding:8px 12px}
@@ -5434,7 +5448,10 @@ function mostraMenu(pannello){
       <header class="cr-top"><div id="hmProf"></div><button type="button" class="cr-res" id="crStel" aria-label="Stelle delle missioni: ${tot}">${TB.ico('stella', 2)} <b>${tot}</b></button><button type="button" class="cr-res" id="crTal" aria-label="Talismani: ${nTal}">${TB.ico('trifoglio', 2)} <b>${nTal}</b></button><button class="cr-ing" id="crSnd" aria-label="Musica e suoni">${TB.ico(SUONI.muto ? 'muto' : 'suono', 2)}</button><button class="cr-ing" data-p="altro" aria-label="Altro: salvataggio e impostazioni">${TB.ico('altro', 2)}</button></header>
       ${tester() ? `<button type="button" class="hm-tester" id="tTest">🧪 Pass di prova attivo · tocca per tornare ai tuoi progressi</button>` : ''}
       <div class="cr-pagine" id="crPag">
-        <section class="cr-pg" data-tab="premi">${scrigniAttesa().length ? `<button type="button" class="pr-scr" id="prScr"><span class="pr-scri"></span><span><b>${scrigniAttesa().length === 1 ? "Hai 1 scrigno da aprire" : "Hai " + scrigniAttesa().length + " scrigni da aprire"}</b><small>${SCRIGNI_N[scrigniAttesa()[0].tipo]} · ${scrigniAttesa()[0].da}</small></span><i>Apri</i></button>` : ""}<h2 class="cr-h">Premi</h2>
+        <section class="cr-pg" data-tab="premi">${(() => { /* la Sfida del giorno in cima: è il motivo per tornare ogni giorno */ const sf = TB.riepilogo().sfida; if (!sf || !sf.m) return ''; let ult = null; try { ult = JSON.parse(localStorage.getItem('difendi-smerillo-sfida')); } catch(e){}
+            const viva = ult && (ult.giorno === sf.giorno || ult.giorno === sf.giorno - 1) ? (ult.serie || 0) : 0, fat = !!sf.fatta, st = fat ? (sf.fatta.stelle || 0) : 0;
+            const serieTxt = viva ? `🔥 ${viva} ${viva === 1 ? 'giorno' : 'giorni'} di fila${fat ? '' : ' · non perderla!'}` : '🔥 Inizia la serie oggi';
+            return `<button type="button" class="pr-sfida${fat ? ' fatta' : ''}" id="prSfida"><span class="ps-ic">${TB.ico('calendario', 3)}</span><span class="ps-t"><small>${fat ? 'Sfida fatta oggi' : 'Sfida del giorno'}</small><b>${fat ? 'Torna domani!' : 'Missione ' + sf.m.num + ': ' + sf.m.titolo}</b><em>${serieTxt}</em></span><span class="ps-dx">${fat ? `<i class="ps-st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i><small>Nuova tra <span class="ps-tm">--:--</span></small>` : `<i class="ps-go">Gioca</i><small>Premio: scrigno</small>`}</span></button>`; })()}${scrigniAttesa().length ? `<button type="button" class="pr-scr" id="prScr"><span class="pr-scri"></span><span><b>${scrigniAttesa().length === 1 ? "Hai 1 scrigno da aprire" : "Hai " + scrigniAttesa().length + " scrigni da aprire"}</b><small>${SCRIGNI_N[scrigniAttesa()[0].tipo]} · ${scrigniAttesa()[0].da}</small></span><i>Apri</i></button>` : ""}<h2 class="cr-h">Premi</h2>
           <div class="pr-ruota ${rp ? 'pronta' : ''}" id="prRuota">
             <div class="pr-rh"><b>Ruota della fortuna</b><small id="prRsub">${rp ? 'Un giro gratis oggi!' : 'Di nuovo tra <span id="prTimer">--:--</span>'}</small></div>
             <div class="pr-rbox"><div class="rt-freccia"></div><div class="rt-ruota" id="prW" style="transform:rotate(${window.RUOTA_A || 0}deg);background:conic-gradient(${TB.RUOTA.map((x, k, A) => `${x.col} ${k*360/A.length}deg ${(k+1)*360/A.length}deg`).join(',')})">${TB.RUOTA.map((x, k, A) => { const a = (k + .5)*360/A.length; return `<span class="rt-ic" style="transform:rotate(${a}deg) translateY(-60px)">${TB.ico(x.ic, 2)}</span>`; }).join('')}<span class="rt-centro">${TB.ico('trifoglio', 2)}</span></div></div>
@@ -5633,6 +5650,8 @@ function mostraMenu(pannello){
   const tin = c.querySelector('#tInc'); if (tin) tin.onclick = () => TB.apriSopra('incarichi');
   const tru = c.querySelector('#tRuota'); if (tru) tru.onclick = () => TB.apriSopra('ruota');
   const tsf = c.querySelector('#tSfida'); if (tsf) tsf.onclick = (ev) => transizione(ev, () => { t.hidden = true; TB.apri('sfida'); });
+  const psf = c.querySelector('#prSfida'); if (psf){ psf.onclick = (ev) => { if (psf.classList.contains('fatta')){ try { SUONI.suona('tocco'); } catch(e){} return; } transizione(ev, () => { t.hidden = true; TB.apri('sfida'); }); };
+    const tm2 = psf.querySelector('.ps-tm'); if (tm2){ const agg = () => { if (!document.body.contains(tm2)) return clearInterval(iv); const d = new Date(), m = new Date(d); m.setHours(24, 0, 0, 0); const q = Math.max(0, Math.floor((m - d)/1000)); tm2.textContent = String(Math.floor(q/3600)).padStart(2, '0') + ':' + String(Math.floor(q/60) % 60).padStart(2, '0'); }, iv = setInterval(agg, 30000); agg(); } }
   const tts = c.querySelector('#tTest'); if (tts) tts.onclick = () => { fineTester(); location.reload(); };
   const tev = c.querySelector('#tEv'); if (tev) tev.onclick = (ev) => transizione(ev, () => { t.hidden = true; TB.apri('evento'); });
   try { RITORNO.menu(pannello, c); } catch(e){ console.error(e); }
