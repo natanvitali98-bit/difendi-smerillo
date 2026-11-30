@@ -1636,6 +1636,9 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 .cq-az{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cq-az .big{font-size:17px;padding:6px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px}
 .cq-az .big:only-child,.cq-az .big:last-child:nth-child(odd){grid-column:1 / -1}
+/* telefono: scheda più bassa, così si vede più mappa. Tre pulsanti stanno su una riga sola (prima Sposta andava da solo sotto) */
+.cq-az:has(> .big:nth-child(3):last-child){grid-template-columns:1fr 1fr 1fr}.cq-az:has(> .big:nth-child(3):last-child) > .big{grid-column:auto;font-size:15px;padding:6px 4px;gap:4px}
+@media (max-width:700px) and (orientation:portrait){ #cqPan{max-height:34vh;padding:8px 10px;gap:6px} #cqPan .cq-ph small{font-size:12.5px;line-height:1.3} .cq-az .big{min-height:44px} }
 .cq-nota{margin:0;font-size:13px;color:var(--grigio);grid-column:1 / -1;line-height:1.35}
 .cq-warn{margin:0;padding:8px 10px;border-radius:12px;background:#ffe8e3;border:2px solid #ff4d4d;font-size:14px;color:#7a1d10!important;font-weight:700}
 .cq-bar{display:grid;grid-template-columns:58px 1fr 1.35fr;gap:8px}
@@ -4656,7 +4659,7 @@ window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode ===
   const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
   return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
-  scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, 4);
+  scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, Math.max(2.6, SW/W, SH/H)); /* prima 4: troppo vicino, quadrettoni sfocati */
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
   const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 170) : 0, pL = 0, pR = 0; // ai lati no: si vedrebbe il bordo scuro
   camX = Math.max((SW/2 - pL)/scale, Math.min(W - (SW/2 - pR)/scale, camX)); camY = Math.max((SH/2 - pT)/scale, Math.min(H - (SH/2 - pB)/scale, camY));
@@ -6814,7 +6817,7 @@ function fitCam(){
   sc = fitS; camX = (x0+x1)/2; camY = (y0+y1)/2 - (tp-bp)/2/fitS; limitaCam(); // tutte le altre mappe: si vedono intere
 }
 let SCENA_SM = null, SCENA_CE = null; const sfondo = () => M && M.luogo === 'sm' ? (SCENA_SM || (SCENA_SM = SM.crea())) : M && M.luogo === 'ce' ? (SCENA_CE || (SCENA_CE = CE.crea())) : (scena || (scena = creaScena()));
-function limitaCam(){ const LG = M && M.luogo === 'sm' ? SM : M && M.luogo === 'ce' ? CE : null, W = LG ? LG.W : 480, H = LG ? LG.H : 690; sc = Math.max(fitS*.8, Math.min(fitS*3, sc)); camX = Math.max(0, Math.min(W, camX)); { const hw = SW/2/sc, hh = SH/2/sc; if (W > 2*hw) camX = Math.max(hw, Math.min(W - hw, camX)); else camX = W/2; /* schermo più largo della mappa (PC): la mappa sta al centro, niente metà vuota */ { const mt = 70/sc, mb = 150/sc; camY = Math.max(hh - mt, Math.min(H - hh + mb, camY)); } } /* si può trascinare oltre il bordo: niente resta sotto i bottoni */ ox = SW/2 - camX*sc; oy = SH/2 - camY*sc; }
+function limitaCam(){ const LG = M && M.luogo === 'sm' ? SM : M && M.luogo === 'ce' ? CE : null, W = LG ? LG.W : 480, H = LG ? LG.H : 690; sc = Math.max(fitS*.8, Math.min(fitS*2.5, sc)); /* prima ×3: troppo vicino, la mappa diventava sfocata */ camX = Math.max(0, Math.min(W, camX)); { const hw = SW/2/sc, hh = SH/2/sc; if (W > 2*hw) camX = Math.max(hw, Math.min(W - hw, camX)); else camX = W/2; /* schermo più largo della mappa (PC): la mappa sta al centro, niente metà vuota */ { const mt = 70/sc, mb = 150/sc; camY = Math.max(hh - mt, Math.min(H - hh + mb, camY)); } } /* si può trascinare oltre il bordo: niente resta sotto i bottoni */ ox = SW/2 - camX*sc; oy = SH/2 - camY*sc; }
 const scr = (e, n, z) => { const [x,y] = P(e, n, z); return [ox + x*sc, oy + y*sc]; };
 const scrN = id => { const N = NODI[id]; return scr(N.e, N.n, N.z); };
 /* anello della guida attorno al soldato: grande quanto il soldato sullo schermo, anche con la mappa ingrandita (prima era un cerchio fisso sui piedi) */
@@ -7021,6 +7024,16 @@ function fumetto(x, y, k, q){ const p = q < .18 ? 1 + .35*Math.sin(q/.18*Math.PI
   if (k === 'paura'){ g.fillStyle = '#e83a2e'; g.fillRect(-2, -8, 4, 8); g.fillRect(-2, 2, 4, 3); }
   else { g.fillStyle = '#f5c518'; g.strokeStyle = '#a06a00'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++){ const r = i % 2 ? 3 : 7, an = -Math.PI/2 + i*Math.PI/5; g.lineTo(Math.cos(an)*r, -2 + Math.sin(an)*r); } g.closePath(); g.fill(); g.stroke(); }
   g.restore(); }
+// la mappa della missione con i bordi che sfumano (sotto c'è la stessa mappa dentro la mappa dei borghi: niente cornice dritta)
+function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.createElement('canvas'), w = c.width = sf.width, h = c.height = sf.height, cg = c.getContext('2d'); cg.drawImage(sf, 0, 0);
+  /* bordo irregolare (come i boschi e i campi), non una linea dritta: dove finisce la missione la mappa sotto continua senza che si veda la cornice */
+  const im = cg.getImageData(0, 0, w, h), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
+  const rum = (x, y, S) => { const X = x/S, Y = y/S, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hs(x0, y0), b = hs(x0 + 1, y0), cc = hs(x0, y0 + 1), d = hs(x0 + 1, y0 + 1); return a + (b - a)*u + (cc - a)*v + (a - b - cc + d)*u*v; };
+  const F = 70;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const dist = Math.min(x, y, w - 1 - x, h - 1 - y); if (dist > F + 30) continue;
+    const n = rum(x, y, 26)*.65 + rum(x + 99, y + 57, 9)*.35, lim = 18 + n*F, k = Math.max(0, Math.min(1, (dist - lim + 14)/28)); if (k < 1){ const o = (y*w + x)*4 + 3; D[o] = D[o]*k; } }
+  cg.putImageData(im, 0, 0);
+  sf._morb = c; return c; }
 function render(T = performance.now()/1000){
   if (!attivo) return; consiglioRupe();
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
@@ -7030,10 +7043,20 @@ function render(T = performance.now()/1000){
   g.fillStyle = '#1a2433'; g.fillRect(0, 0, SW, SH);
   const sf = sfondo();
   if (SW > sf.width*sc + 16){ // schermo largo (PC): ai lati il paese sfocato, così non resta vuoto
+    /* dietro la missione la mappa vera dei borghi (quella di Conquista): la missione sta al suo posto e intorno si vede il resto del comune */
+    let MW = null, PS = null; try { CQ.preparaMondo(); MW = CQ.mondo(); PS = CQ.scene[M && M.luogo === 'sm' ? 'sanmartino' : M && M.luogo === 'ce' ? 'ceresola' : 'smerillo']; } catch(e){}
+    let BD = null; try { if (MW) BD = CQ.bordo(); } catch(e){}
+    if (MW && PS && !BD){ /* la campagna oltre il bordo non è ancora pronta (qualche secondo, solo la prima volta): sotto resta lo sfondo sfocato */ if (!sf._sfoca){ const c = document.createElement('canvas'); c.width = Math.ceil(sf.width/4); c.height = Math.ceil(sf.height/4); const cg = c.getContext('2d'); cg.filter = 'blur(3px) brightness(.55) saturate(.8)'; cg.drawImage(sf, -8, -8, c.width + 16, c.height + 16); sf._sfoca = c; }
+      const bz = sf._sfoca, k = Math.max(SW/bz.width, SH/bz.height)*1.08; g.imageSmoothingEnabled = true; g.drawImage(bz, (SW - bz.width*k)/2, (SH - bz.height*k)/2, bz.width*k, bz.height*k); }
+    if (MW && PS){ g.imageSmoothingEnabled = false; const SRC = BD || MW, mg = BD ? BD._mg : 0; g.drawImage(SRC, Math.round(ox - (PS.x + mg)*sc), Math.round(oy - (PS.y + mg)*sc), SRC.width*sc, SRC.height*sc);
+      /* fuori dalla zona di gioco un po' più scuro, con il passaggio sfumato */ const x0 = ox, y0 = oy, x1 = ox + sf.width*sc, y1 = oy + sf.height*sc, F = 40*sc; g.fillStyle = 'rgba(10,16,12,.22)'; g.fillRect(0, 0, SW, Math.max(0, y0 - F)); g.fillRect(0, y1 + F, SW, SH); g.fillRect(0, y0 - F, Math.max(0, x0 - F), y1 - y0 + 2*F); g.fillRect(x1 + F, y0 - F, SW, y1 - y0 + 2*F);
+      for (const [gx0, gy0, gx1, gy1, rx, ry, rw, rh] of [[x0, 0, x0 - F, 0, x0 - F, y0 - F, F, y1 - y0 + 2*F], [x1, 0, x1 + F, 0, x1, y0 - F, F, y1 - y0 + 2*F], [0, y0, 0, y0 - F, x0, y0 - F, x1 - x0, F], [0, y1, 0, y1 + F, x0, y1, x1 - x0, F]]){ const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, 'rgba(10,16,12,0)'); gr.addColorStop(1, 'rgba(10,16,12,.22)'); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); } }
+    else {
     if (!sf._sfoca){ const c = document.createElement('canvas'); c.width = Math.ceil(sf.width/4); c.height = Math.ceil(sf.height/4); const cg = c.getContext('2d'); cg.filter = 'blur(3px) brightness(.55) saturate(.8)'; cg.drawImage(sf, -8, -8, c.width + 16, c.height + 16); sf._sfoca = c; }
     const bz = sf._sfoca, k = Math.max(SW/bz.width, SH/bz.height)*1.08; g.imageSmoothingEnabled = true; g.drawImage(bz, (SW - bz.width*k)/2, (SH - bz.height*k)/2, bz.width*k, bz.height*k); g.imageSmoothingEnabled = false;
     for (let i = 1; i <= 6; i++){ g.fillStyle = `rgba(0,0,0,${.1 - i*.012})`; g.fillRect(ox - i*5, oy - i*5, sf.width*sc + i*10, sf.height*sc + i*10); } }
-  g.drawImage(sf, ox, oy, sf.width*sc, sf.height*sc);
+    }
+  { let mw = null; try { mw = SW > sf.width*sc + 16 && CQ.mondo(); } catch(e){} g.drawImage(mw ? bordoMorbido(sf) : sf, ox, oy, sf.width*sc, sf.height*sc); } /* con la mappa dei borghi dietro, il bordo della missione sfuma nella stessa mappa */
   g.fillStyle = online() ? 'rgba(14,18,30,.26)' : 'rgba(14,18,30,.16)'; g.fillRect(0, 0, SW, SH); // il paese resta sullo sfondo, più scuro: il gioco si legge meglio
   const R = V || S; if (!R) return;
   // la rete delle strade del gioco
@@ -7865,7 +7888,7 @@ cvt.addEventListener('pointerup', e => { const tap = punti.size === 1 && tr && !
 cvt.addEventListener('pointercancel', sollevato); cvt.addEventListener('lostpointercapture', e => { if (punti.has(e.pointerId)) sollevato(e); });
 addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); tr = null; dP = 0; mP = null; });
 el('tbZp').onclick = () => zoomA(1.4, SW/2, SH/2); el('tbZm').onclick = () => zoomA(1/1.4, SW/2, SH/2);
-let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
+let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); try { evitaCoach(h); } catch(e){} clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
 cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]), g = rotella(e); if (g.pan){ camX += g.dx/sc; camY += g.dy/sc; limitaCam(); return; } zoomA(g.f, x, y); }, {passive:false}); /* come nel tempo reale: touchpad sposta, pizzico e rotella ingrandiscono */
 el('tbAiuto').onclick = () => aiuto(); /* senza freccia il clic arrivava come 'mossa' e il tasto Aiuto andava in errore */ el('tbUndo').onclick = annulla; el('tbFine').onclick = fineTurno; el('tbShop').onclick = () => { if (!ev && S && !S.esito && !V) bottega(); }; el('tbMenu').onclick = () => { if (!ev) menuPausa(); };
 el('tbCentra').onclick = fitCam; el('tbCentra').innerHTML = ico('centra', 3); el('tbUndo').innerHTML = ico('annulla') + ' Annulla'; el('tbFine').innerHTML = 'Fine turno ' + ico('play');
@@ -8456,7 +8479,7 @@ const missPronte = () => { try { leggiCas(); return CAS ? missDaRitirare() : 0; 
 // la cronaca della partita: i fatti importanti, scritti come in un libro
 function cron(txt, imp = 1){ if (!S || S.sim) return; S.cron = S.cron || []; S.cron.push({t:S.turno, txt, imp}); }
 let S = null, attivo = false, root = null, cv = null, ctx = null, dpr = 1, W = 0, H = 0;
-let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], BAND = [], CLASH = [], ESITO = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
+let TOCCO_ATT = 0; /* un dito sulla mappa: intanto niente lavoro pesante in sottofondo */ let cam = {s:1, x:0, y:0}, fitS = 1, sel = null, modo = null, VISTA = null, ANIM = [], FLASH = [], BAND = [], CLASH = [], ESITO = [], GIOCA = null, idx = null, BORDI = {}, VIC = {}, cB = null, cT = null, tintKey = '';
 const rnd = Math.random;
 const pk = (a, b) => a < b ? a + '|' + b : b + '|' + a;
 const el = id => document.getElementById(id);
@@ -8644,6 +8667,34 @@ function creaTerre(){ const N1 = griglia(60, 31), N2 = griglia(60, 37), N3 = gri
   for (const k in cont) if (cont[k] > 3){ const [a, b] = k.split('|'); VIC[a].push(b); VIC[b].push(a); } }
 
 // il terreno del mondo, disegnato a pezzi (così il telefono non si blocca), poi le tre mappe vere sopra
+let MONDO_OK = false, MONDO_GEN = null;
+// la campagna anche oltre il bordo della mappa dei borghi (dietro le missioni a turni sul PC): stesso terreno, stessi numeri casuali, quindi continua senza cuciture e senza specchi
+let BORDO = null, BORDO_GEN = null;
+const rumore = (sc, s) => (x, y) => { const X = x/sc, Y = y/sc, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hash(x0, y0, s), b = hash(x0 + 1, y0, s), c = hash(x0, y0 + 1, s), d = hash(x0 + 1, y0 + 1, s); return a + (b - a)*u + (c - a)*v + (a - b - c + d)*u*v; };
+function* generaBordo(){ const MG = 560, EW = WW + 2*MG, EH = WH + 2*MG, cv2 = document.createElement('canvas'); cv2.width = EW; cv2.height = EH; const c = cv2.getContext('2d'), im = c.createImageData(EW, EH), D = im.data;
+  const ALT = rumore(140, 3), BOS = rumore(70, 9), BOS2 = rumore(18, 19), CAM = rumore(110, 4), DET = rumore(6, 27), md = (a, m) => ((a % m) + m) % m;
+  const hA = (x, y) => ALT(x, y) - .45*Math.exp(-((y - fiumeY(x))**2)/(2*90*90)), NB = Math.ceil(EW/4) + 2, HR = new Float32Array(NB), LR = new Float32Array(NB);
+  for (let Y = 0; Y < EH; Y++){ const y = Y - MG, dentroY = y >= 0 && y < WH;
+    if ((Y & 3) === 0 || Y === 0){ const by = Math.floor(y/4)*4; for (let q = 0; q < NB; q++){ const bx = (q - MG/4)*4; HR[q] = hA(bx, by); LR[q] = Math.round(Math.max(.78, Math.min(1.18, 1 + (hA(bx - 4, by - 4) - hA(bx + 4, by + 4))*5))*10)/10; } }
+    for (let X = 0; X < EW; X++){ const x = X - MG; if (dentroY && x >= 0 && x < WW){ X = MG + WW - 1; continue; }
+      const q = Math.floor(x/4) + MG/4, h = HR[q], luce = LR[q], df = Math.abs(y - fiumeY(x)); let r, g, b;
+      if (df < 4){ r = 70; g = 140; b = 206; if (hash(x >> 2, y, 7) > .9){ r = 160; g = 214; b = 240; } }
+      else if (df < 6){ r = 128; g = 158; b = 100; }
+      else { const bo = BOS(x, y)*.75 + BOS2(x, y)*.25;
+        if (bo > .54 && h > .2){ const v = hash(x >> 1, y >> 1, 21), d = DET(x, y); if (v > .8 && d > .5){ r = 104; g = 138; b = 64; } else if (v > .5){ r = 74; g = 108; b = 52; } else if (d > .45){ r = 56; g = 88; b = 42; } else { r = 40; g = 68; b = 32; } }
+        else if (CAM(x, y) > .5 && h < .62){ const cx = Math.floor((x + 7)/48), cy = Math.floor((y + 3)/26), bordo = md(x + 7, 48) < 2 || md(y + 3, 26) < 2, k = hash(cx, cy, 9), sol = md(y, 3) === 0;
+          if (bordo){ r = 110; g = 146; b = 74; } else if (k < .35){ r = 206; g = 184; b = 112; if (sol){ r = 186; g = 166; b = 100; } } else if (k < .7){ r = 146; g = 170; b = 96; if (sol){ r = 130; g = 158; b = 84; } } else { r = 176; g = 156; b = 108; if (sol){ r = 158; g = 140; b = 96; } } }
+        else { const d = DET(x, y); r = 116 + d*26; g = 150 + d*20; b = 76 + d*12; if (hash(x, y, 3) > .965){ r = 92; g = 124; b = 60; } } }
+      const i = (Y*EW + X)*4; D[i] = Math.min(255, r*luce); D[i + 1] = Math.min(255, g*luce); D[i + 2] = Math.min(255, b*luce); D[i + 3] = 255; }
+    if (Y % 40 === 39) yield Y/EH; }
+  c.putImageData(im, 0, 0);
+  const strada = (pts, w) => { c.fillStyle = '#6f7268'; for (const [x, y] of pts) c.fillRect(Math.round(x + MG - w/2 - 1), Math.round(y + MG - w/2 - 1), w + 2, w + 2); c.fillStyle = '#b4b4aa'; for (const [x, y] of pts) c.fillRect(Math.round(x + MG - w/2), Math.round(y + MG - w/2), w, w); };
+  const valle = []; for (let x = -MG; x < WW + MG; x += .8) if (x < 0 || x >= WW) valle.push([x, fiumeY(x) + 26 + 3*Math.sin(x/60)]); strada(valle, 4);
+  strada(curva([[1560, 1330], [1600, 1345], [1700, 1372], [1800, 1380], [WW + MG, 1395]]).filter(([x]) => x >= WW - 2), 4); /* la SP 50 prosegue verso Montefalcone */
+  c.drawImage(cB, MG, MG); cv2._mg = MG; BORDO = cv2; }
+function preparaBordo(){ if (BORDO || BORDO_GEN || !MONDO_OK || MONDO_GEN) return; BORDO_GEN = generaBordo(); const pezzo = () => { if (!BORDO_GEN) return; let r; try { const t0 = performance.now(); do { r = BORDO_GEN.next(); } while (!r.done && performance.now() - t0 < 12); } catch(e){ console.error(e); r = {done:true}; } if (!r.done) setTimeout(pezzo, 40); else BORDO_GEN = null; }; setTimeout(pezzo, 200); }
+// la mappa dei borghi si può preparare in sottofondo (serve anche dietro alle missioni a turni sul PC): a pezzetti, senza bloccare
+function preparaMondo(){ if (MONDO_OK || MONDO_GEN) return; MONDO_GEN = generaMondo(); const pezzo = () => { if (!MONDO_GEN) return; let r; try { const t0 = performance.now(); do { r = MONDO_GEN.next(); } while (!r.done && performance.now() - t0 < 12); } catch(e){ r = {done:true}; } if (!r.done) setTimeout(pezzo, 40); else MONDO_GEN = null; }; setTimeout(pezzo, 400); }
 function* generaMondo(){
   creaTerre(); yield .05;
   cB = document.createElement('canvas'); cB.width = WW; cB.height = WH; const c = cB.getContext('2d'), im = c.createImageData(WW, WH), D = im.data;
@@ -8690,19 +8741,22 @@ function* generaMondo(){
       casa(x, y, 10 + Math.floor(hash(k, T.y, 6)*6), 7 + Math.floor(hash(k, T.x, 8)*3), TETTI[(k + T.x) % 4]); } }
   // casali sparsi nei terreni vuoti
   for (const t of IDS){ const T = TERRE[t]; if (!T.vuota || hash(T.x, T.y, 51) < .45) continue; casa(T.x - 20, T.y - 30, 11, 7, TETTI[T.x % 4]); }
-  analizzaMappa(); yield 1; }
+  analizzaMappa(); MONDO_OK = true; yield 1; }
 
 const MASK = {};
 function maschera(t, col){ const k = t + col; if (MASK[k]) return MASK[k]; const c = document.createElement('canvas'); c.width = GW; c.height = GH; const x = c.getContext('2d'), im = x.createImageData(GW, GH), D = im.data, i0 = IDS.indexOf(t), [r, g, b] = HEX(col);
   for (let i = 0; i < GW*GH; i++) if (idx[i] === i0){ D[i*4] = r; D[i*4 + 1] = g; D[i*4 + 2] = b; D[i*4 + 3] = 255; } x.putImageData(im, 0, 0); return MASK[k] = c; }
 function creaTinta(){ const ter = VISTA || S.terre, key = IDS.map(t => ter[t].own || colAut(ter, t) || '').join(','); if (key === tintKey && cT) return; tintKey = key;
   if (!cT){ cT = document.createElement('canvas'); cT.width = GW; cT.height = GH; } const c = cT.getContext('2d'), im = c.createImageData(GW, GH), D = im.data;
-  const colI = IDS.map(t => ter[t].own ? HEX(FZ[ter[t].own].col) : colAut(ter, t) ? HEX(colAut(ter, t)) : null);
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const i = y*GW + x, a = idx[i], col = colI[a]; let bordo = false, alt = -1;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GW || Y >= GH) continue; const b = idx[Y*GW + X]; if (b !== a){ bordo = true; alt = b; } }
-    const p = (r, g, b, al) => { D[i*4] = r; D[i*4 + 1] = g; D[i*4 + 2] = b; D[i*4 + 3] = al; };
-    if (bordo){ const stesso = alt >= 0 && ter[IDS[alt]].own === ter[IDS[a]].own && colAut(ter, IDS[alt]) === colAut(ter, IDS[a]); if (col && stesso){ if ((x + y) % 2 === 0) p(col[0], col[1], col[2], 110); } else if (col) p(col[0], col[1], col[2], 255); else if ((x + y) % 2 === 0) p(250, 250, 240, 150); }
-    else if (col) p(col[0], col[1], col[2], 52); }
+  /* veloce: i bordi tra le terre si calcolano una volta sola per mappa, i colori una volta per terra (prima ogni cambio di padrone bloccava il gioco per un attimo) */
+  if (creaTinta.idx !== idx){ const A = new Int32Array(GW*GH).fill(-1); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const i = y*GW + x, a = idx[i]; let alt = -1;
+      if (x + 1 < GW && idx[i + 1] !== a) alt = idx[i + 1]; if (x > 0 && idx[i - 1] !== a) alt = idx[i - 1]; if (y + 1 < GH && idx[i + GW] !== a) alt = idx[i + GW]; if (y > 0 && idx[i - GW] !== a) alt = idx[i - GW]; A[i] = alt; }
+    creaTinta.alt = A; creaTinta.idx = idx; }
+  const A = creaTinta.alt, aut = IDS.map(t => colAut(ter, t) || ''), colI = IDS.map((t, k) => ter[t].own ? HEX(FZ[ter[t].own].col) : aut[k] ? HEX(aut[k]) : null), chi = IDS.map((t, k) => (ter[t].own || '') + '|' + aut[k]);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++){ const i = y*GW + x, a = idx[i], col = colI[a], alt = A[i], o = i*4; let al = 0, r = 0, g = 0, b = 0;
+    if (alt >= 0){ if (col && chi[alt] === chi[a]){ if ((x + y) % 2 === 0){ r = col[0]; g = col[1]; b = col[2]; al = 110; } } else if (col){ r = col[0]; g = col[1]; b = col[2]; al = 255; } else if ((x + y) % 2 === 0){ r = 250; g = 250; b = 240; al = 150; } }
+    else if (col){ r = col[0]; g = col[1]; b = col[2]; al = 52; }
+    if (al){ D[o] = r; D[o + 1] = g; D[o + 2] = b; D[o + 3] = al; } }
   c.putImageData(im, 0, 0); }
 
 // ===== disegno e telecamera =====
@@ -8952,9 +9006,9 @@ const STAG = () => S ? (S.turno - 1) % 4 : 0; // 0 primavera, 1 estate, 2 autunn
 let QV = -1, QP = -1, QT = 0, PRE = null, genPre = null; const STC = {}, GENS = {};
 // prima, una volta sola: luminosità di ogni pixel, la stessa sfocata, e il colore originale
 function* preparaStagioni(){ const src = cB.getContext('2d').getImageData(0, 0, WW, WH).data, N = WW*WH, LM = new Float32Array(N), T1 = new Float32Array(N), LB = new Float32Array(N), RAD = 3;
-  for (let k = 0; k < N; k++){ const i = k*4; LM[k] = (.299*src[i] + .587*src[i + 1] + .114*src[i + 2])/255; } yield;
-  for (let y = 0; y < WH; y++){ let a = 0; const o = y*WW; for (let X = -RAD; X < WW; X++){ if (X + RAD < WW) a += LM[o + X + RAD]; if (X - RAD - 1 >= 0) a -= LM[o + X - RAD - 1]; if (X >= 0) T1[o + X] = a/(2*RAD + 1); } } yield;
-  for (let X = 0; X < WW; X++){ let a = 0; for (let y = -RAD; y < WH; y++){ if (y + RAD < WH) a += T1[(y + RAD)*WW + X]; if (y - RAD - 1 >= 0) a -= T1[(y - RAD - 1)*WW + X]; if (y >= 0) LB[y*WW + X] = a/(2*RAD + 1); } } yield;
+  for (let k = 0; k < N; k++){ const i = k*4; LM[k] = (.299*src[i] + .587*src[i + 1] + .114*src[i + 2])/255; if (k % 160000 === 159999) yield; } yield;
+  for (let y = 0; y < WH; y++){ let a = 0; const o = y*WW; for (let X = -RAD; X < WW; X++){ if (X + RAD < WW) a += LM[o + X + RAD]; if (X - RAD - 1 >= 0) a -= LM[o + X - RAD - 1]; if (X >= 0) T1[o + X] = a/(2*RAD + 1); } if (y % 60 === 59) yield; } yield;
+  for (let X = 0; X < WW; X++){ let a = 0; for (let y = -RAD; y < WH; y++){ if (y + RAD < WH) a += T1[(y + RAD)*WW + X]; if (y - RAD - 1 >= 0) a -= T1[(y - RAD - 1)*WW + X]; if (y >= 0) LB[y*WW + X] = a/(2*RAD + 1); } if (X % 60 === 59) yield; } yield;
   PRE = {src, LM, LB}; genPre = null; }
 // ogni stagione ridipinge la mappa pixel per pixel
 function* generaStagione(q){ const {src, LM, LB} = PRE, c = document.createElement('canvas'); c.width = WW; c.height = WH; const x = c.getContext('2d'), im = x.createImageData(WW, WH), D = im.data;
@@ -8989,10 +9043,10 @@ function* generaStagione(q){ const {src, LM, LB} = PRE, c = document.createEleme
         else if (prato){ const n = vn(X/50 + 9, y/50), ar = n > .58; if (ar){ const st = ((y + X*.15) % 5) < 2 ? .82 : 1; tinta(140, 96, 62, st); } else tinta(150, 146, 78, 1); if (!ar && h < .04){ const p = hashP(X, y + 3); R = p < .5 ? 214 : 186; G = p < .5 ? 118 : 70; B = 40; } }
         else if (acqua){ R = r*.95; G = g*.98; B = b*.95; } }
       D[i] = R; D[i + 1] = G; D[i + 2] = B; D[i + 3] = 255; }
-    if (y % 90 === 89) yield; }
+    if (y % 8 === 7) yield; } /* pezzi piccoli: prima ogni pezzo era 90 righe e sul telefono bloccava il disegno per decine di millisecondi */
   x.putImageData(im, 0, 0); STC[q] = c; delete GENS[q]; if (q === QV) QT = performance.now(); }
 // lavora pochi millesimi a ogni fotogramma: la stagione di adesso, poi già la prossima
-function passoStagioni(q){ if (!cB) return; const t0 = performance.now(); if (!PRE){ if (!genPre) genPre = preparaStagioni(); while (genPre && performance.now() - t0 < 12) genPre.next(); return; }
+function passoStagioni(q){ if (!cB) return; if (CAMT || ANIM.length || CLASH.length || GIOCA || TOCCO_ATT) return; /* le stagioni si preparano solo quando la mappa è ferma: mentre la telecamera si muove o si attacca, niente lavoro in più */ const t0 = performance.now() - 6; if (!PRE){ if (!genPre) genPre = preparaStagioni(); while (genPre && performance.now() - t0 < 12) genPre.next(); return; }
   const da = STC[q] ? (q + 1) % 4 : q; if (STC[da]) return; for (const k in STC) if (+k !== q && +k !== QP && +k !== da) delete STC[k]; // in memoria al massimo 3 stagioni
   if (!GENS[da]) GENS[da] = generaStagione(da); while (GENS[da] && performance.now() - t0 < 12) GENS[da].next(); }
 function stagioneMappa(){ const q = STAG(), x = cam.x, y = cam.y, w = WW*cam.s, h = WH*cam.s; ctx.save();
@@ -9036,7 +9090,14 @@ function meteo(Tm){ const q = STAG(); if (q !== 2 && q !== 3) return; if (matchM
 function fumo(sx, sy, Tm, k, forza){ for (let i = 0; i < 4; i++){ const ph = ((Tm*.5 + i/4 + k*.37) % 1), r = (3 + ph*9)*forza; ctx.globalAlpha = (1 - ph)*.5; ctx.fillStyle = i % 2 ? '#5a5652' : '#7a7470'; ctx.beginPath(); ctx.arc(sx + Math.sin(ph*4 + k)*5*forza, sy - ph*34*forza, r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
 function fumoGuerra(Tm, ter){ if (cam.s < .3) return; for (let k = 0; k < IDS.length; k++){ const t = IDS[k], st = ter[t]; if ((st.bat || 0) < 2.5 && !(S && (st.guerra || 0) >= S.turno - 1 && st.bat)) continue; const T = TERRE[t], [sx, sy] = aSchermo(T.x + 26, T.y + 14); if (sx < -60 || sy < -80 || sx > W + 60 || sy > H + 60) continue; fumo(sx, sy, Tm, k, Math.max(.7, Math.min(1.3, cam.s))); } }
 function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
-  if (CAMT){ const k = Math.min(1, dt*7); if (CAMT.s){ cam.s += (CAMT.s - cam.s)*k; if (CAMT.t){ const T = TERRE[CAMT.t] || CAMT.t; CAMT.x = INS.l + (W - INS.l - INS.r)/2 - T.x*cam.s; CAMT.y = INS.t + (H - INS.t - INS.b)/2 - T.y*cam.s; } } cam.x += (CAMT.x - cam.x)*k; cam.y += (CAMT.y - cam.y)*k; const ox = cam.x, oy = cam.y; limita(); const sOk = !CAMT.s || Math.abs(CAMT.s - cam.s) < .005; if ((Math.hypot(CAMT.x - cam.x, CAMT.y - cam.y) < 2 && sOk) || (ox !== cam.x && oy !== cam.y && sOk)) CAMT = null; }
+  if (CAMT){ /* spostamento della telecamera a tempo fisso, che parte e si ferma morbido (prima rincorreva il punto per secondi e lottava contro i bordi: sembrava che laggasse) */
+    const cxS = INS.l + (W - INS.l - INS.r)/2, cyS = INS.t + (H - INS.t - INS.b)/2;
+    if (!CAMT.t0){ const s0 = cam.s, x0 = cam.x, y0 = cam.y, ts = CAMT.s || s0; let tx = CAMT.x, ty = CAMT.y; if (CAMT.t){ const T = TERRE[CAMT.t] || CAMT.t; tx = cxS - T.x*ts; ty = cyS - T.y*ts; }
+      cam.s = ts; cam.x = tx; cam.y = ty; limita(); const s1 = cam.s, x1 = cam.x, y1 = cam.y; cam.s = s0; cam.x = x0; cam.y = y0;
+      const c0x = (cxS - x0)/s0, c0y = (cyS - y0)/s0, c1x = (cxS - x1)/s1, c1y = (cyS - y1)/s1, dist = Math.hypot((c1x - c0x)*s1, (c1y - c0y)*s1);
+      Object.assign(CAMT, {t0: performance.now(), s0, s1, c0x, c0y, c1x, c1y, d: Math.max(.32, Math.min(.7, .28 + dist/1600 + Math.abs(Math.log(s1/s0))*.35))}); }
+    const q = Math.min(1, (performance.now() - CAMT.t0)/1000/CAMT.d), e = q < .5 ? 4*q*q*q : 1 - Math.pow(-2*q + 2, 3)/2;
+    cam.s = CAMT.s0*Math.pow(CAMT.s1/CAMT.s0, e); const wx = CAMT.c0x + (CAMT.c1x - CAMT.c0x)*e, wy = CAMT.c0y + (CAMT.c1y - CAMT.c0y)*e; cam.x = cxS - wx*cam.s; cam.y = cyS - wy*cam.s; if (q >= 1) CAMT = null; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#1f3a22'; ctx.fillRect(0, 0, W, H); sfondo(); ctx.imageSmoothingEnabled = cam.s < .7;
   ctx.drawImage(cB, cam.x, cam.y, WW*cam.s, WH*cam.s);
   if (S){ const q = STAG(); if (q !== QV){ QT = QV < 0 ? -9e9 : performance.now(); QP = QV; QV = q; } passoStagioni(q); const k = Math.min(1, (performance.now() - QT)/1400), ora = STC[q], prima = QP >= 0 ? STC[QP] : null;
@@ -9114,7 +9175,7 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
     ctx.save(); ctx.globalAlpha = Math.max(0, e.t > 1 ? 1 - (e.t - 1)/.3 : 1); { let yy = sy - 30 - e.t*18; if (yy < INS.t + 16) yy = sy + 28 + e.t*10; ctx.translate(Math.round(sx), Math.round(yy)); } ctx.scale(pop, pop); ctx.font = `400 ${F}px "Lilita One", "Arial Black", sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = '#141433'; ctx.strokeText(e.txt, 0, 0); ctx.fillStyle = e.col; ctx.fillText(e.txt, 0, 0); ctx.restore(); }
   // terra conquistata: una bandiera del tuo colore cade dal cielo, si pianta con un rimbalzo e sventola; sopra sale la scritta "Tua!"
   for (let i = BAND.length - 1; i >= 0; i--){ const f = BAND[i]; f.t += dt; if (!TERRE[f.a] || f.t > 2.4){ BAND.splice(i, 1); continue; }
-    const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0), al = q > 2 ? 1 - (q - 2)/.4 : 1, P = 3;
+    const [sx, sy] = aSchermo(TERRE[f.a].x, TERRE[f.a].y), q = f.t, P = 3; let drop = q < .32 ? (1 - Math.pow(q/.32, 2))*-160 : (q < .5 ? -Math.sin((q - .32)/.18*Math.PI)*10 : 0); if (q < .32) drop = Math.max(drop, Math.min(0, INS.t + 6 - sy + 14*P)); /* cade da sotto la barra in alto, non ci passa sopra */ const al = q > 2 ? 1 - (q - 2)/.4 : Math.min(1, q/.1);
     ctx.save(); ctx.globalAlpha = Math.max(0, al); ctx.translate(Math.round(sx), Math.round(sy + drop)); ctx.imageSmoothingEnabled = false;
     if (q >= .32 && q < .6){ ctx.globalAlpha = Math.max(0, al)*(1 - (q - .32)/.28); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 10 + (q - .32)*120, 4 + (q - .32)*40, 0, 0, 7); ctx.fill(); ctx.globalAlpha = Math.max(0, al); }
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-2*P, -P, 5*P, P); ctx.fillStyle = '#141433'; ctx.fillRect(-P/2 - 1, -14*P - 1, P + 2, 14*P + 1); ctx.fillStyle = '#e8dcc0'; ctx.fillRect(-P/2, -14*P, P, 14*P);
@@ -9980,7 +10041,7 @@ function dlgMercato(g, scelta){ const F = S.fz[S.io], G = S.fz[g], v = amic(S.io
   const riga = (chi, R, cls = '') => `<div class="cq-mr ${cls}"><small>${chi}</small>${RIS.map(k => `<span data-r="${k}">${ico(IC[k], 2)} <b>${R[k]}</b></span>`).join('')}</div>`;
   const pallini = `<span class="cq-mpal" aria-label="Scambi rimasti: ${rimasti}">${[0, 1, 2, 3].map(i => `<i class="${i < rimasti ? 'on' : ''}"></i>`).join('')}</span>`;
   const n = LOTTO, r = quanto(sc.d, sc.a), mot = rimasti <= 0 ? 'Hai finito gli scambi di questa stagione: tornano nella prossima.' : F[sc.d] < n ? `Non hai abbastanza ${NOMI[sc.d]}: ne servono ${n}.` : G[sc.a] < r ? `${FZ[g].corto} ha solo ${G[sc.a]} ${NOMI[sc.a]}.` : '';
-  const o = ov(`<div class="dlg box cq-dlg cq-merc"><span class="kicker">${ico('moneta', 2)} Mercato</span><h2>Scambi con ${FZ[g].corto}</h2><p class="cq-mrim">Scambi rimasti in questa stagione: ${pallini} <b>${Math.max(0, rimasti)}</b></p>
+  const o = ov(`<div class="dlg box cq-dlg cq-merc"><button type="button" class="cq-xx" id="cqX" aria-label="Chiudi il mercato">✕</button><span class="kicker">${ico('moneta', 2)} Mercato</span><h2>Scambi con ${FZ[g].corto}</h2><p class="cq-mrim">Scambi rimasti in questa stagione: ${pallini} <b>${Math.max(0, rimasti)}</b></p>
     <div class="cq-mstat">${riga('Tu hai', F, 'io')}${riga(FZ[g].corto + ' ha', G)}</div>
     ${sc.fatto ? `<p class="cq-mok">${ico('ok', 2)}<span>Fatto! Hai dato <b>${sc.fatto.n} ${NOMI[sc.fatto.d]}</b> e ricevuto <b>${sc.fatto.r} ${NOMI[sc.fatto.a]}</b>.</span></p>` : ''}
     <p class="cq-mq">1. Cosa ti serve?</p><div class="cq-mch">${RIS.map(k => `<button type="button" data-a="${k}" class="${k === sc.a ? 'on' : ''}">${ico(IC[k], 3)}<span>${NOMI[k]}</span></button>`).join('')}</div>
@@ -9989,15 +10050,16 @@ function dlgMercato(g, scelta){ const F = S.fz[S.io], G = S.fz[g], v = amic(S.io
       <small>Dopo lo scambio avrai: ${NOMI[sc.a]} ${F[sc.a]} → <b>${F[sc.a] + r}</b> · ${NOMI[sc.d]} ${F[sc.d]} → <b>${Math.max(0, F[sc.d] - n)}</b></small>
       <small>Prezzo <b>${prezzoT}</b>${perche ? ' (' + perche + ')' : ''}.${acc ? '' : ' Con un accordo commerciale riceveresti il 30% in più.'}</small></div>
     ${mot ? `<p class="cq-warn">${mot}</p>` : ''}
-    <button class="big" id="cqSc" ${mot ? 'disabled' : ''}>Scambia</button>
+    <button class="big" id="cqSc" ${mot ? 'disabled' : ''}>${sc.fatto ? 'Scambia ancora' : 'Scambia'}</button>
     <p class="cq-nota">Gli scambi non usano mosse e ognuno fa salire un po’ l’amicizia.</p>
-    <button class="big alt" id="cqNo">Indietro</button></div>`);
-  if (sc.fatto){ o.querySelectorAll('.cq-mr.io [data-r]').forEach(e => { if (e.dataset.r === sc.fatto.a) e.classList.add('su'); if (e.dataset.r === sc.fatto.d) e.classList.add('giu'); }); sc.fatto = null; }
+    <div class="cq-adb"><button type="button" class="big mini alt" id="cqNo">Indietro</button><button type="button" class="big mini${sc.fatto ? ' cq-mfin' : ''}" id="cqFatto">Ho finito ${ico('ok', 2)}</button></div></div>`); /* prima dopo lo scambio la finestra tornava uguale e non si capiva come uscire */
+  if (sc.fatto){ o.querySelectorAll('.cq-mr.io [data-r]').forEach(e => { if (e.dataset.r === sc.fatto.a) e.classList.add('su'); if (e.dataset.r === sc.fatto.d) e.classList.add('giu'); }); sc.fatto = null; try { const box = o.querySelector('.dlg'); box.scrollTop = 0; o.scrollTop = 0; } catch(e){} }
+  o.querySelector('#cqX').onclick = () => { suona('tocco'); chiudiOv(); }; o.querySelector('#cqFatto').onclick = () => { suona('tocco'); chiudiOv(); };
   o.querySelector('#cqNo').onclick = () => MERC_DA === 'mercato' ? dlgMercatoTutto() : dlgDiplomazia(g);
   o.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; let d = sc.d === a ? RIS.filter(x => x !== a).sort((x, y) => F[y] - F[x])[0] : sc.d; suona('tocco'); dlgMercato(g, {a, d, fatto:null}); });
   o.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { suona('tocco'); dlgMercato(g, {a:sc.a, d:b.dataset.d, fatto:null}); });
   o.querySelector('#cqSc').onclick = () => { if ((S.scambi || 0) >= 4 || F[sc.d] < n || G[sc.a] < r) return; F[sc.d] -= n; G[sc.d] += n; F[sc.a] += r; G[sc.a] -= r; S.scambi = (S.scambi || 0) + 1; setAmic(S.io, g, amic(S.io, g) + 2); suona('moneta'); salva(); aggiornaUI(); stat('scambi'); dlgMercato(g, {a:sc.a, d:sc.d, fatto:{n, r, a:sc.a, d:sc.d}}); }; }
-function toast(t){ const x = el('cqToast'); x.textContent = t; x.className = 'cq-toast on'; clearTimeout(toast.tm); toast.tm = setTimeout(() => { x.className = 'cq-toast'; }, 1800); }
+function toast(t){ const x = el('cqToast'); x.textContent = t; x.className = 'cq-toast on'; try { evitaCoach(x); [200, 500, 900].forEach(ms => setTimeout(() => { if (x.classList.contains('on')) evitaCoach(x); }, ms)); } catch(e){} /* la guida può spostarsi subito dopo: ricontrollo */ clearTimeout(toast.tm); toast.tm = setTimeout(() => { x.className = 'cq-toast'; }, 1800); }
 // ===== il resoconto della stagione: una sola finestra con cosa è successo e cosa devi decidere =====
 let ULTIMO_REP = '';
 function altriInBreve(altri, tag){ const per = {}; for (const e of altri) if (FZ[e.f] && e.t !== 'opera') (per[e.f] = per[e.f] || []).push(e);
@@ -10028,7 +10090,6 @@ function cartaRichiesta(r){ if (!r || !S.fz[r.f] || !S.fz[r.f].vivo || (r.contro
 function cartaEvento(){ const E = S.evento; if (!E) return null; const D = EVENTI[E.k]; if (!D || (D.prepara && Object.values(E.d).some(v => v == null)) || (E.d.g && !S.fz[E.d.g].vivo) || (E.d.t && S.terre[E.d.t].own !== S.io)){ S.evento = null; return null; }
   const sc = D.scelte(E.d); return {ic:D.ic, kick:'Evento', tit:D.tit, testo:D.testo(E.d), scelte: sc.map(([t, ok, fn]) => [t, ok, () => { const r = fn(); S.eventi.push(E.k); S.evento = null; return r; }])}; }
 function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePartita(); return; }
-  if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; try { cambioStagione(); } catch(e){} } /* il cartello della stagione passa in alto mentre si apre il resoconto: nessuna attesa */
   const mie = ev.filter(e => !e.muto || e.t === 'att' || e.t === 'ribelle'), entrate = rendita(S.io), dc = prodCibo(S.io, S.turno) - mangia(S.io), q = (S.turno - 1) % 4;
   const tag = f => `<span class="cq-ntag" style="--c:${FZ[f].col}">${FZ[f].corto}</span>`;
   const contro = mie.filter(e => e.t === 'att' && e.contro === S.io), gruppi = {};
@@ -10045,11 +10106,11 @@ function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePar
       h += gruppi[f].map(e => `<div class="cq-nrow ${e.ok ? 'ko' : 'ok'}"><span>${TERRE[e.a] ? TERRE[e.a].nome : ''}</span><b>${e.ok ? 'Persa' : 'Difesa'}</b></div>`).join('') + '</div>'; }
     h += '</div>'; }
   if (io.length) h += `<div class="cq-nsez"><div class="cq-nh">${ico('bandiera', 2)} Il tuo borgo</div>${io.map(e => `<div class="cq-nmsg ${e.t === 'cresce' || e.t === 'autdif' ? 'ok' : e.t === 'neve' || e.t === 'nebbia' || e.t === 'carattere' || e.t === 'autonoma' || (e.t === 'autatt' && e.vs !== S.io) ? 'info' : 'ko'}">${e.testo}</div>`).join('')}</div>`;
-  if (altri.length) h += `<div class="cq-nsez"><div class="cq-nh">${ico('mappa', 2)} Gli altri borghi</div><div class="cq-nbs">${altriInBreve(altri, tag)}</div></div>`;
+  if (altri.length) h += `<details class="cq-nsez cq-ndet"><summary class="cq-nh">${ico('mappa', 2)} Gli altri borghi <small class="cq-ndn">${altri.length === 1 ? '1 fatto' : altri.length + ' fatti'} · tocca per leggere</small></summary><div class="cq-nbs">${altriInBreve(altri, tag)}</div></details>`; /* chiuso: una cosa alla volta, lo apri se vuoi */
   if (!h) h = `<div class="cq-nmsg info">Una stagione tranquilla: nessuno ha attaccato.</div>`;
   ULTIMO_REP = `<span class="kicker">${ico('pergamena', 2)} ${stagione(S.turno)}</span><h2>Cosa è successo</h2><div class="cq-nbody">${h}</div>`;
   const nota = q === 2 ? 'In autunno le castagne danno più cibo.' : q === 3 ? 'In inverno si raccoglie poco cibo.' : '';
-  const D = []; if (!S.mp){ while (S.proposte.length){ const c = cartaProposta(S.proposte.shift()); if (c) D.push(c); } while ((S.richieste || []).length){ const c = cartaRichiesta(S.richieste.shift()); if (c) D.push(c); } const ce = cartaEvento(); if (ce) D.push(ce); salva(); }
+  const D = []; if (!S.mp && !CG){ /* durante la guida niente proposte da decidere: arrivano dopo, una cosa alla volta */ while (S.proposte.length){ const c = cartaProposta(S.proposte.shift()); if (c) D.push(c); } while ((S.richieste || []).length){ const c = cartaRichiesta(S.richieste.shift()); if (c) D.push(c); } const ce = cartaEvento(); if (ce) D.push(ce); salva(); }
   const dec = D.length ? `<div class="cq-nsez cq-decs"><div class="cq-nh">${ico('pergamena', 2)} Da decidere <span class="cq-nconto"><i class="warn" id="cqDecN">${D.length}</i></span></div>${D.map((c, i) => `<div class="cq-dec" data-i="${i}"><span class="cq-deck">${ico(c.ic, 2)} ${c.kick}</span><b class="cq-dect">${c.tit}</b><p>${c.testo}</p><div class="cq-decb">${c.scelte.map(([t], j) => `<button type="button" class="big mini ${j ? 'alt' : ''}" data-dc="${i}|${j}">${t}</button>`).join('')}</div></div>`).join('')}</div>` : '';
   const o = ov(`<div class="dlg box cq-dlg cq-notizie"><span class="kicker">${ico('pergamena', 2)} ${stagione(S.turno)}</span><h2>Resoconto della stagione</h2>
     <div class="cq-nbody">${S.turno === TREGUA() + 1 ? `<p class="cq-warn">La tregua è finita: da ora i borghi si possono attaccare.</p>` : ''}${S.veloce && S.turno > VEL.stag - 4 && S.turno <= VEL.stag ? `<p class="cq-warn">${S.turno === VEL.stag ? 'Ultima stagione!' : 'Mancano ' + (VEL.stag - S.turno + 1) + ' stagioni alla fine.'} Ora vince ${FZ[classifica()[0]].corto} con ${punti(classifica()[0])} punti.</p>` : ''}${h}${dec}</div>
@@ -10067,7 +10128,7 @@ function notizie(ev){ el('cqToast').className = 'cq-toast'; if (S.fine){ finePar
   // le scelte da fare si vedono subito: la finestra scorre fin lì, e il pulsante grigio ci riporta
   const vaiScelta = () => { const c = o.querySelector('.cq-dec:not(.fatto)'); if (c) c.scrollIntoView({behavior:'smooth', block:'center'}); };
   if (resta()) setTimeout(vaiScelta, 700); const ft = ok.parentElement; if (ft) ft.addEventListener('click', () => { if (ok.disabled) vaiScelta(); });
-  ok.onclick = () => { if (resta()) return; chiudiOv(); if (S.mp && !mpAttesa()) proposte(); const dc = prodCibo(S.io, S.turno + 1) - mangia(S.io); if (dc < 0 && !ovAperto()) toast(`Attenzione: il cibo cala di ${-dc} a stagione`); pannello(); if (!S.mp && !CG) try { RITORNO.dopoStagione(); } catch(e){} }; aggiornaUI(); } // con la guida ancora aperta non ti chiedo di uscire
+  ok.onclick = () => { if (resta()) return; chiudiOv(); if (S.mp && !mpAttesa()) proposte(); let stag = false; if (S.stagVista !== S.turno && !S.mp){ S.stagVista = S.turno; stag = true; try { cambioStagione(); } catch(e){} } /* prima il resoconto, poi il cartello della nuova stagione: non più tutto insieme */ const dc = prodCibo(S.io, S.turno + 1) - mangia(S.io); if (dc < 0) setTimeout(() => { if (!ovAperto()) toast(`Attenzione: il cibo cala di ${-dc} a stagione`); }, stag ? 1950 : 0); pannello(); if (!S.mp && !CG) try { RITORNO.dopoStagione(); } catch(e){} }; aggiornaUI(); } // con la guida ancora aperta non ti chiedo di uscire
 function rivediStagione(){ if (!ULTIMO_REP) return; const o = ov(`<div class="dlg box cq-dlg cq-notizie">${ULTIMO_REP}<button class="big" id="cqOk">Chiudi</button></div>`); o.querySelector('#cqOk').onclick = chiudiOv; }
 function proposte(){ let p; if (S.mp){ const i = S.proposte.findIndex(x => !x.per || x.per === S.io); p = i >= 0 ? S.proposte.splice(i, 1)[0] : null; } else p = S.proposte.shift(); salva(); if (typeof p === 'string') p = {f:p, tipo:'all'}; const f = p && p.f;
   if (!p){ richieste(); return; }
@@ -10283,13 +10344,13 @@ function passoCG(){ if (!CG || !S) return; if (!attivo){ COACH.nascondi(); CG.vi
   if (CG.vista === CG.k) return; CG.vista = CG.k;
   const pausa = () => !attivo || ovAperto() || !!GIOCA || !!SCELTA || !!modo;
   const P = [
-    {t:'🏰 <b>Tocca qui</b>', s:'', dove: () => puntoTerra(S.io)},
-    {t:'<b>Arruola</b>', s:'', dove: () => { const b = el('cqRec'); return b && b.offsetWidth && sel === S.io ? b : puntoTerra(S.io); }},
-    {t:'<b>Tocca qui</b>', s:'', dove: () => puntoTerra(CG && CG.terra)},
+    {t:'🏰 <b>Tocca qui</b>', s:'È il tuo borgo', dove: () => puntoTerra(S.io)},
+    {t:'<b>Arruola</b>', s:'Più soldati per attaccare', dove: () => { const b = el('cqRec'); return b && b.offsetWidth && sel === S.io ? b : puntoTerra(S.io); }},
+    {t:'<b>Tocca qui</b>', s:'Una terra vicina da prendere', dove: () => puntoTerra(CG && CG.terra)},
     {t:'⚔️ <b>Attacca!</b>', s:'', dove: () => { const b = el('cqAtt'); return b && b.offsetWidth ? b : puntoTerra(CG && CG.terra); }},
-    {t:'<b>Fine stagione</b>', s:'', dove: () => el('cqFine')},
-    {t:'<b>Monete · cibo · legna</b>', s:'', dove: () => el('cqRis'), btn:'▸', next: () => { if (CG){ CG.k = 6; CG.vista = -1; passoCG(); } }},
-    {t:'💡 <b>= aiuto</b>', s:'', dove: () => el('cqCosa'), btn:'👍', next: fineCG}];
+    {t:'<b>Fine stagione</b>', s:'Poi muovono gli altri borghi', dove: () => el('cqFine')},
+    {t:'<b>Le tue risorse</b>', s:'Ogni stagione arrivano monete, cibo e legna. Toccale per vendere e scambiare.', dove: () => el('cqRis'), btn:'Ho capito ▸', next: () => { if (CG){ CG.k = 6; CG.vista = -1; passoCG(); } }},
+    {t:'💡 <b>= aiuto</b>', s:'Non sai cosa fare? Ti indica una mossa.', dove: () => el('cqCosa'), btn:'Ho capito 👍', next: fineCG}];
   const x = P[CG.k]; if (!x){ fineCG(); return; }
   if (CG.k === 0) vaiA(S.io);
   COACH.mostra({solo: true, saltaT: '✕', passo: CG.k + 1, tot: P.length, testo: x.t, sotto: x.s, dove: x.dove, pausa, su: true, bottone: x.btn || null, ok: x.next || fineCG, salta: x.btn ? null : fineCG}); }
@@ -10379,7 +10440,7 @@ function costruisciDom(){ root = document.createElement('section'); root.id = 'c
     <div id="cqToast" class="cq-toast" aria-live="polite"></div><div class="cq-zoom"><button type="button" id="cqZin" aria-label="Ingrandisci">+</button><button type="button" id="cqZout" aria-label="Rimpicciolisci">−</button></div><button class="cq-centra" id="cqCentra" aria-label="Rivedi tutta la mappa">${ico('centra', 2)}</button>
     <div class="cq-side"><div id="cqPan"></div><nav class="cq-bar"><button class="big alt cq-cosa" id="cqCosa" aria-label="Cosa faccio? Ti indico una mossa buona">${ico('lampadina', 2)}</button><button class="big alt" id="cqDip">${ico('amici', 2)} Diplomazia</button><button class="big" id="cqFine">Fine stagione ${ico('play', 2)}</button></nav></div>
     <section id="cqOv" class="overlay" hidden></section>`;
-  document.body.append(root); cv = el('cqCv'); ctx = cv.getContext('2d'); inputMappa();
+  document.body.append(root); cv = el('cqCv'); ctx = cv.getContext('2d'); inputMappa(); { let tm = 0; root.addEventListener('pointerdown', () => { clearTimeout(tm); TOCCO_ATT = 1; }, {passive: true}); const su = () => { clearTimeout(tm); tm = setTimeout(() => { TOCCO_ATT = 0; }, 350); }; addEventListener('pointerup', su, {passive: true}); addEventListener('pointercancel', su, {passive: true}); root.addEventListener('wheel', () => { TOCCO_ATT = 1; su(); }, {passive: true}); }
   root.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b || b.disabled || !root.contains(b)) return; const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height)*2.2, sp = document.createElement('span'); sp.className = 'cq-rip'; sp.style.cssText = `left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px;width:${d}px;height:${d}px`; b.append(sp); setTimeout(() => sp.remove(), 520);
     const bu = document.createElement('div'); bu.className = 'cq-burst'; bu.style.cssText = `left:${e.clientX}px;top:${e.clientY}px`; for (let i = 0; i < 8; i++){ const q = document.createElement('i'), a = i/8*Math.PI*2 + Math.random()*.4, v = 22 + Math.random()*16; q.style.setProperty('--dx', Math.cos(a)*v + 'px'); q.style.setProperty('--dy', Math.sin(a)*v + 'px'); q.style.background = ['#ffd03a', '#ffffff', '#ffe98a'][i % 3]; bu.append(q); } root.append(bu); setTimeout(() => bu.remove(), 560); }, {passive: true});
   el('cqZin').onclick = () => zoomIn(1.3); el('cqZout').onclick = () => zoomIn(1/1.3); el('cqPausa').onclick = pausa; el('cqRis').onclick = () => { if (CG && CG.k <= 4) return; if (CG && CG.k === 5){ CG.k = 6; CG.vista = -1; } dlgMercatoTutto(); }; el('cqDip').onclick = () => { if (CG && CG.k <= 4){ toast('Prima segui il dito: la Diplomazia la vediamo dopo.'); return; } dlgDiplomazia(); }; el('cqCentra').onclick = () => { if (cam.s > fitS*1.15 || !S) centra(); else vaiA(sel || S.io); };
@@ -10390,8 +10451,8 @@ function costruisciDom(){ root = document.createElement('section'); root.id = 'c
 let PRIMA_SNAP = null;
 let APRI_DOPO = null;
 function apri(dopo){ APRI_DOPO = dopo || null; if (!root) costruisciDom(); root.hidden = false; attivo = true; try { SUONI.musica('guerra'); } catch(e){}
-  if (!cB){ root.classList.add('vuoto'); ov(`<div class="dlg box cq-dlg cq-load"><span class="kicker">${ico('mappa', 2)} Conquista</span><h2>Disegno la mappa dei borghi…</h2><div class="cq-pbar"><i class="cq-carica" style="width:2%"></i></div></div>`, false);
-    const gen = generaMondo(), bar = el('cqOv').querySelector('.cq-pbar i'); bar.classList.remove('cq-carica'); bar.style.background = 'var(--giallo)';
+  if (!MONDO_OK){ root.classList.add('vuoto'); ov(`<div class="dlg box cq-dlg cq-load"><span class="kicker">${ico('mappa', 2)} Conquista</span><h2>Disegno la mappa dei borghi…</h2><div class="cq-pbar"><i class="cq-carica" style="width:2%"></i></div></div>`, false);
+    const gen = MONDO_GEN || generaMondo(), bar = el('cqOv').querySelector('.cq-pbar i'); MONDO_GEN = null; /* se si stava già preparando in sottofondo, continua da lì */ bar.classList.remove('cq-carica'); bar.style.background = 'var(--giallo)';
     const pezzo = () => { if (!attivo) return; let r; try { const t0 = performance.now(); do { r = gen.next(); } while (!r.done && performance.now() - t0 < 40); } catch(e){ console.error(e); r = {done:true}; }
       if (!r.done){ bar.style.width = Math.round((r.value || 0)*100) + '%'; setTimeout(pezzo, 0); } else { chiudiOv(); avviaCQ(); } };
     setTimeout(pezzo, 60); return; }
@@ -10648,7 +10709,7 @@ function suProposta(a, b, p){ const A = S.fz[a], B = S.fz[b]; for (const k in RI
   const k = pk(a, b); if (p.patto === 'patto') S.patti[k] = S.turno + 8; else if (p.patto === 'acc') S.acc[k] = true; else if (p.patto === 'all'){ S.all[k] = true; stat('all'); } else if (p.patto === 'sangue'){ S.all[k] = true; (S.sangue = S.sangue || {})[k] = true; cron(`${mpNomeDi(a)} e ${mpNomeDi(b)} firmano un patto di sangue.`, 3); mpEsito(); } salva(); aggiornaUI(); }
 const testoSu = p => { const l = o2 => Object.keys(RISP).filter(k => o2[k]).map(k => `${o2[k]} ${RISP[k][1]}`).join(', '); const d = l(p.dai), c = l(p.chiedi), pt = {patto:'un patto di non aggressione', acc:'un accordo commerciale', all:'un’alleanza', sangue:'un <b>patto di sangue</b>: alleati fino alla fine, vi mandate soldati e, se restate solo voi, vincete insieme'}[p.patto];
   return [d ? `Ti dà <b>${d}</b>.` : '', c ? `Ti chiede <b>${c}</b>.` : '', pt ? `Propone ${pt}.` : ''].filter(Boolean).join(' '); };
-return {esci: () => esci(), daiGloria,
+return {esci: () => esci(), daiGloria, mondo: () => MONDO_OK && !MONDO_GEN ? cB : null, preparaMondo, bordo: () => { if (!BORDO) preparaBordo(); return BORDO; }, scene: SCENE, mondoW: WW, mondoH: WH,
   formeDaTrovare: rar => SFOR.filter(f => FORME_SCR[f[0]] != null && FORME_SCR[f[0]] <= rar && !formeScr().includes(f[2])).map(f => f[0]).concat(SSAG.filter(g => SAG_SCR[g[0]] != null && SAG_SCR[g[0]] <= rar && !formeScr().includes(g[2])).map(g => 's_' + g[0])),
   daiForma: k => { const L = formeScr(); if (!L.includes('scr:' + k)) L.push('scr:' + k); try { localStorage.setItem(KFORME, JSON.stringify(L)); } catch(e){} },
   nomeForma: k => k.startsWith('s_') ? `Scudo «${(SSAG.find(g => g[0] === k.slice(2)) || [k, k])[1]}»` : `Stemma «${(SFOR.find(f => f[0] === k) || [k, k])[1]}»`, rarForma: k => (k.startsWith('s_') ? SAG_SCR[k.slice(2)] : FORME_SCR[k]) || 1,
@@ -10979,6 +11040,10 @@ document.addEventListener('keydown', e => {
   else if (k === '+' || k === '=') clic('#zIn'); else if (k === '-') clic('#zOut');
 });
 // ===== COACH: la guida che indica col dito cosa toccare (usata da missioni, tempo reale e Conquista) =====
+// un avviso non deve finire sopra la nuvoletta o l'anello della guida: se si toccano, l'avviso scende sotto
+window.evitaCoach = function(t){ try { t.style.marginTop = ''; const c = document.getElementById('coach'), r0 = document.getElementById('coachRing'); const a = t.getBoundingClientRect(); let giu = 0;
+  for (const e of [c, r0]){ if (!e || e.hidden || getComputedStyle(e).visibility === 'hidden') continue; const b = e.getBoundingClientRect(); if (b.width && a.left < b.right && a.right > b.left && a.top < b.bottom + 6 && a.bottom > b.top - 6) giu = Math.max(giu, b.bottom + 10 - a.top); }
+  if (giu > 0) t.style.marginTop = Math.round(giu) + 'px'; } catch(e){} };
 const COACH = window.COACH = (() => {
   let box = null, ring = null, dito = null, cfg = null, raf = 0, tMini = 0;
   const MINI_DOPO = 4200; // millisecondi di lettura prima di farsi piccola
@@ -11014,8 +11079,8 @@ const COACH = window.COACH = (() => {
       const vic = !!(cfg.solo && b); box.classList.toggle('vicino', vic);
       // se il punto da toccare è un bottone, bastano anello e mano: la nuvoletta finiva sopra le scritte vicine (Leggi, titoli, tasti)
       const fuori = !!(b && (b.x < 4 || b.y < 4 || b.x > innerWidth - 4 || b.y > innerHeight - 4));   // il punto è fuori dallo schermo: niente nuvoletta che indica il vuoto
-      box.style.visibility = (vic && b.el) || (vic && fuori) ? 'hidden' : '';
-      if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; let lim = innerHeight - 80; /* la nuvoletta non va sopra la scheda e i tasti in basso */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #tbAiuto, #cqPan, .cq-bar')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 8); } let y = b.y + b.h/2 + 40; if (y + bh > lim) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
+      box.style.visibility = (vic && b.el && !cfg.bottone) || (vic && fuori) ? 'hidden' : ''; /* se il passo spiega qualcosa (ha il tasto ▸) la nuvoletta si vede anche sopra un pulsante */
+      if (vic){ const bw = box.offsetWidth, bh = box.offsetHeight; const ora = performance.now(); if (!posiziona.lt || ora - posiziona.lt > 300){ posiziona.lt = ora; let lim = innerHeight - 80; /* la nuvoletta non va sopra la scheda e i tasti in basso (misurato 3 volte al secondo, non a ogni fotogramma) */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #tbAiuto, #cqPan, .cq-bar')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 8); } posiziona.lim = lim; } const lim = posiziona.lim; let y = b.y + b.h/2 + 40; if (y + bh > lim) y = b.y - b.h/2 - bh - 16; y = Math.max(8, y);
         /* important: anche da piccola (mini) la nuvoletta resta attaccata alla mano, non scappa in fondo allo schermo */ box.style.setProperty('left', Math.max(8, Math.min(innerWidth - bw - 8, b.x - bw/2)) + 'px', 'important'); box.style.setProperty('top', y + 'px', 'important'); box.style.setProperty('bottom', 'auto', 'important'); }
       else { box.style.removeProperty('left'); box.style.removeProperty('top'); box.style.removeProperty('bottom'); } } }
   function armaMini(){ clearTimeout(tMini); if (cfg && !cfg.bottone) tMini = setTimeout(() => { if (cfg && !cfg.bottone && box && !box.hidden) box.classList.add('mini'); }, MINI_DOPO + (cfg.sotto ? 1200 : 0)); }
@@ -11125,7 +11190,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261129231657';
+  const VERSIONE = window.DS_VER = '20261130075629';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
@@ -11550,6 +11615,10 @@ html.pcbig #cqStagFx{zoom:var(--pcz,1)}
 .cq-nconta b{display:inline-block;animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @keyframes cqConta{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
 .cq-vola{position:fixed;left:0;top:0;z-index:100005;pointer-events:none;image-rendering:pixelated}
+.cq-ndet > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cq-ndet > summary::-webkit-details-marker{display:none}.cq-ndet > summary::after{content:'▸';margin-left:auto;opacity:.7;transition:transform .2s}.cq-ndet[open] > summary::after{transform:rotate(90deg)}.cq-ndn{font-weight:600;opacity:.75;font-size:12px}.cq-ndet:not([open]) .cq-nbs{display:none}
+#coach.solo .co-s{max-width:290px;margin:4px auto 0;font-size:14.5px;line-height:1.3;white-space:normal;color:#3a3a5a} /* la riga di spiegazione sotto le 2 parole della guida */
+.cq-merc{position:relative}.cq-merc > *,.cq-dlg > .big,.cq-dlg > .cq-adb,.cq-dlg > button{flex-shrink:0} /* il tasto Scambia veniva schiacciato */.cq-xx{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:3px solid #141433;background:#fff;color:#141433;font:900 16px/1 system-ui;display:grid;place-items:center;cursor:pointer;z-index:2;padding:0}.cq-xx::after{content:'';position:absolute;inset:-6px;border-radius:50%}
+.cq-merc .cq-adb .cq-mfin{animation:cqConta .5s cubic-bezier(.3,1.7,.5,1)}
 @media (max-width:620px){ #cqStagFx{top:calc(6px + env(safe-area-inset-top))} } /* telefono: sotto la barra delle risorse */
 @media (prefers-reduced-motion: reduce){ #cqStagFx.on,#cqStagFx .csf-ic{animation:none!important} }
 /* tempo reale: vita persa (bordo rosso), poche vite (bordo che pulsa), numeri vicino ai contatori */
