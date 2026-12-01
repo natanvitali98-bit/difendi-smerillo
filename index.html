@@ -1247,7 +1247,7 @@ img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;
 .cr-ing{width:40px;height:40px;border-radius:12px;background:rgba(20,20,51,.82);border:0;display:grid;place-items:center}
 .cr-pagine{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .cr-pagine::-webkit-scrollbar{display:none}
-.cr-pg{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:6px 14px 16px;display:flex;flex-direction:column;gap:10px}
+.cr-pg{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;overflow-x:hidden;padding:6px 14px 16px;display:flex;flex-direction:column;gap:10px}
 .cr-h{font:400 28px var(--f-big);color:#fff;text-shadow:0 3px 0 var(--linea);-webkit-text-stroke:1px var(--linea);margin:4px 0 2px;display:flex;align-items:baseline;gap:8px}
 .cr-h small{font:700 14px var(--f-body);color:#f0f4ff;-webkit-text-stroke:0;text-shadow:none}
 .cr-arena{justify-content:flex-end;gap:12px}
@@ -5472,7 +5472,7 @@ function CARICA(fn, testo, ev){
 }
 window.CARICA = CARICA;
 /* la barra Oggi/Imprese/Conquista sa quando è attaccata in alto */
-document.addEventListener('scroll', e => { const pg = e.target; if (!pg || !pg.classList || !pg.classList.contains('cr-pg')) return; const sg = pg.querySelector(':scope > .cr-seg'); if (!sg) return; sg.classList.toggle('attaccata', pg.scrollTop > 4 && sg.getBoundingClientRect().top - pg.getBoundingClientRect().top < 2); }, true);
+document.addEventListener('scroll', e => { const pg = e.target; if (!pg || !pg.classList || !pg.classList.contains('cr-pg')) return; if (pg.scrollLeft) pg.scrollLeft = 0; /* il logo sborda un po': la pagina non deve mai spostarsi di lato (su iPhone restava tagliata a sinistra) */ const sg = pg.querySelector(':scope > .cr-seg'); if (!sg) return; sg.classList.toggle('attaccata', pg.scrollTop > 4 && sg.getBoundingClientRect().top - pg.getBoundingClientRect().top < 2); }, true);
 
 let RIENTRO = null; // dopo uno scrigno si torna dove eri, senza rifare le animazioni
 function mostraMenu(pannello){
@@ -11393,7 +11393,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261201095040';
+  const VERSIONE = window.DS_VER = '20261201124115';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
