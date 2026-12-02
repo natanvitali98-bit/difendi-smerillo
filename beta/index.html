@@ -464,6 +464,7 @@ body,#tb{background:radial-gradient(120% 80% at 50% 0%,#3d86ff 0%,#2457d8 45%,#1
 #tb .tbl{background:rgba(20,20,51,.78);border-radius:14px;padding:5px 12px;min-width:0;flex:1;flex-direction:column-reverse}
 #tb .tbl b{font-family:var(--f-big)!important;font-weight:400;color:#fff;font-size:17px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset}
 #tb .tbl span{color:#9fb8ff;font-size:12px;font-weight:700;font-family:var(--f-body)!important}
+#tbTurno{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tbTurno.obi,#tbTurno.obi *{color:#ffd23f!important}
 #tb .tbr{gap:6px}
 #tbPorta,#tbNem{background:rgba(20,20,51,.78);border-radius:14px;padding:8px 10px;color:#fff;font-family:var(--f-big)!important;font-weight:400;font-size:17px}
 #tbMenu{width:44px;height:44px;border-radius:14px;background:var(--giallo);color:var(--linea);border:3px solid var(--linea);box-shadow:0 4px 0 var(--linea);font-family:var(--f-big);font-size:18px}
@@ -7357,7 +7358,11 @@ let annT = 0; function annuncia(t, c){ const b = el('tbBanner'); if (!b) return;
 function info(){
   const box = el('tbInfo'); if (!S) return;
   const R = V || S;
-  { const st = statoTurno(); el('tbTurno').innerHTML = 'Turno ' + Math.min(S.turno, 99) + (st && !S.esito ? ` · <span class="tbst2 ${st.c}">${st.p}</span>` : '');
+  { const st = statoTurno(), nR = R.nem.length + S.coda.length;
+    /* riga fissa con l'obiettivo: quando tocca a te (da solo) il giocatore vede sempre cosa deve fare */
+    const obi = !online() && !S.vs && S.prova == null && !S.esito && st && st.c === 'io' && nR > 0 && M.metaNome;
+    el('tbTurno').classList.toggle('obi', !!obi);
+    el('tbTurno').innerHTML = obi ? '<span class="tbobi">🎯 ' + 'Difendi ' + (M.metaNome.length > 18 && M.corto ? M.corto : M.metaNome) + '</span>' : 'Turno ' + Math.min(S.turno, 99) + (st && !S.esito ? ` · <span class="tbst2 ${st.c}">${st.p}</span>` : '');
     if (online()){ const vs = NET.modo === 'vs', mio = !V && mioTurno(), lui = !V && !mio, am = (ULTIMO.amico || 'Amico').slice(0, 9);
       const h = `<span class="olt ${mio ? 'att' : ''}">${vs ? (NET.ruolo === 'd' ? '🛡️' : '🐴') : '🟡'} Tu</span><span class="olv">vs</span><span class="olt ${lui ? 'att' : ''}">${vs ? (NET.ruolo === 'd' ? '🐴' : '🛡️') : '🔵'} ${am}</span>`;
       const t = el('tbTit'); if (t._h !== h){ t._h = h; t.innerHTML = h; } }
