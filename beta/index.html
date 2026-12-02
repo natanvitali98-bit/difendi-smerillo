@@ -905,7 +905,7 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 .mi-nastro::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#e0383f 0,#b81f2a 55%,#8e1520 100%);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
 .mi-nastro::after{content:'';position:absolute;left:22px;right:22px;top:5px;bottom:5px;border-top:2px dashed rgba(255,214,120,.65);border-bottom:2px dashed rgba(255,214,120,.65);pointer-events:none}
 .mi-k{position:relative;display:block;font-family:'Pixelify Sans',var(--f-big),sans-serif;font-weight:700;font-size:15px;letter-spacing:4px;color:#ffe9a8;text-transform:uppercase;text-shadow:0 2px 0 #5a0a10}
-.mi-t{position:relative;display:block;font-family:var(--f-big),sans-serif;font-weight:400;font-size:clamp(28px,8.6vw,44px);line-height:1;color:#fff;-webkit-text-stroke:1.5px #4a0810;text-shadow:0 4px 0 #5a0a10;white-space:nowrap}
+.mi-t{position:relative;display:block;font-family:var(--f-big),sans-serif;font-weight:400;font-size:min(clamp(28px,8.6vw,44px),calc((92vw - 96px) / (var(--n,12) * .56)));line-height:1;color:#fff;-webkit-text-stroke:1.5px #4a0810;text-shadow:0 4px 0 #5a0a10;white-space:nowrap}
 .mi-t i{display:inline-block;font-style:normal;white-space:pre}
 .mi-luce{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);pointer-events:none}
 .mi-luce::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:miLuce 2.9s ease-in-out .9s 1 both}
@@ -3002,7 +3002,7 @@ body:has(#tbOv:not([hidden])) #pcTasti,body:has(#cqOv:not([hidden])) #pcTasti{di
 @media (min-width:860px) and (min-aspect-ratio:1/1), (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){#cqOv::after{background:linear-gradient(90deg,rgba(14,22,70,.35),rgba(14,22,70,0) 45%)}}
 @keyframes cqVelo{from{opacity:0}}
 @media (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){ body:has(#cq:not([hidden])) #coach.sopra{top:112px} }
-#asChip small{font-size:10.5px;letter-spacing:.5px;display:block;line-height:1;opacity:.85}
+#asChip small{font-size:10.5px;letter-spacing:.5px;display:block;line-height:1.1;opacity:.85;max-width:46px;text-align:center;text-transform:uppercase;white-space:normal}
 
 /* menu su schermi bassi (es. 960x540 di CrazyGames): niente contenuto tagliato in alto */
 .cr-pg.cr-arena{justify-content:safe flex-end}
@@ -5092,7 +5092,7 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
   // guida corta in 3 passi: metti una torre (un tocco), VIA!, colpisci
   if (!costruite){ k = 'pallino'; n = 1; t = '<b>Tocca qui</b>'; sub = ''; mappa = pallino;
     if (!ORIZ && !(S.modo && S.modo.tipo === 'costruisci')){ NEG = false; S.sel = null; S.modo = {tipo:'costruisci', t:'vedetta', guida:true}; POSTI = calcolaPosti(); costruisciTorri(); setTimeout(ui, 0); } }
-  else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶︎ VIA!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
+  else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶︎ Via!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
   else if (S.inCorso && S.ondata === 1 && !S.toccoNem){ k = 'nem'; n = 3; t = '<b>Colpisci!</b>'; sub = '';
     mappa = () => { const r = cv.getBoundingClientRect(), x = S.nemici.find(m => !m.morto); if (!x) return null; const [a, b] = P(x.e, x.n, x.z || 0), sx = r.left + a*scale + ox, sy = r.top + b*scale + oy; if (sx < Math.max(0, r.left + 10) || sx > Math.min(innerWidth, r.right - 10) || sy < Math.max(60, r.top + 40) || sy > Math.min(innerHeight - 120, r.bottom - 20)) return null; return {x: sx, y: sy - 10, r: 28}; }; } /* il nemico deve essere dentro la mappa: su PC sopra c'è la barra e l'anello finiva sul vuoto */
   else { k = 'fine'; n = 0; t = '<b>Bravo!</b> 👍'; sub = ''; ok = false; }
@@ -7245,7 +7245,7 @@ const GUIDAKEY = 'difendi-smerillo-guida';
 let guida = (() => { try { return localStorage.getItem(GUIDAKEY) ? -1 : 0; } catch(e){ return 0; } })();
 const dif = t => S && S.dif.find(d => d.tipo === t);
 const GUIDA = [
-  {get t(){ return `🛡️ <b>Difendi la Chiesa!</b>`; }, sub:'', punta:null, ok:() => false, bottone:'▶︎ VIA!'},
+  {get t(){ return `🛡️ <b>Difendi la Chiesa!</b>`; }, sub:'', punta:null, ok:() => false, bottone:'▶︎ Via!'},
 ];
 function passoGuida(){ if (!S || guida < 0 || MI !== 0 || NET) return null; while (guida < GUIDA.length && GUIDA[guida].ok()) guida++; if (guida >= GUIDA.length){ fineGuida(); return null; } if (PROVA) return null; if (GUIDA[guida].quando && !GUIDA[guida].quando()) return null; return GUIDA[guida]; }
 let COACH_TB = -1;
@@ -7781,7 +7781,7 @@ function introMissione(kicker, titolo, num = ''){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !S){ EPICO.banner(kicker, titolo); return; }
   const host = el('tb'); host.querySelectorAll('.mi-ov').forEach(x => x.remove());
   const o = document.createElement('div'); o.className = 'mi-ov';
-  o.innerHTML = `<div class="mi-velo"></div><div class="mi-tit"><div class="mi-scudo"><b>${num || '★'}</b></div><div class="mi-nastro"><span class="mi-luce"></span><span class="mi-k">${kicker}</span><b class="mi-t">${[...titolo].map(c => '<i>' + c + '</i>').join('')}</b></div></div><b class="mi-go">Tocca a te!</b>`;
+  o.innerHTML = `<div class="mi-velo"></div><div class="mi-tit"><div class="mi-scudo"><b>${num || '★'}</b></div><div class="mi-nastro"><span class="mi-luce"></span><span class="mi-k">${kicker}</span><b class="mi-t" style="--n:${[...titolo].length}">${[...titolo].map(c => '<i>' + c + '</i>').join('')}</b></div></div><b class="mi-go">Tocca a te!</b>`;
   host.append(o); const t0 = adesso(), A = [], D = Math.max(2900, Math.round((1.75 + S.dif.length*.12 + .1 + S.nem.length*.12 + .9)/.8*1000)); introFino = performance.now() + D;
   const an = (q, k, opt) => { const a = o.querySelector(q).animate(k, Object.assign({duration:D, fill:'both'}, opt)); A.push(a); return a; };
   A.push(cvt.animate([{transform:'translateY(-7%) scale(1.32)', filter:'brightness(.55)'}, {transform:'none', filter:'brightness(1)', offset:.42, easing:'cubic-bezier(.2,.7,.2,1)'}, {transform:'none', filter:'brightness(1)'}], {duration:D, easing:'cubic-bezier(.3,0,.2,1)'}));
@@ -11497,7 +11497,7 @@ const RITORNO = window.RITORNO = (() => {
     setTimeout(mostraChip, 1200); }
   function mostraChip(){ const s = stato(); if (!s.in || s.passo >= PASSI.length){ togliChip(); return; } const i = PASSI.indexOf(s.in);
     if (!chip){ chip = document.createElement('button'); chip.type = 'button'; chip.id = 'asChip'; document.body.append(chip); chip.onclick = () => chiediSalta(); }
-    chip.innerHTML = `<small>PROVA</small><b>▸</b>`; chip.title = 'Salta la prova'; chip.setAttribute('aria-label', chip.title); chip.hidden = false;
+    chip.innerHTML = `<small>Salta prova</small><b>▸</b>`; chip.title = 'Salta la prova'; chip.setAttribute('aria-label', chip.title); chip.hidden = false;
     // sparisce quando c'è altro sopra (scrigni, finestre, fine partita)
     if (!chip._t) chip._t = setInterval(() => { if (!chip || chip.hidden) return; chip.classList.toggle('via', !!document.querySelector('.scr-stage, #pausa:not([hidden]), #tbOv:not([hidden]), #cqOv:not([hidden]), #end:not([hidden]), #cards:not([hidden]), #rtOv:not([hidden]), #accOv:not([hidden]), #coach:not([hidden]), body.tb-prova')); }, 400); }
   function togliChip(){ if (chip) chip.hidden = true; }
