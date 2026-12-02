@@ -590,6 +590,8 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 
 #tbInfo.su{top:60px;bottom:auto;right:60px}
 #tbInfo.mini{pointer-events:none}
+/* un avviso alla volta: quando c'è il fumetto della manina, la scritta in basso ("Segui il dito", "Colpisci: tocca un soldato giallo") sparisce perché ripete la stessa cosa */
+#tbInfo.mini{transition:opacity .25s 1.5s}body:has(#coach:not([hidden])) #tbInfo.mini{opacity:0!important;transition-delay:0s}
 #tbInfo:not(.mini){max-height:34%}
 .indietro{align-self:flex-start;display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 14px 4px 10px;margin:-6px 0 -4px -4px;border-radius:999px;background:var(--carta2,#eef3ff);color:var(--testo,#1c1c3c);font-weight:700;font-size:15px;border:0}
 .indietro:active{transform:translateY(1px)}
