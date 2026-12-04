@@ -1354,6 +1354,7 @@ img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;
 .am-rv{margin:0;font-size:13px;color:#cfd8ff}
 .am-inv{width:100%}.am-nota{font-size:13px}
 /* ===== classifica: podio ===== */
+.cl-osp{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:7px;background:rgba(255,255,255,.14);color:#d3d9ff;font:700 10px/1.4 var(--f-body);font-style:normal;letter-spacing:.3px;vertical-align:2px;text-transform:uppercase}.cl-pd .cl-osp{display:table;margin:3px auto 0}.cl-mat{background:none;border:0;padding:0;font:inherit;color:#ffd23f;text-decoration:underline;cursor:pointer}.cl-tieni{margin:8px 0 0;width:100%}
 .cl-podio{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:end;gap:6px;margin:4px 0 10px}
 .cl-pd{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:#fff;min-width:0;animation:pgEntra .5s cubic-bezier(.2,.9,.3,1.3) both}
 .cl-pd.p1{animation-delay:.15s}.cl-pd.p3{animation-delay:.08s}
@@ -10974,7 +10975,7 @@ const ACC = window.ACC = (() => {
       ok.disabled = true; ok.textContent = 'Un attimo…'; err('');
       try { const r = tab === 'recupera' ? await rpc('ds_recupera', {p_nome: n, p_codice: cod, p_nuovo: s}) : await rpc(tab === 'crea' ? 'ds_registra' : 'ds_entra', {p_nome: n, p_segreto: s}); ok.disabled = false; ok.textContent = testoOk;
         if (r.errore){ try { SUONI.suona('tonfo'); } catch(e){} b.classList.remove('acc-scuoti'); void b.offsetWidth; b.classList.add('acc-scuoti'); return err({nome:'Nome non valido: da 3 a 16 caratteri.', brutto:'Questo nome non si può usare: scegline uno senza parolacce.', segreto:'Parola segreta non valida.', preso:'Questo nome è già usato: scegline un altro.', sbagliato:'Nome o parola segreta sbagliati.', codice:'Nome o codice di recupero sbagliati.', bloccato:`Troppi tentativi sbagliati: riprova tra ${r.minuti} minuti.`}[r.errore] || 'Qualcosa non va, riprova.'); }
-        A = {token: r.token, nome: r.nome, ultimo: r.aggiornato}; salvaA(); rpc('ds_stato', {p_token: r.token}).then(x => { if (A && x && x.fondatore){ A.fond = x.fondatore; salvaA(); aggiornaFond(); } if (A && x) doni(x); }).catch(() => {});
+        A = {token: r.token, nome: r.nome, ultimo: r.aggiornato}; salvaA(); { const an = anonId(); if (an) rpc('ds_ospite_via', {p_anon: an, p_token: r.token}).then(() => { try { localStorage.removeItem(ONOME); } catch(e){} }).catch(() => {}); } rpc('ds_stato', {p_token: r.token}).then(x => { if (A && x && x.fondatore){ A.fond = x.fondatore; salvaA(); aggiornaFond(); } if (A && x) doni(x); }).catch(() => {});
         if (r.codice) mostraCodice(r.codice, tab === 'recupera' ? 'Parola segreta cambiata! Ecco il tuo nuovo codice di recupero: quello vecchio non vale più.' : 'Questo codice serve se dimentichi la parola segreta. Salvalo adesso: fai uno screenshot o scrivilo da qualche parte.', () => dopoAccesso(r.aggiornato, tab === 'crea'));
         else dopoAccesso(r.aggiornato, tab === 'crea'); }
       catch(e){ ok.disabled = false; ok.textContent = testoOk; err(rete()); } };
@@ -11083,6 +11084,19 @@ const ACC = window.ACC = (() => {
       c.querySelector('#accSi').onclick = async () => { await invia(true); try { rpc('ds_esci', {p_token: A.token}); } catch(e){} A = null; salvaA(); segna('off'); chiudi(); avviso('Sei uscito dall’account.'); }; }; }
   // ---------- salvataggio automatico
 
+  // ospiti in classifica: chi non ha l'account entra lo stesso, con un nome provvisorio dato dal server (si può cambiare)
+  const ONOME = 'difendi-smerillo-nome-osp';
+  const anonId = () => { try { return localStorage.getItem('difendi-smerillo-anon'); } catch(e){ return null; } };
+  const nomeOsp = () => { try { return localStorage.getItem(ONOME) || 'Difensore'; } catch(e){ return 'Difensore'; } };
+  let ospHash = '';
+  async function ospiteInvia(forza, keep){ if (A || provaAttiva()) return; const an = anonId(); if (!an) return; const tutto = dati(), d = {};
+    ['difendi-smerillo-missioni', 'difendi-smerillo-profilo', 'difendi-smerillo-casata', 'difendi-smerillo-assedio'].forEach(k => { if (tutto[k] != null) d[k] = tutto[k]; });
+    if (!d['difendi-smerillo-missioni'] && !d['difendi-smerillo-casata'] && !d['difendi-smerillo-assedio']) return; /* non ha ancora giocato: niente riga vuota */
+    const h = hash(d); if (!forza && h === ospHash) return; ospHash = h;
+    try { const r = await rpc('ds_ospite_salva', {p_anon: an, p_dati: d}, keep); if (r && r.nome) localStorage.setItem(ONOME, r.nome); } catch(e){ ospHash = ''; } }
+  function rinominaOsp(box){ const c = finestra(`<h2>Il tuo nome in classifica</h2><p class="acc-sub">Lo vedono tutti. Da 3 a 18 caratteri, niente parolacce.</p><label class="acc-f">Nome<input id="accN" maxlength="18" autocomplete="off" value="${esc(nomeOsp())}"></label><p class="acc-err" id="accE" hidden></p><button class="big" id="accSi">Salva</button><button class="big alt" data-x>Annulla</button>`);
+    const err = t => { const e = c.querySelector('#accE'); e.textContent = t; e.hidden = !t; }; c.querySelector('[data-x]').onclick = chiudi;
+    c.querySelector('#accSi').onclick = async () => { const n = c.querySelector('#accN').value.trim(); try { const r = await rpc('ds_ospite_rinomina', {p_anon: anonId(), p_nome: n}); if (r.errore) return err({formato:'Da 3 a 18 caratteri: lettere, numeri e spazi.', brutto:'Questo nome non si può usare: scegline uno senza parolacce.', preso:'Questo nome è già usato: scegline un altro.', anon:'Gioca prima una missione.'}[r.errore] || 'Qualcosa non va, riprova.'); localStorage.setItem(ONOME, r.nome); chiudi(); CL.cache = {}; carica(box); } catch(e){ err('Non riesco a collegarmi.'); } }; }
   // classifica online
   const CL = {tipo:'livello', cache:{}};
   const CLT = {livello:['Livello', 'stella', 'esperienza'], stelle:['Stelle', 'stella', 'stelle'], assedio:['Assedio', 'torre', 'tappa'], gloria:['Conquista', 'bandiera', 'gloria']};
@@ -11096,23 +11110,25 @@ const ACC = window.ACC = (() => {
   async function carica(box){ const tipo = CL.tipo, L = box.querySelector('#clL'), io = box.querySelector('#clIo'); if (!L) return;
     const disegna = r => { if (CL.tipo !== tipo) return;
       if (r.mia){ const tua = (r.righe || []).findIndex(x => x.io); if (tua >= 0) r.mia.pos = tua + 1; } // stesso numero della riga in classifica
-      if (!A) io.innerHTML = `<div class="cl-card off"><span><b>Non sei in classifica</b><small>Crea un account per sfidare gli altri giocatori.</small></span><button type="button" class="cl-acc" id="clAcc">Crea account</button></div>`;
+      if (!A && r.mia) io.innerHTML = `<div class="cl-card osp"><span class="cl-pos big">${r.mia.pos}°</span><span><b>${esc(nomeOsp())}<i class="cl-osp">ospite</i></b><small><button type="button" class="cl-mat" id="clNome">cambia nome</button> · crea un account per tenere il posto</small></span><span class="cl-v">${valore(tipo, r.mia.v)}</span></div><button type="button" class="big mini cl-tieni" id="clAcc">Crea account e tieni il posto</button>`;
+      else if (!A) io.innerHTML = `<div class="cl-card off"><span><b>Non sei ancora in classifica</b><small>${tipo === 'gloria' ? 'Gioca a Conquista per entrarci, anche senza account.' : tipo === 'assedio' ? 'Gioca ad Assedio per entrarci, anche senza account.' : 'Gioca una missione per entrarci, anche senza account.'}</small></span><button type="button" class="cl-acc" id="clAcc">Crea account</button></div>`;
       else if (r.mia) io.innerHTML = `<div class="cl-card"><span class="cl-pos big">${r.mia.pos}°</span><span><b>${esc(A.nome)}${A.fond ? med(A.fond, 'mini') : ''}</b><small>la tua posizione su ${r.totale} giocatori</small></span><span class="cl-v">${valore(tipo, r.mia.v)}</span></div>`;
       else io.innerHTML = `<div class="cl-card"><span><b>${esc(A.nome)}</b><small>${tipo === 'gloria' ? 'Gioca a Conquista per entrare in questa classifica.' : tipo === 'assedio' ? 'Gioca ad Assedio per entrare in questa classifica.' : 'Gioca una missione per entrare in classifica.'}</small></span></div>`;
       if (tipo === 'gloria') io.insertAdjacentHTML('beforeend', `<button type="button" class="fd-cl" data-targa>${med(0, 'mini')}<span><b>Targa dei Fondatori</b><small>I primi 10 a giocare a Conquista</small></span><i>Leggi</i></button>`);
-      const b = io.querySelector('#clAcc'); if (b) b.onclick = () => apri('crea');
-      r.righe = r.righe || []; r.righe.forEach((x, i) => { x.pos = i + 1; }); /* posizioni in fila 1, 2, 3… anche a pari punti */ const pod = r.righe.slice(0, 3); L.innerHTML = r.righe.length ? (pod.length >= 2 ? `<div class="cl-podio">${[2, 1, 3].map(n => { const x = pod[n - 1]; return x ? `<div class="cl-pd p${n}${x.io ? ' io' : ''}"><span class="cl-av" data-av="${esc(x.av)}"></span><b>${esc(x.nome)}</b><span class="cl-pv">${valore(tipo, x.v)}</span><div class="cl-blocco"><i>${x.pos}</i></div></div>` : '<div class="cl-pd vuoto"></div>'; }).join('')}</div>` : '') + r.righe.filter((x, i) => pod.length < 2 || i >= 3).map(x => `<div class="cl-r ${x.io ? 'io' : ''} ${x.pos <= 3 ? 'p' + x.pos : ''}"><span class="cl-pos">${x.pos}</span><span class="cl-av" data-av="${esc(x.av)}"></span><b class="cl-n">${esc(x.nome)}${x.fond ? med(x.fond, 'mini') : ''}</b><span class="cl-v">${valore(tipo, x.v)}</span></div>`).join('')
+      const b = io.querySelector('#clAcc'); if (b) b.onclick = () => apri('crea'); { const nb = io.querySelector('#clNome'); if (nb) nb.onclick = () => rinominaOsp(box); }
+      r.righe = r.righe || []; r.righe.forEach((x, i) => { x.pos = i + 1; }); /* posizioni in fila 1, 2, 3… anche a pari punti */ const pod = r.righe.slice(0, 3); L.innerHTML = r.righe.length ? (pod.length >= 2 ? `<div class="cl-podio">${[2, 1, 3].map(n => { const x = pod[n - 1]; return x ? `<div class="cl-pd p${n}${x.io ? ' io' : ''}"><span class="cl-av" data-av="${esc(x.av)}"></span><b>${esc(x.nome)}${x.osp ? '<i class="cl-osp">ospite</i>' : ''}</b><span class="cl-pv">${valore(tipo, x.v)}</span><div class="cl-blocco"><i>${x.pos}</i></div></div>` : '<div class="cl-pd vuoto"></div>'; }).join('')}</div>` : '') + r.righe.filter((x, i) => pod.length < 2 || i >= 3).map(x => `<div class="cl-r ${x.io ? 'io' : ''} ${x.pos <= 3 ? 'p' + x.pos : ''}"><span class="cl-pos">${x.pos}</span><span class="cl-av" data-av="${esc(x.av)}"></span><b class="cl-n">${esc(x.nome)}${x.fond ? med(x.fond, 'mini') : ''}${x.osp ? '<i class="cl-osp">ospite</i>' : ''}</b><span class="cl-v">${valore(tipo, x.v)}</span></div>`).join('')
         : `<div class="cl-vuota"><span>${TB.ico('coppa', 5)}</span><b>Il podio è libero!</b><small>Nessuno è ancora in questa classifica: gioca e diventa il primo di Smerillo.</small><button type="button" class="big mini" data-vaigioca>${TB.ico('play', 2)} Gioca adesso</button></div>`;
       { const vg = L.querySelector('[data-vaigioca]'); if (vg) vg.onclick = () => { const tg = document.querySelector('.cr-tab[data-tab="gioca"]'); if (tg) tg.click(); }; }
       L.querySelectorAll('[data-av]').forEach(e => { try { e.append(TB.icona(e.dataset.av, 2)); } catch(er){ try { e.append(TB.icona('lanciere', 2)); } catch(e2){} } }); };
     const c = CL.cache[tipo]; if (c && Date.now() - c.t < 60000){ disegna(c.r); return; }
     L.innerHTML = '<p class="cl-vuoto">Carico la classifica…</p>'; io.innerHTML = '';
-    try { if (A) await invia(false); } catch(e){}
-    try { const r = await rpc('ds_classifica', {p_tipo: tipo, p_token: A ? A.token : null}); if (r.errore) throw 0; CL.cache[tipo] = {t: Date.now(), r}; disegna(r); }
+    try { if (A) await invia(false); else await ospiteInvia(true); } catch(e){}
+    try { const r = await rpc('ds_classifica2', {p_tipo: tipo, p_token: A ? A.token : null, p_anon: A ? null : anonId()}); if (r.errore) throw 0; CL.cache[tipo] = {t: Date.now(), r}; disegna(r); }
     catch(e){ if (CL.tipo === tipo) L.innerHTML = `<p class="cl-vuoto">${rete().replace('Controlla internet e riprova.', 'Controlla internet.')}</p><button type="button" class="big alt cl-rip">Riprova</button>`; const rb = L.querySelector('.cl-rip'); if (rb) rb.onclick = () => carica(box); } }
   function avvia(){ if (A){ ultimoHash = ''; segna('ok'); rpc('ds_stato', {p_token: A.token}).then(r => { if (r && r.errore === 'sessione'){ A = null; salvaA(); segna('off'); } else { if (r && r.fondatore && A.fond !== r.fondatore){ A.fond = r.fondatore; salvaA(); aggiornaFond(); } doni(r); invia(false); } }).catch(() => segna('errore')); } else segna('off');
-    setInterval(() => { if (A && document.visibilityState === 'visible') invia(false); }, errori > 3 ? 60000 : 20000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') invia(false, true); });
+    setInterval(() => { if (A && document.visibilityState === 'visible') invia(false); else if (!A && document.visibilityState === 'visible') ospiteInvia(false); }, errori > 3 ? 60000 : 20000);
+    if (!A) setTimeout(() => ospiteInvia(false), 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ invia(false, true); ospiteInvia(false, true); } });
     addEventListener('pagehide', () => invia(false, true)); }
   // ---------- regali speciali dati dal server (es. il primo giocatore della beta)
   function doni(r){ if (A && r && Array.isArray(r.doni) && r.doni.includes('primaora')) doniPrimaOra(); if (!A || !r || !Array.isArray(r.doni) || !r.doni.includes('beta')) return; let p = {}; try { p = JSON.parse(localStorage.getItem('difendi-smerillo-profilo')) || {}; } catch(e){}
