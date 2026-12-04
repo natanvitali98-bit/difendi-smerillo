@@ -464,6 +464,7 @@ body,#tb{background:radial-gradient(120% 80% at 50% 0%,#3d86ff 0%,#2457d8 45%,#1
 #tb .tbl{background:rgba(20,20,51,.78);border-radius:14px;padding:5px 12px;min-width:0;flex:1;flex-direction:column-reverse}
 #tb .tbl b{font-family:var(--f-big)!important;font-weight:400;color:#fff;font-size:17px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset}
 #tb .tbl span{color:#9fb8ff;font-size:12px;font-weight:700;font-family:var(--f-body)!important}
+#tbTurno{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tbTurno.obi,#tbTurno.obi *{color:#ffd23f!important}
 #tb .tbr{gap:6px}
 #tbPorta,#tbNem{background:rgba(20,20,51,.78);border-radius:14px;padding:8px 10px;color:#fff;font-family:var(--f-big)!important;font-weight:400;font-size:17px}
 #tbMenu{width:44px;height:44px;border-radius:14px;background:var(--giallo);color:var(--linea);border:3px solid var(--linea);box-shadow:0 4px 0 var(--linea);font-family:var(--f-big);font-size:18px}
@@ -589,6 +590,8 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 
 #tbInfo.su{top:60px;bottom:auto;right:60px}
 #tbInfo.mini{pointer-events:none}
+/* un avviso alla volta: quando c'è il fumetto della manina, la scritta in basso ("Segui il dito", "Colpisci: tocca un soldato giallo") sparisce perché ripete la stessa cosa */
+#tbInfo.mini{transition:opacity .25s 1.5s}body:has(#coach:not([hidden])) #tbInfo.mini{opacity:0!important;transition-delay:0s}
 #tbInfo:not(.mini){max-height:34%}
 .indietro{align-self:flex-start;display:flex;align-items:center;gap:4px;min-height:40px;padding:4px 14px 4px 10px;margin:-6px 0 -4px -4px;border-radius:999px;background:var(--carta2,#eef3ff);color:var(--testo,#1c1c3c);font-weight:700;font-size:15px;border:0}
 .indietro:active{transform:translateY(1px)}
@@ -904,7 +907,7 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 .mi-nastro::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#e0383f 0,#b81f2a 55%,#8e1520 100%);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
 .mi-nastro::after{content:'';position:absolute;left:22px;right:22px;top:5px;bottom:5px;border-top:2px dashed rgba(255,214,120,.65);border-bottom:2px dashed rgba(255,214,120,.65);pointer-events:none}
 .mi-k{position:relative;display:block;font-family:'Pixelify Sans',var(--f-big),sans-serif;font-weight:700;font-size:15px;letter-spacing:4px;color:#ffe9a8;text-transform:uppercase;text-shadow:0 2px 0 #5a0a10}
-.mi-t{position:relative;display:block;font-family:var(--f-big),sans-serif;font-weight:400;font-size:clamp(28px,8.6vw,44px);line-height:1;color:#fff;-webkit-text-stroke:1.5px #4a0810;text-shadow:0 4px 0 #5a0a10;white-space:nowrap}
+.mi-t{position:relative;display:block;font-family:var(--f-big),sans-serif;font-weight:400;font-size:min(clamp(28px,8.6vw,44px),calc((92vw - 96px) / (var(--n,12) * .56)));line-height:1;color:#fff;-webkit-text-stroke:1.5px #4a0810;text-shadow:0 4px 0 #5a0a10;white-space:nowrap}
 .mi-t i{display:inline-block;font-style:normal;white-space:pre}
 .mi-luce{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%,22px 50%);pointer-events:none}
 .mi-luce::after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:miLuce 2.9s ease-in-out .9s 1 both}
@@ -1351,6 +1354,7 @@ img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;
 .am-rv{margin:0;font-size:13px;color:#cfd8ff}
 .am-inv{width:100%}.am-nota{font-size:13px}
 /* ===== classifica: podio ===== */
+.cl-osp{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:7px;background:rgba(255,255,255,.14);color:#d3d9ff;font:700 10px/1.4 var(--f-body);font-style:normal;letter-spacing:.3px;vertical-align:2px;text-transform:uppercase}.cl-pd .cl-osp{display:table;margin:3px auto 0}.cl-mat{background:none;border:0;padding:0;font:inherit;color:#ffd23f;text-decoration:underline;cursor:pointer}.cl-tieni{margin:8px 0 0;width:100%}
 .cl-podio{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:end;gap:6px;margin:4px 0 10px}
 .cl-pd{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:#fff;min-width:0;animation:pgEntra .5s cubic-bezier(.2,.9,.3,1.3) both}
 .cl-pd.p1{animation-delay:.15s}.cl-pd.p3{animation-delay:.08s}
@@ -3001,7 +3005,7 @@ body:has(#tbOv:not([hidden])) #pcTasti,body:has(#cqOv:not([hidden])) #pcTasti{di
 @media (min-width:860px) and (min-aspect-ratio:1/1), (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){#cqOv::after{background:linear-gradient(90deg,rgba(14,22,70,.35),rgba(14,22,70,0) 45%)}}
 @keyframes cqVelo{from{opacity:0}}
 @media (min-width:640px) and (min-aspect-ratio:1/1) and (pointer:fine){ body:has(#cq:not([hidden])) #coach.sopra{top:112px} }
-#asChip small{font-size:10.5px;letter-spacing:.5px;display:block;line-height:1;opacity:.85}
+#asChip small{font-size:10.5px;letter-spacing:.5px;display:block;line-height:1.1;opacity:.85;max-width:46px;text-align:center;text-transform:uppercase;white-space:normal}
 
 /* menu su schermi bassi (es. 960x540 di CrazyGames): niente contenuto tagliato in alto */
 .cr-pg.cr-arena{justify-content:safe flex-end}
@@ -5091,7 +5095,7 @@ function guidaCl(){ const g = $('#guidaCl'); if (!g) return; let fatto = false; 
   // guida corta in 3 passi: metti una torre (un tocco), VIA!, colpisci
   if (!costruite){ k = 'pallino'; n = 1; t = '<b>Tocca qui</b>'; sub = ''; mappa = pallino;
     if (!ORIZ && !(S.modo && S.modo.tipo === 'costruisci')){ NEG = false; S.sel = null; S.modo = {tipo:'costruisci', t:'vedetta', guida:true}; POSTI = calcolaPosti(); costruisciTorri(); setTimeout(ui, 0); } }
-  else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶︎ VIA!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
+  else if (S.ondata === 0 && !S.inCorso){ k = 'go'; n = 2; t = '<b>▶︎ Via!</b>'; sub = PC ? '<kbd>Spazio</kbd>' : ''; punta = () => document.querySelector('#bGo'); }
   else if (S.inCorso && S.ondata === 1 && !S.toccoNem){ k = 'nem'; n = 3; t = '<b>Colpisci!</b>'; sub = '';
     mappa = () => { const r = cv.getBoundingClientRect(), x = S.nemici.find(m => !m.morto); if (!x) return null; const [a, b] = P(x.e, x.n, x.z || 0), sx = r.left + a*scale + ox, sy = r.top + b*scale + oy; if (sx < Math.max(0, r.left + 10) || sx > Math.min(innerWidth, r.right - 10) || sy < Math.max(60, r.top + 40) || sy > Math.min(innerHeight - 120, r.bottom - 20)) return null; return {x: sx, y: sy - 10, r: 28}; }; } /* il nemico deve essere dentro la mappa: su PC sopra c'è la barra e l'anello finiva sul vuoto */
   else { k = 'fine'; n = 0; t = '<b>Bravo!</b> 👍'; sub = ''; ok = false; }
@@ -7244,7 +7248,7 @@ const GUIDAKEY = 'difendi-smerillo-guida';
 let guida = (() => { try { return localStorage.getItem(GUIDAKEY) ? -1 : 0; } catch(e){ return 0; } })();
 const dif = t => S && S.dif.find(d => d.tipo === t);
 const GUIDA = [
-  {get t(){ return `🛡️ <b>Difendi la Chiesa!</b>`; }, sub:'', punta:null, ok:() => false, bottone:'▶︎ VIA!'},
+  {get t(){ return `🛡️ <b>Difendi la Chiesa!</b>`; }, sub:'', punta:null, ok:() => false, bottone:'▶︎ Via!'},
 ];
 function passoGuida(){ if (!S || guida < 0 || MI !== 0 || NET) return null; while (guida < GUIDA.length && GUIDA[guida].ok()) guida++; if (guida >= GUIDA.length){ fineGuida(); return null; } if (PROVA) return null; if (GUIDA[guida].quando && !GUIDA[guida].quando()) return null; return GUIDA[guida]; }
 let COACH_TB = -1;
@@ -7357,7 +7361,11 @@ let annT = 0; function annuncia(t, c){ const b = el('tbBanner'); if (!b) return;
 function info(){
   const box = el('tbInfo'); if (!S) return;
   const R = V || S;
-  { const st = statoTurno(); el('tbTurno').innerHTML = 'Turno ' + Math.min(S.turno, 99) + (st && !S.esito ? ` · <span class="tbst2 ${st.c}">${st.p}</span>` : '');
+  { const st = statoTurno(), nR = R.nem.length + S.coda.length;
+    /* riga fissa con l'obiettivo: quando tocca a te (da solo) il giocatore vede sempre cosa deve fare */
+    const obi = !online() && !S.vs && S.prova == null && !S.esito && st && st.c === 'io' && nR > 0 && M.metaNome;
+    el('tbTurno').classList.toggle('obi', !!obi);
+    el('tbTurno').innerHTML = obi ? '<span class="tbobi">🎯 ' + 'Difendi ' + (M.metaNome.length > 18 && M.corto ? M.corto : M.metaNome) + '</span>' : 'Turno ' + Math.min(S.turno, 99) + (st && !S.esito ? ` · <span class="tbst2 ${st.c}">${st.p}</span>` : '');
     if (online()){ const vs = NET.modo === 'vs', mio = !V && mioTurno(), lui = !V && !mio, am = (ULTIMO.amico || 'Amico').slice(0, 9);
       const h = `<span class="olt ${mio ? 'att' : ''}">${vs ? (NET.ruolo === 'd' ? '🛡️' : '🐴') : '🟡'} Tu</span><span class="olv">vs</span><span class="olt ${lui ? 'att' : ''}">${vs ? (NET.ruolo === 'd' ? '🐴' : '🛡️') : '🔵'} ${am}</span>`;
       const t = el('tbTit'); if (t._h !== h){ t._h = h; t.innerHTML = h; } }
@@ -7776,7 +7784,7 @@ function introMissione(kicker, titolo, num = ''){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !S){ EPICO.banner(kicker, titolo); return; }
   const host = el('tb'); host.querySelectorAll('.mi-ov').forEach(x => x.remove());
   const o = document.createElement('div'); o.className = 'mi-ov';
-  o.innerHTML = `<div class="mi-velo"></div><div class="mi-tit"><div class="mi-scudo"><b>${num || '★'}</b></div><div class="mi-nastro"><span class="mi-luce"></span><span class="mi-k">${kicker}</span><b class="mi-t">${[...titolo].map(c => '<i>' + c + '</i>').join('')}</b></div></div><b class="mi-go">Tocca a te!</b>`;
+  o.innerHTML = `<div class="mi-velo"></div><div class="mi-tit"><div class="mi-scudo"><b>${num || '★'}</b></div><div class="mi-nastro"><span class="mi-luce"></span><span class="mi-k">${kicker}</span><b class="mi-t" style="--n:${[...titolo].length}">${[...titolo].map(c => '<i>' + c + '</i>').join('')}</b></div></div><b class="mi-go">Tocca a te!</b>`;
   host.append(o); const t0 = adesso(), A = [], D = Math.max(2900, Math.round((1.75 + S.dif.length*.12 + .1 + S.nem.length*.12 + .9)/.8*1000)); introFino = performance.now() + D;
   const an = (q, k, opt) => { const a = o.querySelector(q).animate(k, Object.assign({duration:D, fill:'both'}, opt)); A.push(a); return a; };
   A.push(cvt.animate([{transform:'translateY(-7%) scale(1.32)', filter:'brightness(.55)'}, {transform:'none', filter:'brightness(1)', offset:.42, easing:'cubic-bezier(.2,.7,.2,1)'}, {transform:'none', filter:'brightness(1)'}], {duration:D, easing:'cubic-bezier(.3,0,.2,1)'}));
@@ -10967,7 +10975,7 @@ const ACC = window.ACC = (() => {
       ok.disabled = true; ok.textContent = 'Un attimo…'; err('');
       try { const r = tab === 'recupera' ? await rpc('ds_recupera', {p_nome: n, p_codice: cod, p_nuovo: s}) : await rpc(tab === 'crea' ? 'ds_registra' : 'ds_entra', {p_nome: n, p_segreto: s}); ok.disabled = false; ok.textContent = testoOk;
         if (r.errore){ try { SUONI.suona('tonfo'); } catch(e){} b.classList.remove('acc-scuoti'); void b.offsetWidth; b.classList.add('acc-scuoti'); return err({nome:'Nome non valido: da 3 a 16 caratteri.', brutto:'Questo nome non si può usare: scegline uno senza parolacce.', segreto:'Parola segreta non valida.', preso:'Questo nome è già usato: scegline un altro.', sbagliato:'Nome o parola segreta sbagliati.', codice:'Nome o codice di recupero sbagliati.', bloccato:`Troppi tentativi sbagliati: riprova tra ${r.minuti} minuti.`}[r.errore] || 'Qualcosa non va, riprova.'); }
-        A = {token: r.token, nome: r.nome, ultimo: r.aggiornato}; salvaA(); rpc('ds_stato', {p_token: r.token}).then(x => { if (A && x && x.fondatore){ A.fond = x.fondatore; salvaA(); aggiornaFond(); } if (A && x) doni(x); }).catch(() => {});
+        A = {token: r.token, nome: r.nome, ultimo: r.aggiornato}; salvaA(); { const an = anonId(); if (an) rpc('ds_ospite_via', {p_anon: an, p_token: r.token}).then(() => { try { localStorage.removeItem(ONOME); } catch(e){} }).catch(() => {}); } rpc('ds_stato', {p_token: r.token}).then(x => { if (A && x && x.fondatore){ A.fond = x.fondatore; salvaA(); aggiornaFond(); } if (A && x) doni(x); }).catch(() => {});
         if (r.codice) mostraCodice(r.codice, tab === 'recupera' ? 'Parola segreta cambiata! Ecco il tuo nuovo codice di recupero: quello vecchio non vale più.' : 'Questo codice serve se dimentichi la parola segreta. Salvalo adesso: fai uno screenshot o scrivilo da qualche parte.', () => dopoAccesso(r.aggiornato, tab === 'crea'));
         else dopoAccesso(r.aggiornato, tab === 'crea'); }
       catch(e){ ok.disabled = false; ok.textContent = testoOk; err(rete()); } };
@@ -11076,6 +11084,19 @@ const ACC = window.ACC = (() => {
       c.querySelector('#accSi').onclick = async () => { await invia(true); try { rpc('ds_esci', {p_token: A.token}); } catch(e){} A = null; salvaA(); segna('off'); chiudi(); avviso('Sei uscito dall’account.'); }; }; }
   // ---------- salvataggio automatico
 
+  // ospiti in classifica: chi non ha l'account entra lo stesso, con un nome provvisorio dato dal server (si può cambiare)
+  const ONOME = 'difendi-smerillo-nome-osp';
+  const anonId = () => { try { return localStorage.getItem('difendi-smerillo-anon'); } catch(e){ return null; } };
+  const nomeOsp = () => { try { return localStorage.getItem(ONOME) || 'Difensore'; } catch(e){ return 'Difensore'; } };
+  let ospHash = '';
+  async function ospiteInvia(forza, keep){ if (A || provaAttiva()) return; const an = anonId(); if (!an) return; const tutto = dati(), d = {};
+    ['difendi-smerillo-missioni', 'difendi-smerillo-profilo', 'difendi-smerillo-casata', 'difendi-smerillo-assedio'].forEach(k => { if (tutto[k] != null) d[k] = tutto[k]; });
+    if (!d['difendi-smerillo-missioni'] && !d['difendi-smerillo-casata'] && !d['difendi-smerillo-assedio']) return; /* non ha ancora giocato: niente riga vuota */
+    const h = hash(d); if (!forza && h === ospHash) return; ospHash = h;
+    try { const r = await rpc('ds_ospite_salva', {p_anon: an, p_dati: d}, keep); if (r && r.nome) localStorage.setItem(ONOME, r.nome); } catch(e){ ospHash = ''; } }
+  function rinominaOsp(box){ const c = finestra(`<h2>Il tuo nome in classifica</h2><p class="acc-sub">Lo vedono tutti. Da 3 a 18 caratteri, niente parolacce.</p><label class="acc-f">Nome<input id="accN" maxlength="18" autocomplete="off" value="${esc(nomeOsp())}"></label><p class="acc-err" id="accE" hidden></p><button class="big" id="accSi">Salva</button><button class="big alt" data-x>Annulla</button>`);
+    const err = t => { const e = c.querySelector('#accE'); e.textContent = t; e.hidden = !t; }; c.querySelector('[data-x]').onclick = chiudi;
+    c.querySelector('#accSi').onclick = async () => { const n = c.querySelector('#accN').value.trim(); try { const r = await rpc('ds_ospite_rinomina', {p_anon: anonId(), p_nome: n}); if (r.errore) return err({formato:'Da 3 a 18 caratteri: lettere, numeri e spazi.', brutto:'Questo nome non si può usare: scegline uno senza parolacce.', preso:'Questo nome è già usato: scegline un altro.', anon:'Gioca prima una missione.'}[r.errore] || 'Qualcosa non va, riprova.'); localStorage.setItem(ONOME, r.nome); chiudi(); CL.cache = {}; carica(box); } catch(e){ err('Non riesco a collegarmi.'); } }; }
   // classifica online
   const CL = {tipo:'livello', cache:{}};
   const CLT = {livello:['Livello', 'stella', 'esperienza'], stelle:['Stelle', 'stella', 'stelle'], assedio:['Assedio', 'torre', 'tappa'], gloria:['Conquista', 'bandiera', 'gloria']};
@@ -11089,23 +11110,25 @@ const ACC = window.ACC = (() => {
   async function carica(box){ const tipo = CL.tipo, L = box.querySelector('#clL'), io = box.querySelector('#clIo'); if (!L) return;
     const disegna = r => { if (CL.tipo !== tipo) return;
       if (r.mia){ const tua = (r.righe || []).findIndex(x => x.io); if (tua >= 0) r.mia.pos = tua + 1; } // stesso numero della riga in classifica
-      if (!A) io.innerHTML = `<div class="cl-card off"><span><b>Non sei in classifica</b><small>Crea un account per sfidare gli altri giocatori.</small></span><button type="button" class="cl-acc" id="clAcc">Crea account</button></div>`;
+      if (!A && r.mia) io.innerHTML = `<div class="cl-card osp"><span class="cl-pos big">${r.mia.pos}°</span><span><b>${esc(nomeOsp())}<i class="cl-osp">ospite</i></b><small><button type="button" class="cl-mat" id="clNome">cambia nome</button> · crea un account per tenere il posto</small></span><span class="cl-v">${valore(tipo, r.mia.v)}</span></div><button type="button" class="big mini cl-tieni" id="clAcc">Crea account e tieni il posto</button>`;
+      else if (!A) io.innerHTML = `<div class="cl-card off"><span><b>Non sei ancora in classifica</b><small>${tipo === 'gloria' ? 'Gioca a Conquista per entrarci, anche senza account.' : tipo === 'assedio' ? 'Gioca ad Assedio per entrarci, anche senza account.' : 'Gioca una missione per entrarci, anche senza account.'}</small></span><button type="button" class="cl-acc" id="clAcc">Crea account</button></div>`;
       else if (r.mia) io.innerHTML = `<div class="cl-card"><span class="cl-pos big">${r.mia.pos}°</span><span><b>${esc(A.nome)}${A.fond ? med(A.fond, 'mini') : ''}</b><small>la tua posizione su ${r.totale} giocatori</small></span><span class="cl-v">${valore(tipo, r.mia.v)}</span></div>`;
       else io.innerHTML = `<div class="cl-card"><span><b>${esc(A.nome)}</b><small>${tipo === 'gloria' ? 'Gioca a Conquista per entrare in questa classifica.' : tipo === 'assedio' ? 'Gioca ad Assedio per entrare in questa classifica.' : 'Gioca una missione per entrare in classifica.'}</small></span></div>`;
       if (tipo === 'gloria') io.insertAdjacentHTML('beforeend', `<button type="button" class="fd-cl" data-targa>${med(0, 'mini')}<span><b>Targa dei Fondatori</b><small>I primi 10 a giocare a Conquista</small></span><i>Leggi</i></button>`);
-      const b = io.querySelector('#clAcc'); if (b) b.onclick = () => apri('crea');
-      r.righe = r.righe || []; r.righe.forEach((x, i) => { x.pos = i + 1; }); /* posizioni in fila 1, 2, 3… anche a pari punti */ const pod = r.righe.slice(0, 3); L.innerHTML = r.righe.length ? (pod.length >= 2 ? `<div class="cl-podio">${[2, 1, 3].map(n => { const x = pod[n - 1]; return x ? `<div class="cl-pd p${n}${x.io ? ' io' : ''}"><span class="cl-av" data-av="${esc(x.av)}"></span><b>${esc(x.nome)}</b><span class="cl-pv">${valore(tipo, x.v)}</span><div class="cl-blocco"><i>${x.pos}</i></div></div>` : '<div class="cl-pd vuoto"></div>'; }).join('')}</div>` : '') + r.righe.filter((x, i) => pod.length < 2 || i >= 3).map(x => `<div class="cl-r ${x.io ? 'io' : ''} ${x.pos <= 3 ? 'p' + x.pos : ''}"><span class="cl-pos">${x.pos}</span><span class="cl-av" data-av="${esc(x.av)}"></span><b class="cl-n">${esc(x.nome)}${x.fond ? med(x.fond, 'mini') : ''}</b><span class="cl-v">${valore(tipo, x.v)}</span></div>`).join('')
+      const b = io.querySelector('#clAcc'); if (b) b.onclick = () => apri('crea'); { const nb = io.querySelector('#clNome'); if (nb) nb.onclick = () => rinominaOsp(box); }
+      r.righe = r.righe || []; r.righe.forEach((x, i) => { x.pos = i + 1; }); /* posizioni in fila 1, 2, 3… anche a pari punti */ const pod = r.righe.slice(0, 3); L.innerHTML = r.righe.length ? (pod.length >= 2 ? `<div class="cl-podio">${[2, 1, 3].map(n => { const x = pod[n - 1]; return x ? `<div class="cl-pd p${n}${x.io ? ' io' : ''}"><span class="cl-av" data-av="${esc(x.av)}"></span><b>${esc(x.nome)}${x.osp ? '<i class="cl-osp">ospite</i>' : ''}</b><span class="cl-pv">${valore(tipo, x.v)}</span><div class="cl-blocco"><i>${x.pos}</i></div></div>` : '<div class="cl-pd vuoto"></div>'; }).join('')}</div>` : '') + r.righe.filter((x, i) => pod.length < 2 || i >= 3).map(x => `<div class="cl-r ${x.io ? 'io' : ''} ${x.pos <= 3 ? 'p' + x.pos : ''}"><span class="cl-pos">${x.pos}</span><span class="cl-av" data-av="${esc(x.av)}"></span><b class="cl-n">${esc(x.nome)}${x.fond ? med(x.fond, 'mini') : ''}${x.osp ? '<i class="cl-osp">ospite</i>' : ''}</b><span class="cl-v">${valore(tipo, x.v)}</span></div>`).join('')
         : `<div class="cl-vuota"><span>${TB.ico('coppa', 5)}</span><b>Il podio è libero!</b><small>Nessuno è ancora in questa classifica: gioca e diventa il primo di Smerillo.</small><button type="button" class="big mini" data-vaigioca>${TB.ico('play', 2)} Gioca adesso</button></div>`;
       { const vg = L.querySelector('[data-vaigioca]'); if (vg) vg.onclick = () => { const tg = document.querySelector('.cr-tab[data-tab="gioca"]'); if (tg) tg.click(); }; }
       L.querySelectorAll('[data-av]').forEach(e => { try { e.append(TB.icona(e.dataset.av, 2)); } catch(er){ try { e.append(TB.icona('lanciere', 2)); } catch(e2){} } }); };
     const c = CL.cache[tipo]; if (c && Date.now() - c.t < 60000){ disegna(c.r); return; }
     L.innerHTML = '<p class="cl-vuoto">Carico la classifica…</p>'; io.innerHTML = '';
-    try { if (A) await invia(false); } catch(e){}
-    try { const r = await rpc('ds_classifica', {p_tipo: tipo, p_token: A ? A.token : null}); if (r.errore) throw 0; CL.cache[tipo] = {t: Date.now(), r}; disegna(r); }
+    try { if (A) await invia(false); else await ospiteInvia(true); } catch(e){}
+    try { const r = await rpc('ds_classifica2', {p_tipo: tipo, p_token: A ? A.token : null, p_anon: A ? null : anonId()}); if (r.errore) throw 0; CL.cache[tipo] = {t: Date.now(), r}; disegna(r); }
     catch(e){ if (CL.tipo === tipo) L.innerHTML = `<p class="cl-vuoto">${rete().replace('Controlla internet e riprova.', 'Controlla internet.')}</p><button type="button" class="big alt cl-rip">Riprova</button>`; const rb = L.querySelector('.cl-rip'); if (rb) rb.onclick = () => carica(box); } }
   function avvia(){ if (A){ ultimoHash = ''; segna('ok'); rpc('ds_stato', {p_token: A.token}).then(r => { if (r && r.errore === 'sessione'){ A = null; salvaA(); segna('off'); } else { if (r && r.fondatore && A.fond !== r.fondatore){ A.fond = r.fondatore; salvaA(); aggiornaFond(); } doni(r); invia(false); } }).catch(() => segna('errore')); } else segna('off');
-    setInterval(() => { if (A && document.visibilityState === 'visible') invia(false); }, errori > 3 ? 60000 : 20000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') invia(false, true); });
+    setInterval(() => { if (A && document.visibilityState === 'visible') invia(false); else if (!A && document.visibilityState === 'visible') ospiteInvia(false); }, errori > 3 ? 60000 : 20000);
+    if (!A) setTimeout(() => ospiteInvia(false), 4000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden'){ invia(false, true); ospiteInvia(false, true); } });
     addEventListener('pagehide', () => invia(false, true)); }
   // ---------- regali speciali dati dal server (es. il primo giocatore della beta)
   function doni(r){ if (A && r && Array.isArray(r.doni) && r.doni.includes('primaora')) doniPrimaOra(); if (!A || !r || !Array.isArray(r.doni) || !r.doni.includes('beta')) return; let p = {}; try { p = JSON.parse(localStorage.getItem('difendi-smerillo-profilo')) || {}; } catch(e){}
@@ -11393,7 +11416,7 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- aggiornamenti: il gioco sulla schermata Home resta aperto in memoria e non si ricarica da solo.
   // Controllo version.json (senza cache) all'avvio e ogni volta che si torna nel gioco: se c'è una versione nuova lo dico.
-  const VERSIONE = window.DS_VER = '20261201124115';
+  const VERSIONE = window.DS_VER = '20261204100051';
   let ultimoCheck = 0, nuovaV = null;
   async function controllaVersione(){ if (!/github\.io$/.test(location.hostname) || /prova=/.test(location.search) || Date.now() - ultimoCheck < 60000) return; ultimoCheck = Date.now();
     try { const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== VERSIONE){
@@ -11492,7 +11515,7 @@ const RITORNO = window.RITORNO = (() => {
     setTimeout(mostraChip, 1200); }
   function mostraChip(){ const s = stato(); if (!s.in || s.passo >= PASSI.length){ togliChip(); return; } const i = PASSI.indexOf(s.in);
     if (!chip){ chip = document.createElement('button'); chip.type = 'button'; chip.id = 'asChip'; document.body.append(chip); chip.onclick = () => chiediSalta(); }
-    chip.innerHTML = `<small>PROVA</small><b>▸</b>`; chip.title = 'Salta la prova'; chip.setAttribute('aria-label', chip.title); chip.hidden = false;
+    chip.innerHTML = `<small>Salta prova</small><b>▸</b>`; chip.title = 'Salta la prova'; chip.setAttribute('aria-label', chip.title); chip.hidden = false;
     // sparisce quando c'è altro sopra (scrigni, finestre, fine partita)
     if (!chip._t) chip._t = setInterval(() => { if (!chip || chip.hidden) return; chip.classList.toggle('via', !!document.querySelector('.scr-stage, #pausa:not([hidden]), #tbOv:not([hidden]), #cqOv:not([hidden]), #end:not([hidden]), #cards:not([hidden]), #rtOv:not([hidden]), #accOv:not([hidden]), #coach:not([hidden]), body.tb-prova')); }, 400); }
   function togliChip(){ if (chip) chip.hidden = true; }
