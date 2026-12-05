@@ -4584,7 +4584,7 @@ function update(dt){
     if (L.bloccato > 0){ L.bloccato -= dt; if (Math.random() < dt*4) scoppio(L.e, L.n, L.z + (STAT[L.tipo].h||0) + 2, 1, ['#8c8c9c','#5d6678'], 4, .9, -6); continue; }
     if (L.tipo === 'porta' || L.tipo === 'logge' || L.tipo === 'milizia') continue;
     const st = STAT[L.tipo], i = L.lvl-1, sp = specDi(L);
-    L.cd -= dt; if (L.cd > 0) continue;
+    L.cd -= dt; if (L.cd > 0){ if ((L.tipo === 'vedetta' || L.tipo === 'nido' || L.tipo === 'piazza') && Math.floor(T*6) !== Math.floor((T - dt)*6)){ const r = STAT[L.tipo].range[L.lvl-1], v = vivi().filter(x => dist3(x, L) < r); if (v.length){ const t0 = v.reduce((a,c) => c.prog > a.prog ? c : a), [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } } continue; } /* tra un tiro e l'altro continua a seguire il nemico */
     if (L.tipo === 'comune'){
       if (!S.inCorso){ L.cd = .5; continue; }
       L.cd = st.cad[i] * (sp.cad || 1); if (S.vite < S.viteMax){ S.vite++; S.fx.push({k:'txt', e:L.e, n:L.n, z:Z0+16, t:0, s:'+1', col:'#f090b8'}); L.anim = 1; }
@@ -4603,7 +4603,7 @@ function update(dt){
       const primo = (a,c) => c.prog > a.prog ? c : a;
       const ordina = L.mira === 'forte' ? (a,c) => c.hp > a.hp ? c : a : primo;
       let pool = vic; if (L.mira === 'vola' && vic.some(x => x.d.vola)) pool = vic.filter(x => x.d.vola);
-      const bersagli = [pool.reduce(ordina)];
+      const bersagli = [pool.reduce(ordina)]; { const t0 = bersagli[0], [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } /* la difesa si gira verso il nemico */
       if (sp.doppio && vic.length > 1) bersagli.push(vic.filter(x => x !== bersagli[0]).reduce(ordina));
       const tipo = L.tipo === 'vedetta' ? 'dardo' : L.tipo === 'piazza' ? 'castagna' : 'falco';
       for (const b of bersagli){
@@ -4897,7 +4897,7 @@ function disegnaStruttura(L, x, y, T){
     if (lv >= 2){ R(-6,-9,13,2,NERO); for (let k = -5; k <= 5; k += 2) R(k,-9,1,1,ROSSO); R(-6,-7,1,7,LEGNO2); R(6,-7,1,7,LEGNO2); }
     if (lv >= 3){ R(7,-4,5,4,NERO); R(8,-4,3,3,'#4a4a58'); if (!riduci) px(X + 9, Y - 6 - ((T*6) % 4), 'rgba(240,240,240,.8)'); }
   } else if (L.tipo === 'nido'){
-    R(-4,-2,9,3,NERO); R(-3,-2,7,2,'#8a6a3a'); if (L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, x, y - 2, L.e > 0);
+    R(-4,-2,9,3,NERO); R(-3,-2,7,2,'#8a6a3a'); if (L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, x, y - 2, L.aimA !== undefined ? Math.cos(L.aimA) < 0 : L.e > 0); /* il falco guarda verso il nemico */
     if (lv >= 2){ R(5,-8,1,8,LEGNO2); R(4,-8,3,1,LEGNO2); }
     if (lv >= 3) spr(SPR.falco, x + 5, y - 9, false);
   } else if (L.tipo === 'milizia'){
@@ -4906,6 +4906,15 @@ function disegnaStruttura(L, x, y, T){
     else { R(-7,-10,14,10,NERO); R(-6,-10,12,10,PIETRA); for (let k = -8; k < 0; k += 3) R(-6,k,12,1,PIETRA2); R(-7,-13,3,3,NERO); R(-1,-13,3,3,NERO); R(5,-13,2,3,NERO); R(-1,-5,3,5,LEGNO2); bandiera(6,-23, sp === 0 ? ORO : ROSSO); }
   }
   b.restore();
+  if (L.lvl && !L.costr && (L.tipo === 'vedetta' || L.tipo === 'piazza')){ const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a) * .7, rin = L.anim > .55 ? 2 : 0; /* arma che punta verso il nemico, con rinculo quando spara */
+    const hy = L.tipo === 'vedetta' ? (lv === 1 ? -12 : lv === 2 ? -21 : -24) : (lv >= 3 ? -10 : lv === 2 ? -11 : -8), cx = X - ca*rin, cy = Y + hy - sa*rin;
+    const seg = (x0, y0, x1, y1, w, col) => { b.strokeStyle = col; b.lineWidth = w; b.beginPath(); b.moveTo(x0, y0); b.lineTo(x1, y1); b.stroke(); }; b.lineCap = 'round';
+    if (L.tipo === 'vedetta'){ const L1 = lv >= 3 ? 6 : 5, px1 = cx + ca*L1, py1 = cy + sa*L1, nx = -sa, ny = ca, ar = lv >= 3 ? 3.5 : 3;
+      seg(cx - ca*2, cy - sa*2, px1, py1, 2, NERO); seg(px1 - nx*ar, py1 - ny*ar*.8, px1 + nx*ar, py1 + ny*ar*.8, 2, NERO); seg(cx - ca*2, cy - sa*2, px1, py1, .9, '#9a6234'); seg(px1 - nx*ar, py1 - ny*ar*.8, px1 + nx*ar, py1 + ny*ar*.8, .9, sp === 0 && lv >= 2 ? ORO : '#d8c8a0');
+      if (sp === 1 && lv >= 2){ seg(px1 - nx*ar*.6 - ca*1.5, py1 - ny*ar*.5 - sa*1.5, px1 + nx*ar*.6 - ca*1.5, py1 + ny*ar*.5 - sa*1.5, .8, '#d8c8a0'); } /* balestra rapida: doppio arco */
+      b.fillStyle = '#ffffff'; b.fillRect(px1 + ca*1.5 - .5, py1 + sa*1.5 - .5, 1, 1); }
+    else if (lv < 3){ const L1 = 3.5, px1 = cx + ca*L1, py1 = cy + sa*L1; seg(cx, cy, px1, py1, 2.6, NERO); seg(cx, cy, px1, py1, 1.2, '#4a4a58'); b.fillStyle = L.anim > .5 ? ORO : ROSSO; b.fillRect(px1 - .75, py1 - .75, 1.5, 1.5); } /* bocca del braciere verso il nemico */
+    b.lineCap = 'butt'; }
   if (L.costr > 0){ // impalcatura mentre si costruisce
     b.fillStyle = LEGNO; for (const a of [-7, 6]) b.fillRect(X + a, Y - 22, 1, 22); for (let k = -20; k < 0; k += 5) b.fillRect(X - 7, Y + k, 14, 1); }
 }
