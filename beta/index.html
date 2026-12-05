@@ -1462,6 +1462,15 @@ body.rt-kr.rt-oriz #app #bFrana{bottom:calc(10px + env(safe-area-inset-bottom))}
 body.rt-kr.rt-oriz #app #bFalco{bottom:calc(74px + env(safe-area-inset-bottom))}
 body.rt-kr.rt-oriz #app #bGo{right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:168px;min-height:64px;border-radius:32px!important;font-size:19px}
 body.rt-kr.rt-oriz #app #bVel{right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));min-width:60px;min-height:48px}
+body.rt-kr #app #bVel{display:none!important}
+#bGo.vel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05}
+#bGo.vel b{font-size:20px;letter-spacing:-1px}
+#bGo.vel small{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#rtAuto{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) scale(.9);z-index:9;pointer-events:none;background:#141433;color:#fff;font:700 13px 'Atkinson Hyperlegible',sans-serif;padding:5px 12px;border-radius:999px;box-shadow:0 0 0 2px #ffd03a;opacity:0;transition:opacity .2s,transform .2s}
+#rtAuto.on{opacity:1;transform:translateX(-50%) scale(1)}
+body.rt-kr #rtAuto{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.rt-kr.rt-oriz #rtAuto{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion: reduce){ #rtAuto{transition:none} }
 body.rt-kr.rt-oriz #app > #info{width:min(300px,36vw);max-height:44vh}
 body.rt-kr.rt-oriz #guidaCl{bottom:calc(10px + env(safe-area-inset-bottom))!important;left:calc(156px + env(safe-area-inset-left))!important;right:calc(190px + env(safe-area-inset-right))!important}
 #anello{position:absolute;z-index:9;width:0;height:0}
@@ -3334,7 +3343,7 @@ const NEM = {
 const BESTIARIO = [
   ['mazzamurello','Mazzamurello','Il folletto dispettoso delle case. Debole, ma arriva in tanti.'],
   ['corvo_nebbia','Corvo della nebbia','Vola. Campane e castagne non lo toccano.'],
-  ['gatto_mammone','Gatto mammone','Il gatto delle fiabe che spaventa i bambini. Resiste di più.'],
+  ['gatto_mammone','Gatto mammone','Il gatto delle fiabe che spaventa i bambini. Quando cade si divide in due folletti.'],
   ['cinghiale_ombra','Cinghiale d’ombra','Ha la pelle dura: le frecce leggere fanno poco.'],
   ['fata_sibillina','Fata sibillina','Vola e cura i compagni vicini. Colpiscila per prima.'],
   ['negromante_lago','Negromante del lago','Ogni tanto evoca un mazzamurello.'],
@@ -3403,7 +3412,7 @@ const STAT = {
   milizia:  {range:[24,27,30], quanti:[2,3,3], hp:[70,100,140], danno:[7,11,16], cad:.8, h:6},
 };
 const costoLivello = L => L.lvl === 0 ? L.costo : Math.round(L.costo * (L.lvl === 1 ? 1 : 1.6));
-// al livello 3 ogni difesa si specializza: scegli una delle due strade
+// al primo potenziamento (livello 2) ogni difesa sceglie una delle due strade; il livello 3 la rinforza
 const SPEC = {
   vedetta:  [{n:'Balestra pesante', d:'Tira più piano ma fa molto più male. Passa le armature dei cinghiali.', danno:2.4, cad:1.7, perfora:true},
              {n:'Balestra rapida', d:'Tira il doppio delle frecce, un po’ più deboli.', danno:.8, cad:.5}],
@@ -3458,12 +3467,14 @@ const EVENTI = [
   {nome:'Fossili nella Fessa', desc:'Oggi spuntano molti più fossili da raccogliere.', fossili:3},
 ];
 const NESSUNO = {nome:'', desc:''};
+const SCIAME = [0, 8, 6, 4]; const nSciame = nv => SCIAME[nv] || 0;
 function componiOndata(nv){ const n = ONDA12(nv);
   let budget = Math.round(9.5 * Math.pow(1.18, n-1) * (S.ev.budget || 1) * (S.miss >= 2 ? 1.05 : 1));
   const disp = (S.miss >= 2 ? POOL2 : POOL).filter(e => e[2] <= n), lista = [];
   while (budget > 0){ const acq = disp.filter(e => e[1] <= budget); if (!acq.length) break; const s = pesato(acq); lista.push(s[0]); budget -= s[1]; }
   if (S.ev.stormo){ let b2 = budget + lista.length*2; lista.length = 0; while (b2 >= 2){ if (n >= 6 && Math.random() < .35 && b2 >= 5){ lista.push('fata_sibillina'); b2 -= 5; } else { lista.push('corvo_nebbia'); b2 -= 2; } } }
   shuffle(lista);
+  for (let k = 0; k < nSciame(nv); k++) lista.unshift('mazzamurello'); /* come il primo round di Bloons: all'inizio tanti nemici deboli che cadono con un colpo */
   if (S.miss >= 2){ if (nv === ONDATE) lista.push('cavaliere', 'cavaliere_nero', 'cavaliere'); else if (nv === 6) lista.push('lupo_della_rocca'); else if (nv === 4) lista.push('cavaliere'); else if (nv === 7) lista.push('cavaliere', 'cavaliere'); return lista; }
   if (nv === ONDATE) lista.push('ombra_del_lago'); else if (nv === 7) lista.push('cavaliere_nero'); else if (nv === 4) lista.push('lupo_della_rocca');
   return lista;
@@ -4430,7 +4441,7 @@ function preparaOndata(){
   if (n >= 2){ const pool = EVENTI.filter(v => v !== S.ultimoEv && (!v.min || n >= v.min) && !(S.miss >= 2 && (v.stormo || v.via !== undefined))); ev = Math.random() < .8 ? pool[Math.floor(Math.random()*pool.length)] : NESSUNO; }
   const vecchio = S.ev; S.ev = ev; const lista = componiOndata(n); S.ev = vecchio;
   const vie = ev.via !== undefined ? [ev.via] : RTMAP ? pianoVie(n) : (S.miss === 2 ? PIANO_VIE2 : PIANO_VIE)[n-1];
-  const coda = lista.map((id, k) => ({id, via: NEM[id].boss ? vie[0] : vie[k % vie.length]}));
+  const coda = lista.map((id, k) => ({id, via: NEM[id].boss ? vie[0] : vie[k % vie.length], sciame: k < nSciame(n) || undefined}));
   S.prossima = {n, ev, coda, vie}; S.ordini = 2; S.assalti = [];
 }
 function avviaOndata(){
@@ -4451,8 +4462,8 @@ function avviaOndata(){
   aggiornaHud(); ui();
 }
 function genera(id, from, via){
-  if (typeof id === 'object'){ via = id.via; id = id.id; }
-  const d = NEM[id], hp = Math.round(d.hp * S.multVita);
+  let sc = false; if (typeof id === 'object'){ via = id.via; sc = !!id.sciame; id = id.id; }
+  const d = NEM[id], hp = Math.max(1, Math.round(d.hp * S.multVita * (sc ? .55 : 1))); /* i folletti dello sciame cadono con un colpo */
   const x = { id, d, hp, max:hp, dir:1, stun:0, evT:0, ph:Math.random()*6, morto:false, brucia:0, lento:0, veloce:0, ululato:false, flash:0, tiroT:2 + Math.random()*2, aura:false };
   if (from) Object.assign(x, {via:from.via, e:from.e, n:from.n, z:from.z, seg:from.seg, prog:from.prog});
   else { const v = via !== undefined ? via : (S.vieAttive.length ? S.vieAttive[Math.floor(Math.random()*S.vieAttive.length)] : 1), p0 = VIEZ[v][0]; Object.assign(x, {via:v, e:p0[0], n:p0[1], z:p0[2], seg:1, prog:0}); }
@@ -4480,6 +4491,9 @@ function colpisci(x, danno, perfora){
   if (x.id === 'lupo_della_rocca' && !x.ululato && x.hp < x.max/2 && x.hp > 0){ x.ululato = true; for (const o of S.nemici) if (!o.morto && dist3(o,x) < 30) o.veloce = 4; S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:30, col:'#e04830'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+14, t:0, s:'Auuuu!', col:'#f8f8f0'}); }
   if (x.d.boss && x.hp > 0 && danno >= 10) S.shake = Math.max(S.shake, danno >= 25 ? 2.5 : 1.2); /* il boss incassa: lo schermo trema un po' */
   if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr; if (x.d.boss){ S.rallenty = 1.1; try { rtBossGiu(); } catch(e){} }
+    if (x.id === 'gatto_mammone'){ for (let k = 0; k < 2; k++){ genera('mazzamurello', x); const c = S.nemici[S.nemici.length - 1]; if (c){ c.e += k ? 1.6 : -1.6; c.flash = .3; } } S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+18, t:0, s:'Si divide!', col:'#ffb070'}); } /* reazione a catena: il gatto cade e ne escono due folletti */
+    { const now = performance.now(); S.combo = now - (S.comboT || 0) < 1300 ? (S.combo || 0) + 1 : 1; S.comboT = now; /* colpi di fila: piccola festa e castagne in più */
+      if ([3, 5, 8, 12, 20].includes(S.combo)){ const bo = S.combo; S.castagne += bo; S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+22, t:0, s:(S.combo === 3 ? 'Tripla!' : 'Combo ×' + S.combo) + ' +' + bo, col:'#ffd03a', big:true}); try { SUONI.suona(S.combo >= 8 ? 'stella2' : 'stella1'); } catch(e){} } }
     const zc = x.z + (x.d.vola ? 12 : 4);
     scoppio(x.e, x.n, zc, x.d.boss ? 55 : 20, COLORI_NEM[x.id] || ['#f8f8f0'], x.d.boss ? 34 : 24, x.d.boss ? 1.1 : .7); scoppio(x.e, x.n, zc, 6, ['#ffffff','#e8ecf6'], 10, .45, 4); S.fx.push({k:'anima', e:x.e, n:x.n, z:zc + 4, t:0, big: !!x.d.boss}); /* nuvoletta bianca e fantasmino che sale */
     if (x.d.fantasma) for (let k = 0; k < 3; k++) S.part.push({e:x.e + (Math.random()-.5)*2, n:x.n, z:zc, ve:0, vn:0, vz:10 + Math.random()*6, t:0, vita:1.1, col:'#d8f0ff', g:-2, s:2});
@@ -4490,6 +4504,15 @@ function colpisci(x, danno, perfora){
 }
 const dist3 = (a,b) => Math.hypot(a.e-b.e, a.n-b.n);
 
+// "niente attesa": mentre i nemici camminano lontano dalle difese il tempo scorre 3 volte più veloce; appena uno arriva vicino a una difesa, torna normale
+function autoVeloce(dt){ let on = false;
+  try { if (S.inCorso && !(S.rallenty > 0) && !S.proj.length){ const dif = S.luoghi.filter(L => L.lvl && STAT[L.tipo] && STAT[L.tipo].range), vivi = S.nemici.filter(x => !x.morto);
+      if (dif.length && (vivi.length || S.coda.length)){ on = true;
+        for (const x of vivi){ const V = VIEZ[x.via], f = V && V[V.length - 1]; if (f && Math.hypot(x.e - f[0], x.n - f[1]) < 40){ on = false; break; }
+          if (dif.some(L => Math.hypot(x.e - L.e, x.n - L.n) < STAT[L.tipo].range[Math.max(0, L.lvl - 1)] + 14)){ on = false; break; } }
+        if (on && S.soldati.some(q => q.tgt)) on = false; } } } catch(e){ on = false; }
+  S.autoT = on ? (S.autoT || 0) + dt : 0; const att = S.autoT > .4; autoSpia(att); return att ? 3 : 1; }
+function autoSpia(on){ try { on = on && $('#title').hidden && !TB.attivo && !CQ.attivo && !document.querySelector('#rtAnn.on, #rtFesta.on, #rtBoss.on'); } catch(e){} let d = document.getElementById('rtAuto'); if (!on && !d) return; if (!d){ d = document.createElement('div'); d.id = 'rtAuto'; d.textContent = '⏩ Arrivano i nemici…'; document.body.append(d); } if (d.classList.contains('on') !== on) d.classList.toggle('on', on); }
 function update(dt){
   if (!S || S.fine) return;
   if (S.franaCd > 0) S.franaCd = Math.max(0, S.franaCd - dt);
@@ -4501,7 +4524,7 @@ function update(dt){
     else for (let k = 0; k < 40; k++){ const e = -70 + Math.random()*160, n = -140 + Math.random()*270; const kk = gi(e,n); if (ROCCIA[kk] || (DIST[kk] <= 5 && DIST[kk] > 1.5)){ S.fossili.push({e, n, z:alt(e,n), t:0}); break; } } } }
   for (const f of S.fossili) f.t += dt; S.fossili = S.fossili.filter(f => f.t < 9);
   S.nebbia += ((S.inCorso ? 1 : 0) - S.nebbia) * Math.min(1, dt*.6);
-  if (S.inCorso && S.coda.length){ S.timer -= dt; if (S.timer <= 0){ genera(S.coda.shift()); S.timer = S.intervallo; } }
+  if (S.inCorso && S.coda.length){ S.timer -= dt; if (S.timer <= 0){ genera(S.coda.shift()); S.timer = S.coda.length && S.coda[0].sciame ? .6 : S.intervallo; } } /* lo sciame arriva tutto insieme */
 
   aggiornaSoldati(dt); aggiornaTrappole();
   // portabandiera: chi gli sta vicino ha più armatura
@@ -4651,7 +4674,7 @@ function frana(e, n){ S.aiuti = true; try { SUONI.suona('rupe'); } catch(e){}
   S.fx.push({k:'frana', e, n, z:alt(e,n), t:0, r}); setTimeout(() => { if (S){ S.shake = Math.max(S.shake, 6); scoppio(e, n, alt(e,n)+1, 30, ['#c8b48a','#a87c46','#d6aa6a','#8a7650'], 26, .9, 25); } }, 240); S.franaCd = Math.max(6, S.bonus.franaCd); S.frana = false; ui(); aggiornaHud();
 }
 function ondataFinita(){
-  S.inCorso = false; S.frana = false; PROF.daiXP(3); let premio = 12 * S.ondata + (S.ondata % 5 === 0 ? 40 : 0);
+  S.inCorso = false; S.frana = false; PROF.daiXP(3); try { RITORNO.traccia('rtOnda', {n: S.ondata, vite: S.vite, dif: S.luoghi.filter(L => L.lvl).length}); } catch(e){} let premio = 12 * S.ondata + (S.ondata % 5 === 0 ? 40 : 0);
   for (const L of S.luoghi) if (L.lvl){ if (L.tipo === 'logge') premio += Math.round(STAT.logge.bonus[L.lvl-1] * (specDi(L).bonus || 1) * TM('logge')); if (specDi(L).oro) premio += specDi(L).oro; }
   // interesse: chi risparmia guadagna (1 castagna ogni 10 tenute da parte)
   const interesse = Math.min(S.bonus.interesse, Math.floor(S.castagne / 10));
@@ -5050,8 +5073,9 @@ function aggiornaHud(){
   $('#hCast').textContent = S ? Math.floor(S.castagne) : 0; $('#hVite').textContent = S ? S.vite : 20;
   $('#hWave').textContent = MOD ? 'Modifica la mappa' : S ? `Ondata ${S.ondata}/${totOndate()}` : 'Smerillo';
   document.querySelectorAll('.stat').forEach(el => { el.hidden = MOD; });
-  const go = $('#bGo'); go.disabled = !S || S.inCorso || S.fine || S.attesaCarta;
-  go.textContent = !S ? 'Avvia ondata' : S.inCorso ? `Rimasti: ${S.coda.length + S.nemici.filter(m => !m.morto).length}` : S.ondata >= ONDATE ? 'Finito' : 'Avvia ondata';
+  const go = $('#bGo'); go.disabled = !S || S.fine || S.attesaCarta || (!S.inCorso && S.ondata >= ONDATE);
+  { const h = !S ? 'Avvia ondata' : S.inCorso ? `<b>${'▶'.repeat(S.vel)} ×${S.vel}</b><small>Rimasti ${S.coda.length + S.nemici.filter(m => !m.morto).length} · ${S.vel === 3 ? 'normale' : 'accelera'}</small>` : S.ondata >= ONDATE ? 'Finito' : 'Avvia ondata'; /* un tasto solo: prima avvia l'ondata, poi cambia la velocità (come in Bloons) */
+    if (go._h !== h){ go._h = h; go.innerHTML = h; } go.classList.toggle('vel', !!(S && S.inCorso)); }
   const bk = $('#bFalco'); bk.disabled = !S || !S.inCorso || S.falcoCd > 0; $('#falcoTxt').textContent = !S ? 'Pronto' : S.falcoCd > 0 ? `Tra ${Math.ceil(S.falcoCd)} s` : S.inCorso ? 'Pronto' : 'In ondata';
   const bf = $('#bFrana'); bf.disabled = !S || S.fine || S.franaCd > 0;
   $('#franaTxt').textContent = !S ? 'Pronta' : S.franaCd > 0 ? `Tra ${Math.ceil(S.franaCd)} s` : S.frana ? 'Scegli dove' : 'Pronta';
@@ -5070,7 +5094,7 @@ function iconaTorre(t, h){ // h = altezza in px
 const sprIcon = id => { const img = SPR[id], c = document.createElement('canvas'); c.className = 'ic'; c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); return c; };
 function bottone(testo, fn, dis, alt){ const bt = document.createElement('button'); bt.className = 'act' + (alt ? ' alt' : ''); if (typeof testo === 'string') bt.textContent = testo; else bt.append(...testo); bt.disabled = !!dis; bt.onclick = fn; return bt; }
 function compra(L){ const c = costoLivello(L); if (L.lvl >= 3 || S.castagne < c) return;
-  if (L.lvl === 2){ scegliSpec(L); return; }
+  if (L.lvl === 1){ scegliSpec(L); return; } /* la strada si sceglie già al primo potenziamento (come in Bloons), poi il livello 3 la rinforza */
   S.castagne -= c; try { rtSpesa(c); } catch(e){} L.speso += c; L.lvl++; if (L.lvl >= 2) S.potenziato = true; S.maxDif = Math.max(S.maxDif || 0, S.luoghi.filter(q => q.lvl).length); L.cd = 0; L.anim = 1; costruisci(L); ui(); aggiornaHud(); }
 function costruisci(L){ if (L.tipo === 'milizia') aggiornaMilizia(L); L.costr = 1; try { SUONI.suona('costruisci'); } catch(e){}  scoppio(L.e, L.n, L.z + 1, 16, ['#c8b48a','#a89670','#e8dcc0'], 14, .8, 8); }
 // guida della prima partita: passo passo, poi sparisce
@@ -5138,9 +5162,9 @@ function ui(){
     if (L.lvl && L.lvl < 2){ const st = STAT[L.tipo], a = L.lvl - 1, b2 = L.lvl, NOMI = {danno:'Danno', range:'Raggio', splash:'Esplosione', stun:'Stordisce (s)', dps:'Danno', quanti:'Soldati', bonus:'Castagne'};
       const righe = Object.keys(NOMI).filter(k => Array.isArray(st[k]) && st[k][a] !== st[k][b2]).map(k => `${NOMI[k]} ${st[k][a]} → <b>${st[k][b2]}</b>`); if (Array.isArray(st.cad) && st.cad[a] !== st.cad[b2]) righe.push(`Più veloce`);
       if (righe.length) txt.insertAdjacentHTML('beforeend', `<span class="up">Livello ${b2+1}: ${righe.join(' · ')}</span>`); }
-    if (L.lvl === 2) txt.insertAdjacentHTML('beforeend', `<span class="up">Livello 3: scegli una specialità</span>`);
+    if (L.lvl === 1) txt.insertAdjacentHTML('beforeend', `<span class="up">Livello 2: scegli la sua strada</span>`);
     if (L.lvl >= 3) acts.append(bottone('Al massimo', null, true));
-    else acts.append(bottone([document.createTextNode(L.lvl === 0 ? 'Attiva' : L.lvl === 2 ? 'Specializza' : 'Potenzia'), nutIcon(), document.createTextNode(c)], () => compra(L), S.castagne < c));
+    else acts.append(bottone([document.createTextNode(L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia'), nutIcon(), document.createTextNode(c)], () => compra(L), S.castagne < c));
     if (L.lvl && ['vedetta','nido','piazza'].includes(L.tipo)){
       const m = MIRE.find(q => q[0] === L.mira) || MIRE[0];
       acts.append(bottone('Mira: ' + m[1], () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; ui(); }, false, true));
@@ -5181,10 +5205,10 @@ function ui(){
 }
 function scegliSpec(L){
   const c = $('#cards'), costo = costoLivello(L);
-  c.innerHTML = `<div class="dlg box"><span class="kicker">${L.nome} · livello 3</span><h2>Scegli come diventa più forte</h2><div class="cards"></div><button class="big alt" id="spNo">Non ora</button></div>`;
+  c.innerHTML = `<div class="dlg box"><span class="kicker">${L.nome} · livello 2</span><h2>Scegli la sua strada</h2><div class="cards"></div><button class="big alt" id="spNo">Non ora</button></div>`;
   const box = c.querySelector('.cards');
   SPEC[L.tipo].forEach((k, i) => { const bt = document.createElement('button'); bt.className = 'card'; bt.innerHTML = `<div class="t">${k.n}</div><div class="d">${k.d}</div>`;
-    bt.onclick = () => { if (S.castagne < costo) return; S.castagne -= costo; L.speso += costo; L.lvl = 3; S.potenziato = true; L.spec = i; L.cd = 0; L.anim = 1; costruisci(L); c.hidden = true; ui(); aggiornaHud(); }; box.append(bt); });
+    bt.onclick = () => { if (S.castagne < costo) return; S.castagne -= costo; L.speso += costo; L.lvl = 2; S.potenziato = true; L.spec = i; L.cd = 0; L.anim = 1; costruisci(L); c.hidden = true; ui(); aggiornaHud(); }; box.append(bt); });
   c.querySelector('#spNo').onclick = () => { c.hidden = true; };
   c.hidden = false;
 }
@@ -5333,10 +5357,12 @@ function tocca(ev){
 }
 $('#zIn').onclick = () => zoom(1.3, SW/2, SH/2); $('#zOut').onclick = () => zoom(1/1.3, SW/2, SH/2);
 $('#bFrana').onclick = () => { if (!S || S.franaCd > 0) return; S.frana = !S.frana; S.sel = null; ui(); aggiornaHud(); };
-$('#bGo').onclick = () => { if (ORIZ && S){ chiudiAnello(); S.sel = null; } avviaOndata(); };
+$('#bGo').onclick = () => { if (S && S.inCorso){ cambiaVel(); return; } if (ORIZ && S){ chiudiAnello(); S.sel = null; } avviaOndata(); };
 $('#bShop').onclick = () => { if (!S || S.fine) return; S.sel = null; if (S.modo && S.modo.tipo === 'costruisci') S.modo = null; NEG = true; costruisciTorri(); ui(); aggiornaHud(); };
 $('#ngX').onclick = () => { NEG = false; ui(); };
-$('#bVel').onclick = () => { if (!S) return; S.vel = S.vel === 1 ? 2 : S.vel === 2 ? 3 : 1; $('#bVel').textContent = '×'+S.vel; };
+window.__rtInfo = () => S && !S.fine ? {ondata: S.ondata, onda: S.inCorso ? 1 : 0, vite: S.vite, dif: S.luoghi.filter(L => L.lvl).length, vel: S.vel} : null; /* per le statistiche: a che ondata si esce dalla Difesa in tempo reale */
+function cambiaVel(){ if (!S) return; S.vel = S.vel === 1 ? 2 : S.vel === 2 ? 3 : 1; $('#bVel').textContent = '×'+S.vel; try { SUONI.suona('tocco'); } catch(e){} aggiornaHud(); }
+$('#bVel').onclick = cambiaVel;
 $('#bPausa').onclick = () => { if (!S || S.fine) return; pausa(true); }; window.__rtPausa = () => { if (S && !S.fine && !S.pausa) pausa(true); }; /* usato quando il gioco perde il focus */
 $('#zAll').onclick = () => { scale = 0; limita(); };
 $('#bFalco').onclick = () => { if (!S || !S.inCorso || S.falcoCd > 0) return; const vivi = S.nemici.filter(x => !x.morto); if (!vivi.length) return; try { window.CONTA_INC && CONTA_INC('rt_falco'); } catch(e){}
@@ -5345,7 +5371,7 @@ function lanciaFalco(tgt){ S.aiuti = true; try { SUONI.suona('tiro'); } catch(e)
 function pausa(on){ if (!S) return; S.pausa = on; const p = $('#pausa');
   if (!on){ p.hidden = true; return; }
   p.innerHTML = `<div class="dlg box"><span class="kicker">Ondata ${S.ondata} di ${totOndate()} · ${DIFF[S.diff].nome}</span><h2>Pausa</h2><button class="big" id="pRip">Riprendi</button><button class="big alt" id="pNew">Ricomincia</button><button class="big alt" id="pMenu">Torna al menu</button></div>`;
-  p.hidden = false; p.querySelector('#pRip').onclick = () => pausa(false); p.querySelector('#pNew').onclick = () => { pausa(false); nuovaPartita(); }; p.querySelector('#pMenu').onclick = () => { pausa(false); chiudiAnello(); mostraMenu(); }; }
+  p.hidden = false; p.querySelector('#pRip').onclick = () => pausa(false); p.querySelector('#pNew').onclick = () => { pausa(false); nuovaPartita(); }; p.querySelector('#pMenu').onclick = () => { try { RITORNO.traccia('rtEsci', window.__rtInfo()); } catch(e){} pausa(false); chiudiAnello(); mostraMenu(); }; }
 // barra delle difese: tutte a portata di dito, senza cercare i quadratini sulla mappa
 const ICONA = {milizia:'ic_milizia', vedetta:'ic_vedetta', campanile:'ic_campanile', piazza:'ic_piazza', comune:'ic_comune', porta:'ic_porta', logge:'ic_logge', nido:'falco'};
 const CORTO = L => ({'Belvedere nord':'Bel. nord','Belvedere della Croce':'La Croce','Belvedere est':'Bel. est','Chiesa dei Santi Pietro e Paolo':'Campanile','Piazza Smerillo':'Piazza','Municipio':'Comune','Porta Nord':'Porta N.','Ristorante Le Logge':'Le Logge','Arco della Rocca':'Arco','Piazzale della Porta':'Milizia N.','Piazzale San Pietro':'S. Pietro'})[L.nome] || 'Smeriglio';
@@ -5413,7 +5439,7 @@ function pallinoVicino(sx, sy){ POSTI = POSTI || calcolaPosti(); let best = null
 function vendiLuogo(L, i){ const r = Math.round(L.speso * .6); S.castagne += r; L.lvl = 0; L.spec = null; L.speso = 0; L.mira = 'primo'; if (L.tipo === 'milizia') aggiornaMilizia(L); if (L.libero){ S.luoghi.splice(i, 1); S.sel = null; costruisciTorri(); POSTI = calcolaPosti(); } ui(); aggiornaHud(); }
 function anelloTorre(i){ const L = S.luoghi[i]; if (!L) return; const [x, y] = P(L.e, L.n, L.z), sx = ox + x*scale, sy = oy + y*scale - 20, c = costoLivello(L), voci = [];
   if (L.lvl >= 3) voci.push({html: vocePiccola(null, 'Al massimo', null), off:true, perche:'È già al massimo'});
-  else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 2 ? 'Specializza' : 'Potenzia', c), off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
+  else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia', c), off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
   if (L.lvl && ['vedetta','nido','piazza'].includes(L.tipo)){ const m = MIRE.find(q => q[0] === L.mira) || MIRE[0]; voci.push({html: vocePiccola(null, 'Mira: ' + m[1], null), f: () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; anelloTorre(i); ui(); }}); }
   if (L.lvl && L.tipo === 'milizia') voci.push({html: vocePiccola(null, 'Sposta soldati', null), f: () => { chiudiAnello(); S.modo = {tipo:'raduno', L}; ui(); }});
   if (L.lvl){ const r = Math.round(L.speso * .6); voci.push({html: vocePiccola(null, 'Vendi +', r), f: () => { chiudiAnello(); vendiLuogo(L, i); }}); }
@@ -11228,7 +11254,9 @@ window.toastMenu = toastMenu;
 
 let last = performance.now(), T = 0;
 function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; T += dt;
-  if (S && !S.fine && !S.attesaCarta && !S.pausa){ let rall = 1; if (S.rallenty > 0){ S.rallenty -= dt; rall = S.rallenty > .25 ? .25 : .25 + (.25 - Math.max(0, S.rallenty))*3; } update(dt * S.vel * rall); } /* rallentatore quando cade un boss */
+  if (S && !S.fine && !S.attesaCarta && !S.pausa){ let rall = 1; if (S.rallenty > 0){ S.rallenty -= dt; rall = S.rallenty > .25 ? .25 : .25 + (.25 - Math.max(0, S.rallenty))*3; } /* rallentatore quando cade un boss */
+    const af = autoVeloce(dt), m = S.vel * rall * af, pz = Math.max(1, Math.ceil(m / 3)); for (let k = 0; k < pz && S && !S.fine; k++) update(dt * m / pz); } /* niente attesa: finché nessuna difesa può colpire, il gioco va da solo 3 volte più veloce */
+  else autoSpia(false);
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
   if (S && S.camT){ camX += (S.camT.x - camX)*Math.min(1, dt*6); camY += (S.camT.y - camY)*Math.min(1, dt*6); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
@@ -11632,7 +11660,7 @@ const RITORNO = window.RITORNO = (() => {
     try { if (vis('cq')){ o.s = 'conquista'; o.st = txt('#cqStag'); if (vis('cqOv')) o.ov = txt('#cqOv h2'); }
       else if (vis('tb')){ o.s = 'gioco'; o.tit = txt('#tbTit'); o.turno = txt('#tbTurno'); if (vis('tbOv')) o.ov = txt('#tbOv h2') || txt('#tbOv .kicker'); }
       else if (vis('title')){ o.s = 'menu'; const t = document.querySelector('.cr-tab.on'); o.tab = t ? t.dataset.tab || t.textContent.trim() : ''; const d = [...document.querySelectorAll('.dlg')].find(x => x.getClientRects().length && !x.closest('[hidden]')); if (d){ const h = d.querySelector('h2'); if (h) o.ov = h.textContent.trim().slice(0, 40); } }
-      else o.s = 'altro'; o.ass = stato().passo; const c = document.querySelector('#coach:not([hidden]) .co-t'); if (c) o.guida = c.textContent.trim().slice(0, 40); } catch(e){ o.err = 1; } return o; }
+      else { const ri = window.__rtInfo && window.__rtInfo(); if (ri && vis('app')){ o.s = 'tempo'; Object.assign(o, ri); } else o.s = 'altro'; } o.ass = stato().passo; const c = document.querySelector('#coach:not([hidden]) .co-t'); if (c) o.guida = c.textContent.trim().slice(0, 40); } catch(e){ o.err = 1; } return o; }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') traccia('chiudi', {sec: Math.round((Date.now() - T0)/1000), tap: TAP, dove: dove()}, true); });
   function subito(){ const s = stato(); if (s.passo !== 0 || s.in) return false; aspettaPasso = true; avviaPasso(PASSI[0]); setTimeout(() => { aspettaPasso = false; }, 4000); return true; }
   return {versione: VERSIONE, novizio, ONDATE_ASS, rivediGuide, subito, traccia, inizio, partita, menu, fineTurni, ondataRT, persoRT, dopoStagione, stato, giorni, frazione, scegliFrazione, mostraChip, finestraHome, _test:{finestraVoto, premioHome, finestraPasso, finestraFine, finestraGiorno, puntiDi, reset: () => { try { localStorage.removeItem(SKEY); } catch(e){} }}};
