@@ -4464,7 +4464,8 @@ function avviaOndata(){
 function genera(id, from, via){
   let sc = false; if (typeof id === 'object'){ via = id.via; sc = !!id.sciame; id = id.id; }
   const d = NEM[id], hp = Math.max(1, Math.round(d.hp * S.multVita * (sc ? .55 : 1))); /* i folletti dello sciame cadono con un colpo */
-  const x = { id, d, hp, max:hp, dir:1, stun:0, evT:0, ph:Math.random()*6, morto:false, brucia:0, lento:0, veloce:0, ululato:false, flash:0, tiroT:2 + Math.random()*2, aura:false };
+  const ns = d.boss ? 0 : Math.max(1, Math.min(5, Math.round(hp / 16))); /* come i palloncini di Bloons: ogni nemico ha da 1 a 5 strati, ogni colpo forte ne fa saltare uno */
+  const x = { id, d, hp, max:hp, strati:ns, strato:ns, bump:0, dir:1, stun:0, evT:0, ph:Math.random()*6, morto:false, brucia:0, lento:0, veloce:0, ululato:false, flash:0, tiroT:2 + Math.random()*2, aura:false };
   if (from) Object.assign(x, {via:from.via, e:from.e, n:from.n, z:from.z, seg:from.seg, prog:from.prog});
   else { const v = via !== undefined ? via : (S.vieAttive.length ? S.vieAttive[Math.floor(Math.random()*S.vieAttive.length)] : 1), p0 = VIEZ[v][0]; Object.assign(x, {via:v, e:p0[0], n:p0[1], z:p0[2], seg:1, prog:0}); }
   S.nemici.push(x);
@@ -4489,6 +4490,8 @@ function colpisci(x, danno, perfora){
   if (x.id === 'cavaliere_nero' && !x.evocato && x.hp > 0 && x.hp < x.max/2){ x.evocato = true; for (let k = 0; k < 3; k++) genera('fante_fantasma', x); S.shake = Math.max(S.shake, 4); S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:20, col:'#a02c20'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+16, t:0, s:'A me, fanti!', col:'#f8f8f0'}); }
   // il Lupo della Rocca, ferito a metà, ulula: i nemici vicini corrono di più per qualche secondo
   if (x.id === 'lupo_della_rocca' && !x.ululato && x.hp < x.max/2 && x.hp > 0){ x.ululato = true; for (const o of S.nemici) if (!o.morto && dist3(o,x) < 30) o.veloce = 4; S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z, t:0, r:30, col:'#e04830'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+14, t:0, s:'Auuuu!', col:'#f8f8f0'}); }
+  if (x.strati > 1 && x.hp > 0){ const nv = Math.max(1, Math.ceil(x.hp / x.max * x.strati)); if (nv < x.strato){ const via = x.strato - nv, col = COL_STRATO[x.strato - 1]; x.strato = nv; x.bump = .16; S.castagne += via; /* ogni strato che salta: +1 castagna, scoppio del colore dello strato */
+      scoppio(x.e, x.n, x.z + (x.d.vola ? 14 : 6), 10 + 4*via, [col, col, '#ffffff'], 22, .45, 26); S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z + (x.d.vola ? 12 : 4), t:0, r:7, col}); try { SUONI.suona('pop'); } catch(e){} } }
   if (x.d.boss && x.hp > 0 && danno >= 10) S.shake = Math.max(S.shake, danno >= 25 ? 2.5 : 1.2); /* il boss incassa: lo schermo trema un po' */
   if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr; if (x.d.boss){ S.rallenty = 1.1; try { rtBossGiu(); } catch(e){} }
     if (x.id === 'gatto_mammone'){ for (let k = 0; k < 2; k++){ genera('mazzamurello', x); const c = S.nemici[S.nemici.length - 1]; if (c){ c.e += k ? 1.6 : -1.6; c.flash = .3; } } S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+18, t:0, s:'Si divide!', col:'#ffb070'}); } /* reazione a catena: il gatto cade e ne escono due folletti */
@@ -4503,6 +4506,7 @@ function colpisci(x, danno, perfora){
     S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+8, t:0, s:'+'+pr}); }
 }
 const dist3 = (a,b) => Math.hypot(a.e-b.e, a.n-b.n);
+const COL_STRATO = ['#e04830', '#3a8cf0', '#58c838', '#f8d048', '#f090b8']; /* rosso, blu, verde, giallo, rosa: quanti strati restano */
 
 // "niente attesa": mentre i nemici camminano lontano dalle difese il tempo scorre 3 volte più veloce; appena uno arriva vicino a una difesa, torna normale
 function autoVeloce(dt){ let on = false;
@@ -4532,7 +4536,7 @@ function update(dt){
   for (const x of S.nemici) x.aura = bandiere.some(b2 => b2 !== x && dist3(b2, x) < 16);
   for (const x of S.nemici){
     if (x.morto) continue;
-    x.ph += dt; if (x.flash > 0) x.flash -= dt;
+    x.ph += dt; if (x.flash > 0) x.flash -= dt; if (x.bump > 0) x.bump -= dt;
     // balestriere: si ferma un attimo e blocca la difesa più vicina
     if (x.d.tira){ x.tiroT -= dt; if (x.tiroT <= 0){ x.tiroT = 6;
       const tgt = S.luoghi.filter(L => L.lvl && L.tipo !== 'logge' && dist3(L, x) < 50).sort((a,c) => dist3(a,x) - dist3(c,x))[0];
@@ -4907,13 +4911,15 @@ function disegnaNemico(x, T){
   const [sx,sy] = P(x.e, x.n, x.z), passo = riduci ? 0 : (Math.floor(x.ph*8) % 2);
   b.fillStyle = 'rgba(20,14,8,.35)'; b.fillRect(Math.round(sx - img.width*K*.3), Math.round(sy), Math.round(img.width*K*.6), 2);
   if (x.d.boss){ b.fillStyle = 'rgba(248,208,72,.5)'; b.fillRect(Math.round(sx - img.width*K/2 - 1), Math.round(sy+1), img.width*K+2, 2); }
-  if (x.d.fantasma){ b.globalAlpha = .35 + .15*Math.sin(x.ph*5); for (const [ax,ay] of [[-1,0],[1,0],[0,-1],[0,1]]) spr(AZZURRO[x.id], sx + ax, sy + 1 - alto - passo + ay, x.dir < 0); b.globalAlpha = 1; }
-  spr(x.flash > 0 ? BIANCO[x.id] : img, sx, sy + 1 - alto - passo, x.dir < 0);
+  const sc = K * (x.strati > 1 ? .8 + .2*(x.strato/x.strati) : 1) * (x.bump > 0 ? 1 + x.bump*1.6 : 1); /* perde strati: diventa più piccolo; colpito: sobbalza */
+  if (x.d.fantasma){ b.globalAlpha = .35 + .15*Math.sin(x.ph*5); for (const [ax,ay] of [[-1,0],[1,0],[0,-1],[0,1]]) spr(AZZURRO[x.id], sx + ax, sy + 1 - alto - passo + ay, x.dir < 0, sc); b.globalAlpha = 1; }
+  spr(x.flash > 0 ? BIANCO[x.id] : img, sx, sy + 1 - alto - passo, x.dir < 0, sc);
   if (x.aura){ px(sx - 1, sy - img.height*K - 1 - alto, '#f8d048'); px(sx + 1, sy - img.height*K - 1 - alto, '#f8d048'); }
   if (x.veloce > 0 && !riduci && Math.random() < .5) px(sx - x.dir*img.width, sy - 2 + Math.random()*-6, '#f8f8f0');
   const top = Math.round(sy - alto - img.height*K - 3);
   if (x.stun > 0){ const a = T*8; px(sx + Math.cos(a)*3, top, '#f8d048'); }
-  if (x.hp < x.max){ const w = x.d.boss ? 14 : 8, p = Math.max(0, x.hp/x.max), X = Math.round(sx - w/2);
+  if (x.strati > 1){ const n = x.strato, X0 = Math.round(sx - (n*3 - 1)/2); b.fillStyle = '#202028'; b.fillRect(X0 - 1, top - 2, n*3 + 1, 4); for (let k = 0; k < n; k++){ b.fillStyle = COL_STRATO[k]; b.fillRect(X0 + k*3, top - 1, 2, 2); } } /* pallini colorati: quanti strati restano */
+  else if (x.hp < x.max){ const w = x.d.boss ? 14 : 8, p = Math.max(0, x.hp/x.max), X = Math.round(sx - w/2);
     b.fillStyle = '#202028'; b.fillRect(X-1, top-2, w+2, 3); b.fillStyle = p > .5 ? '#58c838' : p > .25 ? '#f8d048' : '#e04830'; b.fillRect(X, top-1, Math.max(1, Math.round(w*p)), 1); }
 }
 // PC largo: la mappa dei borghi (quella di Conquista) intorno al paese del tempo reale, con un buco sfumato dove si gioca
@@ -5851,6 +5857,7 @@ const SUONI = (() => {
     const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = b; f.type = 'lowpass'; f.frequency.value = filtro; g.gain.value = vol; src.connect(f).connect(g).connect(ctx.destination); src.start(t0); };
   const LISTA = {
     tocco:  t => nota(880, t, .05, 'square', .035),
+    pop:    t => { nota(620 + Math.random()*260, t, .07, 'square', .045, 1500); rumore(t, .04, .07, 3500); }, /* strato che salta: piccolo schiocco, ogni volta un po' diverso */
     passo:  t => { nota(520, t, .05, 'square', .04); nota(700, t + .06, .05, 'square', .04); },
     tiro:   t => nota(1400, t, .12, 'sawtooth', .03, 300),
     colpo:  t => { rumore(t, .09, .14, 1600); nota(160, t, .1, 'square', .05, 80); },
