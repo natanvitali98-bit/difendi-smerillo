@@ -4736,7 +4736,7 @@ const px = (x,y,col) => { b.fillStyle = col; b.fillRect(Math.round(x),Math.round
 let SW = 1, SH = 1, camX = 0, camY = 0, primo = true, ULT_TRASC = 0;
 // prima partita: se il nemico più avanti esce dallo schermo, la telecamera lo inquadra insieme alla tua torre
 // mappa chiara: velo scuro leggero sul paese, poi la strada dei nemici larga e chiara (quelle dell'ondata in arrivo più forti)
-function stradaChiara(){ b.save(); b.fillStyle = 'rgba(16,22,34,.36)'; b.fillRect(0, 0, W, H);
+function stradaChiara(){ b.save();
   const att = new Set((S.inCorso ? S.vieAttive : S.prossima && S.prossima.vie) || []); b.lineCap = b.lineJoin = 'round';
   for (const pass of [0, 1]) for (let i = 0; i < VIEZ.length; i++){ const on = att.has(i); if (pass && !on) continue; const V = VIEZ[i];
     b.globalAlpha = on ? 1 : .45; b.beginPath(); V.forEach((q, k) => { const [x, y] = P(q[0], q[1], q[2]); k ? b.lineTo(x, y) : b.moveTo(x, y); });
@@ -4979,7 +4979,7 @@ function draw(T){
       b.globalAlpha = .9; b.lineWidth = 5; b.strokeStyle = '#141433'; b.setLineDash([6, 5]); b.lineDashOffset = 0;
       b.setLineDash([]); /* la strada ora la disegna stradaChiara(), larga e chiara */
       b.restore();
-      for (const [e,n] of (POSTI || [])){ const [x,y] = P(e, n, altB(e, n)); b.fillStyle = 'rgba(20,20,51,.55)'; b.beginPath(); b.ellipse(x, y, 6, 3.4, 0, 0, 7); b.fill(); b.fillStyle = '#ffffff'; b.beginPath(); b.ellipse(x, y - 1, 4.5, 2.6, 0, 0, 7); b.fill(); }
+      for (const [e,n] of (POSTI || [])){ const [x,y] = P(e, n, altB(e, n)); b.fillStyle = 'rgba(255,255,255,.42)'; b.beginPath(); b.ellipse(x, y - 1, 3.2, 1.8, 0, 0, 7); b.fill(); } /* ora si costruisce dove vuoi: i pallini sono solo un piccolo suggerimento, non riempiono la mappa */
 
         b = b0; T = T0; }
       if (S.inCorso) b.globalAlpha = .55; b.drawImage(CACHE_COSTR, 0, 0); b.globalAlpha = 1; } // durante l'ondata più leggeri: si vedono i nemici
@@ -4988,7 +4988,7 @@ function draw(T){
       b.globalAlpha = .9; b.lineWidth = 5; b.strokeStyle = '#141433'; b.setLineDash([6, 5]); b.lineDashOffset = riduci ? 0 : -T*14;
       b.setLineDash([]); /* la strada ora la disegna stradaChiara(), larga e chiara */
       b.restore();
-      for (const [e,n] of (POSTI || [])){ const [x,y] = P(e, n, altB(e, n)); b.fillStyle = 'rgba(20,20,51,.55)'; b.beginPath(); b.ellipse(x, y, 6, 3.4, 0, 0, 7); b.fill(); b.fillStyle = '#ffffff'; b.beginPath(); b.ellipse(x, y - 1, 4.5, 2.6, 0, 0, 7); b.fill(); }
+      for (const [e,n] of (POSTI || [])){ const [x,y] = P(e, n, altB(e, n)); b.fillStyle = 'rgba(255,255,255,.42)'; b.beginPath(); b.ellipse(x, y - 1, 3.2, 1.8, 0, 0, 7); b.fill(); } /* ora si costruisce dove vuoi: i pallini sono solo un piccolo suggerimento, non riempiono la mappa */
       const gh = S.modo && S.modo.ghost; if (gh){ const st = STAT[S.modo.t], r = st.range ? st.range[0] : 10; cerchioRaggio(gh.e, gh.n, gh.z, r, gh.err ? '#ff5a4a' : '#7cffa6');
         const [x,y] = P(gh.e, gh.n, gh.z); b.globalAlpha = .75; disegnaStruttura({tipo:S.modo.t, lvl:1, e:gh.e, n:gh.n, z:gh.z, spec:null, costr:0, anim:0}, x, y, T); b.globalAlpha = 1;
         b.fillStyle = gh.err ? '#ff5a4a' : '#3ee07a'; b.strokeStyle = '#141433'; b.lineWidth = 2; b.beginPath(); b.ellipse(x, y + 1, 9, 4, 0, 0, 7); b.fill(); b.stroke(); const img = SPR[ICONA[S.modo.t]], t0 = y - 20; b.fillStyle = gh.err ? '#ffd0c8' : '#fff'; b.beginPath(); b.arc(x, t0, 9, 0, 7); b.fill(); b.stroke(); if (img) spr(img, x, t0 + img.height*.75, false, 1.5); } }
@@ -5340,7 +5340,7 @@ function tocca(ev){
     if (m.tipo === 'trappola'){ if (S.ordini > 0 && S.castagne >= COSTO_TRAPPOLA) piazzaTrappola(e, n); }
     else if (m.tipo === 'costruisci' && m.guida && (() => { const pv = pallinoVicino(sx, sy); return pv.q && pv.d*scale < 26; })()){ S.modo = m; const q = pallinoVicino(sx, sy).q; if (piazzaDifesa('vedetta', q[0], q[1])){ S.modo = null; S.sel = null; costruisciTorri(); } ui(); aggiornaHud(); return; }
     else if (m.tipo === 'costruisci'){ S.modo = m; const P_ = POSTI || [], q = P_.reduce((a, c) => Math.hypot(c[0]-e, c[1]-n) < Math.hypot(a[0]-e, a[1]-n) ? c : a, [1e9, 1e9]);
-      if (Math.hypot(q[0]-e, q[1]-n) < 14){ if (m.guida || PCK){ if (piazzaDifesa(m.guida ? 'vedetta' : m.t, q[0], q[1])){ S.modo = null; S.sel = null; costruisciTorri(); } ui(); aggiornaHud(); return; } m.ghost = {e:q[0], n:q[1], z:alt(q[0], q[1]), err:null}; } else S.fx.push({k:'txt', e, n, z:alt(e, n)+8, t:0, s:'Tocca un pallino bianco', col:'#ffffff'}); ui(); }
+      if (Math.hypot(q[0]-e, q[1]-n) < 14){ if (m.guida || PCK){ if (piazzaDifesa(m.guida ? 'vedetta' : m.t, q[0], q[1])){ S.modo = null; S.sel = null; costruisciTorri(); } ui(); aggiornaHud(); return; } m.ghost = {e:q[0], n:q[1], z:alt(q[0], q[1]), err:null}; } else { const err = puntoLibero(e, n); if (!err){ if (m.guida || PCK){ if (piazzaDifesa(m.guida ? 'vedetta' : m.t, e, n)){ S.modo = null; S.sel = null; costruisciTorri(); } ui(); aggiornaHud(); return; } m.ghost = {e, n, z:alt(e, n), err:null}; } else S.fx.push({k:'txt', e, n, z:alt(e, n)+8, t:0, s:err, col:'#ffffff'}); } ui(); }
     else if (m.tipo === 'raduno'){ const L = m.L, r = STAT.milizia.range[L.lvl-1];
       if (Math.hypot(e - L.e, n - L.n) <= r){ L.raduno = puntoStrada(e, n, 8) || [e, n]; for (const q of S.soldati) if (q.L === L){ if (q.tgt) q.tgt.bloccatoDa = null; q.tgt = null; } }
       else S.fx.push({k:'txt', e, n, z:z+6, t:0, s:'Troppo lontano', col:'#f8f8f0'}); }
@@ -5370,10 +5370,11 @@ function tocca(ev){
     S.sel = null; ui();
     const pvG = COACH_RT === 'pallino' && !S.luoghi.some(L => L.lvl) ? pallinoVicino(sx, sy) : null;
     if (pvG && pvG.q && pvG.d*scale < 26){ piazzaDifesa('vedetta', pvG.q[0], pvG.q[1]); S.sel = null; chiudiAnello(); costruisciTorri(); ui(); }
-    else if (Math.hypot(q[0]-e, q[1]-n) < (S.inCorso ? 12 : 16)){ const [x2, y2] = P(q[0], q[1], altB(q[0], q[1])); anelloCostruisci(q[0], q[1], ox + x2*scale, oy + y2*scale); }
-    else if (!S.inCorso && COACH_RT !== 'pallino') S.fx.push({k:'txt', e, n, z:z+8, t:0, s:'Tocca un pallino bianco', col:'#ffffff'});
+    else if (Math.hypot(q[0]-e, q[1]-n) < 5){ /* il pallino attira solo se lo tocchi quasi sopra: altrimenti costruisci dove hai toccato */ const [x2, y2] = P(q[0], q[1], altB(q[0], q[1])); anelloCostruisci(q[0], q[1], ox + x2*scale, oy + y2*scale); }
+    else if (COACH_RT !== 'pallino'){ const err = puntoLibero(e, n); if (!err){ const [x2, y2] = P(e, n, altB(e, n)); anelloCostruisci(e, n, ox + x2*scale, oy + y2*scale); } else if (!S.inCorso) S.fx.push({k:'txt', e, n, z:z+8, t:0, s:err, col:'#ffffff'}); } /* niente pallino vicino: si costruisce lo stesso dove hai toccato, se si può */
     aggiornaHud(); return; }
-  if (idx === null && PCK){ const pv = pallinoVicino(sx, sy); if (pv.q && pv.d*scale < 18 && !S.luoghi.some(L => Math.hypot(L.e - pv.q[0], L.n - pv.q[1]) < 6)){ S.sel = null; NEG = false; ui(); const [x2, y2] = P(pv.q[0], pv.q[1], altB(pv.q[0], pv.q[1])); anelloCostruisci(pv.q[0], pv.q[1], ox + x2*scale, oy + y2*scale); aggiornaHud(); return; } }
+  if (idx === null && PCK){ const pv = pallinoVicino(sx, sy); if (pv.q && pv.d*scale < 18 && !S.luoghi.some(L => Math.hypot(L.e - pv.q[0], L.n - pv.q[1]) < 6)){ S.sel = null; NEG = false; ui(); const [x2, y2] = P(pv.q[0], pv.q[1], altB(pv.q[0], pv.q[1])); anelloCostruisci(pv.q[0], pv.q[1], ox + x2*scale, oy + y2*scale); aggiornaHud(); return; }
+    { let z = Z0, e = 0, n = 0; for (let k = 0; k < 8; k++){ n = N0 - ((sy - TOP)/K + z)/KY; e = (sx - E0)/K - z*SK; z = alt(e, n); } if (!S.inCorso || !S.nemici.some(x => !x.morto)){ const err = puntoLibero(e, n); if (!err){ S.sel = null; NEG = false; ui(); const [x2, y2] = P(e, n, altB(e, n)); anelloCostruisci(e, n, ox + x2*scale, oy + y2*scale); aggiornaHud(); return; } } } } /* clic libero: si costruisce dove hai cliccato */
   if (ANELLO) chiudiAnello();
   S.sel = idx; ui(); aggiornaHud();
 }
@@ -5407,7 +5408,7 @@ const NEGOZIO = [
   {tipo:'logge', nome:'Castagneto', costo:50, fa:'Ogni fine ondata ti regala castagne in più.'},
 ];
 function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const d = distSeg(e, n, v[i][0], v[i][1], v[i+1][0], v[i+1][1]); if (d < dv){ dv = d; const [a,b] = v[i], [c,d2] = v[i+1], L2 = (c-a)**2 + (d2-b)**2 || 1, t = Math.max(0, Math.min(1, ((e-a)*(c-a) + (n-b)*(d2-b))/L2)); re = a + t*(c-a); rn = b + t*(d2-b); } }
-  if (dv < 3) return 'Sulla strada non si può costruire'; if (dv > 14) return 'Troppo lontano dalla strada';
+  if (dv < 3) return 'Sulla strada non si può costruire'; if (dv > 28) return 'Troppo lontano dalla strada'; /* prima 14: ora si costruisce quasi dove vuoi, come in Bloons */
   if (S.luoghi.some(L => (L.lvl || L.libero) && Math.hypot(L.e - e, L.n - n) < 8)) return 'Troppo vicino a un’altra difesa';
   if (e < EMIN + 6 || e > EMAX - 6 || n < NMIN + 6 || n > NMAX - 6) return 'Fuori dalla mappa';
   if (VIE.some(v => Math.hypot(v[0][0] - e, v[0][1] - n) < 60)) return 'Troppo vicino all’arrivo dei nemici';
