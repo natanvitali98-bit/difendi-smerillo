@@ -4609,7 +4609,7 @@ function update(dt){
       p.via = true;
       if (p.tipo === 'castagna'){ scoppio(x.e, x.n, x.z + 2, 14, ['#f08838','#f8d048','#e04830','#5a5258'], 22, .55); S.shake = Math.max(S.shake, 1.2); for (const o of S.nemici) if (!o.morto && !o.d.vola && dist3(o,x) < p.splash){ colpisci(o, p.danno); if (p.brucia){ o.brucia = 3; o.bruciaDps = p.danno*.4; } } S.fx.push({k:'boom', e:x.e, n:x.n, z:x.z, t:0, r:p.splash}); }
       else colpisci(x, p.danno, p.perfora);
-    } else { p.pe = p.e; p.pn = p.n; p.pz = p.z; p.e += de/dd*passo; p.n += dn/dd*passo; p.z += dz/dd*passo; if (p.tipo === 'falco' && Math.random() < dt*10) scoppio(p.e, p.n, p.z, 1, ['#8c8c9c','#f8f8f0'], 4, .6, 6); }
+    } else { p.pe = p.e; p.pn = p.n; p.pz = p.z; p.e += de/dd*passo; p.n += dn/dd*passo; p.z += dz/dd*passo; if (p.tipo === 'falco' && Math.random() < dt*10) scoppio(p.e, p.n, p.z, 1, ['#8c8c9c','#f8f8f0'], 4, .6, 6); if (p.tipo === 'castagna' && Math.random() < dt*30) scoppio(p.e, p.n, p.z, 1, ['#f8d048','#f08838','#e04830'], 3, .35, -4); } /* scia di scintille dietro la castagna */
   }
   S.proj = S.proj.filter(p => !p.via);
   S.nemici = S.nemici.filter(x => !x.morto);
@@ -4899,11 +4899,11 @@ function disegnaStruttura(L, x, y, T){
 function disegnaLuogo(L, T){
   const [x,y] = P(L.e, L.n, L.z), st = STAT[L.tipo];
   if (L.lvl && L.libero){ // basamento di terra battuta e pietre: la difesa poggia sul terreno
-    const X = Math.round(x), Y = Math.round(y), r = 10 + L.lvl;
+    const X = Math.round(x), Y = Math.round(y), r = 12 + Math.round(L.lvl*1.5);
     for (let k = -4; k <= 4; k++){ const w = Math.round(r*Math.sqrt(1 - (k/4.6)**2)); b.fillStyle = 'rgba(20,20,40,.35)'; b.fillRect(X - w + 1, Y + k + 2, w*2, 1); }
     for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = k === -4 || k === 3 ? '#5e5440' : k < 0 ? '#c4b490' : '#a89a78'; b.fillRect(X - w, Y + k, w*2, 1); b.fillStyle = '#5e5440'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); }
     for (let k = 0; k < 6; k++){ const a = k*1.05 + L.e, sx = X + Math.round(Math.cos(a)*(r-4)), sy = Y + Math.round(Math.sin(a)*2.2); b.fillStyle = '#8a7e64'; b.fillRect(sx, sy, 2, 1); }
-    b.save(); b.translate(X, Y); b.scale(1.35, 1.35); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
+    const rin = L.anim > .6 ? 1 + (L.anim - .6)*.25 : 1, sq = L.anim > .6 ? 1 - (L.anim - .6)*.18 : 1; /* quando spara: piccolo rinculo (si allarga e si abbassa un attimo) */ b.save(); b.translate(X, Y); b.scale(1.7*rin, 1.7*sq); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
   else if (L.lvl) disegnaStruttura(L, x, y, T);
   // indicatore
   const top = L.libero && L.lvl ? y + 4 : y - (st.h || 0)*K - 6;
@@ -5015,9 +5015,12 @@ function draw(T){
       if (!riduci && Math.floor(f.t*3) % 2) px(x+3, y-5, '#fff8d0'); }
     for (const p of S.proj){
       const [x,y] = P(p.e, p.n, p.z);
-      if (p.tipo === 'dardo'){ if (p.pe !== undefined){ const [x0,y0] = P(p.pe, p.pn, p.pz); b.strokeStyle = 'rgba(248,248,240,.6)'; b.lineWidth = 1; b.beginPath(); b.moveTo(x0, y0); b.lineTo(x, y); b.stroke(); } px(x,y,'#f8f8f0'); px(x-1,y,'#5c3818'); }
+      if (p.tipo === 'dardo'){ let dx = 1, dy = 0; if (p.pe !== undefined){ const [x0,y0] = P(p.pe, p.pn, p.pz), l = Math.hypot(x - x0, y - y0); if (l > .01){ dx = (x - x0)/l; dy = (y - y0)/l; } } /* freccia vera: asta lunga col contorno scuro e punta chiara, si vede volare */
+        b.lineCap = 'round'; b.strokeStyle = 'rgba(255,248,208,.45)'; b.lineWidth = 2; b.beginPath(); b.moveTo(x - dx*16, y - dy*16); b.lineTo(x - dx*6, y - dy*6); b.stroke();
+        b.strokeStyle = '#202028'; b.lineWidth = 3; b.beginPath(); b.moveTo(x - dx*7, y - dy*7); b.lineTo(x + dx*2, y + dy*2); b.stroke(); b.strokeStyle = '#9a6234'; b.lineWidth = 1.4; b.beginPath(); b.moveTo(x - dx*6, y - dy*6); b.lineTo(x, y); b.stroke();
+        b.fillStyle = '#ffffff'; b.fillRect(Math.round(x + dx*1.5 - 1), Math.round(y + dy*1.5 - 1), 2, 2); b.lineCap = 'butt'; }
       else if (p.tipo === 'falco') spr(SPR.falco, x, y+2, p.t.e < p.e);
-      else { b.fillStyle = '#202028'; b.fillRect(Math.round(x-1), Math.round(y-1), 3, 3); px(x,y,'#f08838'); }
+      else { const X = Math.round(x), Y = Math.round(y); b.fillStyle = 'rgba(248,140,40,.35)'; b.fillRect(X - 4, Y - 4, 9, 9); b.fillStyle = '#202028'; b.fillRect(X - 3, Y - 2, 7, 5); b.fillRect(X - 2, Y - 3, 5, 7); b.fillStyle = '#c0581c'; b.fillRect(X - 2, Y - 2, 5, 5); b.fillStyle = '#f8a838'; b.fillRect(X - 1, Y - 2, 2, 2); b.fillStyle = '#fff4c0'; b.fillRect(X - 1, Y - 2, 1, 1); } /* castagna ardente grande, con alone */
     }
     for (const q of S.part){ const [x,y] = P(q.e, q.n, Math.max(q.z, 0)); b.globalAlpha = Math.min(1, 2*(1 - q.t/q.vita)); b.fillStyle = q.col; b.fillRect(Math.round(x), Math.round(y), q.s, q.s); } b.globalAlpha = 1;
     for (const f of S.fx){
