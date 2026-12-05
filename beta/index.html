@@ -4528,6 +4528,8 @@ function colpisci(x, danno, perfora){
     S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+8, t:0, s:'+'+pr}); }
 }
 const dist3 = (a,b) => Math.hypot(a.e-b.e, a.n-b.n);
+const EROE_SPR = {}; function eroeAv(){ try { return PROF.mioAvatar(); } catch(e){ return {k:'lanciere', n:'Lanciere'}; } }
+function eroeSpr(){ const k = eroeAv().k; if (!EROE_SPR[k]){ try { EROE_SPR[k] = TB.icona(k, 1); } catch(e){ EROE_SPR[k] = SPR.castellano; } } return EROE_SPR[k] || SPR.castellano; } /* l'eroe ha la faccia del tuo personaggio */
 function eroeXP(E, q){ E.xp = (E.xp || 0) + q; while (E.lvl < 5 && E.xp >= ERO_XP[E.lvl]){ E.lvl++; E.anim = 1; E.cd = 0; if (E.lvl === 3) E.grido = 2; /* sale di livello: festa d'oro */
     scoppio(E.e, E.n, E.z + 10, 30, ['#f8d048','#fff4c0','#ffffff','#f08838'], 26, .9, 30); S.fx.push({k:'ring', e:E.e, n:E.n, z:E.z + 4, t:0, r:16, col:'#f8d048'}); S.fx.push({k:'txt', e:E.e, n:E.n, z:E.z + 34, t:0, s: E.lvl === 3 ? 'Livello 3: Grido della Rocca!' : 'Eroe livello ' + E.lvl + '!', col:'#f8d048', big:true}); try { SUONI.suona('stella2'); } catch(e){} } }
 const COL_STRATO = ['#e04830', '#3a8cf0', '#58c838', '#f8d048', '#f090b8']; /* rosso, blu, verde, giallo, rosa: quanti strati restano */
@@ -4917,7 +4919,7 @@ function disegnaStruttura(L, x, y, T){
     if (lv <= 2){ R(-7,-3,14,3,NERO); R(-6,-3,12,2, lv === 1 ? LEGNO : PIETRA); if (lv === 2) R(-6,-2,12,1,PIETRA2); }
     else { R(-8,-6,16,6,NERO); R(-7,-6,14,5,PIETRA); R(-7,-2,14,1,PIETRA2); bandiera(-9,-18, lv >= 5 ? ORO : ROSSO); if (lv >= 4){ R(6,-9,3,3,NERO); R(7,-8,1,1,ORO); } }
     const bob = L.anim > .5 ? -1 : Math.round(Math.sin(T*3 + L.e)*.6), hy = lv <= 2 ? -3 : -6; const fl = L.aimA !== undefined ? Math.cos(L.aimA) < 0 : false;
-    spr(SPR.castellano, x, y + hy + bob, fl, .8); if (L.grido !== undefined && lv >= 3 && L.grido < 1.2 && !riduci){ b.fillStyle = 'rgba(248,208,72,.7)'; b.fillRect(X - 1, Y + hy - 14 + bob, 2, 2); } /* scintilla: il Grido sta per partire */
+    { const im = eroeSpr(), sc2 = Math.min(1, 24/Math.max(im.width, im.height)); spr(im, x, y + hy + bob, fl, sc2); } /* il tuo personaggio del profilo, sul piedistallo */ if (L.grido !== undefined && lv >= 3 && L.grido < 1.2 && !riduci){ b.fillStyle = 'rgba(248,208,72,.7)'; b.fillRect(X - 1, Y + hy - 14 + bob, 2, 2); } /* scintilla: il Grido sta per partire */
   } else if (L.tipo === 'milizia'){
     if (lv === 1){ R(-5,-1,11,1,NERO); for (let k = 0; k < 6; k++) R(-k,-1-k,1+k*2,1, k % 2 ? ROSSO : '#f8f0e0'); bandiera(0,-15,ROSSO); }
     else if (lv === 2){ for (let k = -8; k <= 8; k += 2){ R(k,-6,1,6,LEGNO2); R(k,-7,1,1,LEGNO); } for (let k = 0; k < 5; k++) R(-k,-1-k,1+k*2,1, k % 2 ? ROSSO : '#f8f0e0'); bandiera(3,-16,ROSSO); }
@@ -5455,7 +5457,7 @@ const NEGOZIO = [
   {tipo:'milizia', nome:'Soldati', costo:80, fa:'Soldati sulla strada: fermano i nemici a terra.'},
   {tipo:'campanile', nome:'Campana', costo:90, fa:'Il rintocco stordisce i nemici vicini. Non ferma chi vola.'},
   {tipo:'logge', nome:'Castagneto', costo:50, fa:'Ogni fine ondata ti regala castagne in più.'},
-  {tipo:'eroe', nome:'Eroe', costo:110, fa:'Il Castellano di Smerillo: tira frecce, sale di livello da solo combattendo e dal livello 3 lancia il Grido della Rocca, che stordisce tutti i vicini. Uno solo per partita.'},
+  {tipo:'eroe', nome:'Eroe', costo:110, fa:'Il tuo personaggio del profilo scende in campo: tira frecce, sale di livello da solo combattendo e dal livello 3 lancia il Grido della Rocca, che stordisce tutti i vicini. Uno solo per partita.'},
 ];
 function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const d = distSeg(e, n, v[i][0], v[i][1], v[i+1][0], v[i+1][1]); if (d < dv){ dv = d; const [a,b] = v[i], [c,d2] = v[i+1], L2 = (c-a)**2 + (d2-b)**2 || 1, t = Math.max(0, Math.min(1, ((e-a)*(c-a) + (n-b)*(d2-b))/L2)); re = a + t*(c-a); rn = b + t*(d2-b); } }
   if (dv < 3) return 'Sulla strada non si può costruire'; if (dv > 28) return 'Troppo lontano dalla strada'; /* prima 14: ora si costruisce quasi dove vuoi, come in Bloons */
@@ -5525,15 +5527,15 @@ function calcolaPosti(){ const out = [], scr = [];
 function piazzaDifesa(t, e, n){ const off = NEGOZIO.find(x => x.tipo === t), z = alt(e, n), err = t === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl) ? 'Hai già il tuo eroe in campo' : puntoLibero(e, n);
   if (err){ S.fx.push({k:'txt', e, n, z:z+8, t:0, s:err, col:'#ffd0c0'}); return false; }
   if (S.castagne < off.costo){ S.fx.push({k:'txt', e, n, z:z+8, t:0, s:'Servono più castagne', col:'#ffd0c0'}); return false; }
-  const L = {tipo:t, nome: t === 'eroe' ? 'Il Castellano' : off.nome, xp:0, grido:6, e, n, z, costo:off.costo, fa:off.fa, storia:'Una difesa costruita da te.', lvl:0, cd:0, anim:0, spec:null, mira:'primo', speso:0, bloccato:0, libero:true};
+  const L = {tipo:t, nome: t === 'eroe' ? eroeAv().n : off.nome, xp:0, grido:6, e, n, z, costo:off.costo, fa:off.fa, storia:'Una difesa costruita da te.', lvl:0, cd:0, anim:0, spec:null, mira:'primo', speso:0, bloccato:0, libero:true};
   S.luoghi.push(L); compra(L); L.nasce = 1; scoppio(e, n, z + 2, 18, ['#d8c8a8', '#b8a080', '#f0e6d0'], 16, .6, 6); S.fx.push({k:'onda', e, n, z, t:0}); S.shake = Math.max(S.shake, 1.2); S.sel = S.luoghi.length - 1; costruisciTorri(); ui(); aggiornaHud(); return true; }
 function costruisciTorri(){ const box = $('#torri'); box.innerHTML = '';
   for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo;
-    const ic = sprIcon(ICONA[off.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
+    const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : sprIcon(ICONA[off.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
     bt.append(ic, nm, cl); bt.onclick = () => { S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
   const sep = document.createElement('span'); sep.className = 'chipsep'; box.append(sep);
   S.luoghi.forEach((L, i) => { if (L.libero && !L.lvl) return; const bt = document.createElement('button'); bt.className = 'chip'; bt.dataset.i = i;
-    const ic = sprIcon(ICONA[L.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = CORTO(L); const cl = document.createElement('span'); cl.className = 'cl';
+    const ic = L.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : sprIcon(ICONA[L.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = CORTO(L); const cl = document.createElement('span'); cl.className = 'cl';
     bt.append(ic, nm, cl); bt.onclick = () => { S.sel = i; vaiA(L); ui(); aggiornaHud(); }; box.append(bt); });
   aggiornaTorri(); }
 function aggiornaTorri(){ if (!S) return; { const sd = $('#ngSoldi'); if (sd && NEG){ const v = String(Math.floor(S.castagne)); if (sd.dataset.v !== v){ sd.dataset.v = v; sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + v)); } } } document.querySelectorAll('#torri .chip').forEach(bt => { if (bt.dataset.shop){ const off = NEGOZIO.find(x => x.tipo === bt.dataset.shop); bt.classList.toggle('can', S.castagne >= off.costo && !(off.tipo === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl))); return; } const L = S.luoghi[+bt.dataset.i]; if (!L) return; const cl = bt.querySelector('.cl');
@@ -6155,7 +6157,8 @@ const PROF = (() => {
   // imprese: a 2 stelle una cornice, a 3 stelle un titolo
   const premioImp = (id, l) => { const key = 'imp:' + id + ':' + l, c = Object.values(CORNICI).find(v => v.leg === key), t = Object.values(TITOLI).find(v => v.leg === key); return c ? 'Cornice ' + c.n : t ? 'Titolo «' + t.n + '»' : ''; };
   function sbloccaImp(id, l, muto){ const p = leggi(); let nuovo = false; for (let x = 1; x <= l; x++){ const key = 'imp:' + id + ':' + x; if (!p.leg[key] && premioImp(id, x)){ p.leg[key] = Date.now(); nuovo = true; if (!muto) avviso('🏅 Nuovo premio!', premioImp(id, x) + ' · lo trovi nel profilo'); } } if (nuovo) scrivi(p); }
-  return {daiXP, leggenda, chip, pagina, leggende, fortuna, quantiFortunati, avviso, pausaAvvisi, premioImp, sbloccaImp, livello: () => livello(leggi().xp)};
+  const mioAvatar = () => { const p = leggi(), L = livello(p.xp).L, k = AVATAR[p.avatar] && sbloccato(AVATAR[p.avatar], p, L) ? p.avatar : 'lanciere'; return {k, n: AVATAR[k].n}; }; /* il personaggio scelto nel profilo: è anche l'eroe della Difesa */
+  return {daiXP, leggenda, chip, pagina, leggende, fortuna, quantiFortunati, avviso, pausaAvvisi, premioImp, sbloccaImp, mioAvatar, livello: () => livello(leggi().xp)};
 })();
 const TB = (() => {
 const el = id => document.getElementById(id);
