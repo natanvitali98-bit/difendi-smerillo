@@ -408,6 +408,8 @@ details.regole{border:2px solid var(--line,#cfd5cb);border-radius:8px;padding:6p
 .tbcarta.chiusa{background:#161d2b}
 .tbcarta .cd{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #tbRunC .tbcarta .cd{display:block;-webkit-line-clamp:unset;overflow:visible}
+/* nella Collezione la descrizione si legge tutta (sui telefoni piccoli veniva tagliata con … e toccava i tasti della specialità) */
+.tbcarta:has(.tbspsel) .cd{display:block;-webkit-line-clamp:unset;overflow:visible;margin-bottom:6px}
 .tbspec{color:#1a1408}
 .tbmodo button{background:#222c40;color:var(--ink);border-color:#3a4766}
 .tbmodo button[aria-pressed="true"]{color:#1a1408}
@@ -4899,7 +4901,7 @@ function anelloMondo(){ if (BORGHI_BG) return BORGHI_BG; if (RTMAP || MOD || inn
   const im = g.getImageData(M, M, W, H), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
   const rum = (x, y, S2) => { const X = x/S2, Y = y/S2, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0, u = fx*fx*(3 - 2*fx), v = fy*fy*(3 - 2*fy), a = hs(x0, y0), b2 = hs(x0 + 1, y0), cc = hs(x0, y0 + 1), d = hs(x0 + 1, y0 + 1); return a + (b2 - a)*u + (cc - a)*v + (a - b2 - cc + d)*u*v; };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++){ const dist = Math.min(x, y, W - 1 - x, H - 1 - y), o = (y*W + x)*4 + 3; if (dist > 92){ D[o] = 0; continue; } const n = rum(x, y, 26)*.65 + rum(x + 99, y + 57, 9)*.35, lim = 14 + n*58, k = Math.max(0, Math.min(1, (dist - lim + 12)/24)); D[o] = Math.round(D[o]*(1 - k)); }
-  g.putImageData(im, M, M); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,16,12,.24)'; g.fillRect(0, 0, c.width, c.height); c._m = M; BORGHI_BG = c; return c; }
+  g.putImageData(im, M, M); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,16,12,.24)'; g.fillRect(0, 0, c.width, c.height); c._m = M; c._t = performance.now(); BORGHI_BG = c; return c; }
 function draw(T){
   if (!scena) scena = creaScena();
   b.drawImage(RTMAP ? RTMAP.scena : scena, 0, 0);
@@ -4990,7 +4992,7 @@ function draw(T){
   ctx.imageSmoothingEnabled = false;
   const tre = S && S.shake > 0 && !riduci && !S.attesaCarta && !S.pausa && !S.fine ? S.shake : 0, /* a gioco fermo (scelta del dono, pausa, fine) lo schermo non trema */ dx = (Math.random()-.5)*tre*2, dy = (Math.random()-.5)*tre*2;
   ctx.drawImage(buf, Math.round((ox+dx)*dpr), Math.round((oy+dy)*dpr), Math.round(W*scale*dpr), Math.round(H*scale*dpr));
-  { const A = anelloMondo(); if (A) ctx.drawImage(A, Math.round((ox + dx - A._m*scale)*dpr), Math.round((oy + dy - A._m*scale)*dpr), Math.round(A.width*scale*dpr), Math.round(A.height*scale*dpr)); } /* PC: intorno al paese la mappa vera dei borghi, non il vuoto */
+  { const A = anelloMondo(); if (A){ const fa = Math.min(1, (performance.now() - (A._t || 0))/600); if (fa < 1) ctx.globalAlpha = fa; } if (A) ctx.drawImage(A, Math.round((ox + dx - A._m*scale)*dpr), Math.round((oy + dy - A._m*scale)*dpr), Math.round(A.width*scale*dpr), Math.round(A.height*scale*dpr)); ctx.globalAlpha = 1; } /* PC: intorno al paese la mappa vera dei borghi, non il vuoto */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if (S && S.miss === 2 && !MOD){ ctx.fillStyle = 'rgba(14,22,70,.32)'; ctx.fillRect(0, 0, SW, SH); } // di notte
   if (S && !MOD && !S.fine) ingressiNemici(T);
@@ -10927,6 +10929,8 @@ return {esci: () => esci(), daiGloria, mondo: () => MONDO_OK && !MONDO_GEN ? cB 
   anteprimaForma: (k, px) => { leggiCas(); const b = CAS && CAS.stemma ? CAS.stemma : {c1:0, c2:3, sim:'torre'}; const st = {c1:b.c1, c2: b.c2 === b.c1 ? (b.c1 + 3) % 8 : b.c2, sim:b.sim, f: k.startsWith('s_') ? (b.f || 'partito') : k, s: k.startsWith('s_') ? k.slice(2) : (b.s || 'classico')}; return stemma(st, px); },
   _fd:{targa: () => spriteTarga().toDataURL(), bandiera: () => spriteBandOro(0).toDataURL()}, apri, frame, tasto, menuMissioni, menuCollezione, missPronte, segmenta, get attivo(){ return attivo; }, _test:{scegliTerra: t => { sel = t; modo = null; pannello(); }, cerv: v => { CERV_PROVA = v; }, promessa: () => dlgPromessa(), dopoPresa: (f, t, df) => dopoPresa(f, t, df), get MPN(){ return MPN; }, mpCrea: () => mpCrea(), mpEntra: c => mpEntra(c), mpFine: () => mpFine(), EVENTI, notizie: ev => notizie(ev), impostaMappa, get MAPPA(){ return MAPPA_ATT; }, lontananza, collegate, dlgMissioni, initSt, controllaMiss, stat, finePartita: () => finePartita(), syncSbl, addSegno, dlgStruttura, chiudiGen: () => chiudiGenerazione(), dlgAttacco, dlgMercato, dlgLivello, capDi, capLiv, evento: k => { S.evento = {k, d: EVENTI[k].prepara ? EVENTI[k].prepara() : {}}; evento(); }, casata: () => CAS, resetCas: () => { CAS = null; try { localStorage.removeItem(KCAS); } catch(e){} }, spot: () => SPOT, mappe: () => ({OCC, CASA, idx, MURA, GW, Q, IDS}), simula, calcola: (ev, tutti) => calcolaStagione(ev, tutti), terreDi: f => terreDi(f), vivi: () => vivi(), punti: f => punti(f), vai: (t, s) => vaiA(t, s), ui: () => aggiornaUI(), get S(){ return S; }, set S(v){ S = v; }, VIC, TERRE, previsione, fineStagione, nuova, battaglia, turnoIA, get GIOCA(){ return GIOCA; }, terraIn, aSchermo, salva}};
 })();
+/* PC: la campagna intorno al paese (tempo reale e missioni) la preparo mentre sei nel menu, così entrando è già pronta (prima: 8-15 secondi di bande scure) */
+if (innerWidth >= 1000 && matchMedia('(pointer:fine)').matches) setTimeout(function pre(){ try { CQ.preparaMondo(); if (!CQ.mondo()) return setTimeout(pre, 800); const fai = () => { try { CQ.bordo(); anelloMondo(); } catch(e){} }; if (window.requestIdleCallback) requestIdleCallback(fai, {timeout: 4000}); else setTimeout(fai, 200); } catch(e){} }, 2500);
 
 // ===== account: i progressi salvati online, per ritrovarli su ogni telefono =====
 const ACC = window.ACC = (() => {
