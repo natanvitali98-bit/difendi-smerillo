@@ -1441,7 +1441,9 @@ body.rt-kr #app #bFalco,body.rt-kr #app #bFrana,body.rt-kr #app #bGo,body.rt-kr 
 body.rt-kr #app > #info{position:fixed;z-index:8;top:calc(50px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));min-height:0!important;overflow-y:auto;font-size:12.5px!important;padding:7px 9px!important;flex-direction:column;align-items:stretch;opacity:.97}
 body.rt-kr #app #info .acts{flex-direction:column}
 body.rt-kr #app > #info{display:none!important}
-body.rt-kr.rt-modo #app > #info{display:flex!important} /* sul telefono il riquadro compare solo quando serve un'istruzione (spostare i soldati) */
+body.rt-kr.rt-modo #app > #info{display:flex!important}
+body.rt-kr.rt-costr #app > #info{top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);flex-direction:row!important;align-items:center!important;gap:8px;padding:6px 6px 6px 12px!important;border-radius:999px!important} body.rt-kr.rt-costr #info .fa,body.rt-kr.rt-costr #info .nm{display:none} body.rt-kr.rt-costr #info .lv{font-size:13px;color:var(--testo)} body.rt-kr.rt-costr #info .acts{flex-direction:row} body.rt-kr.rt-costr #info .acts button{padding:5px 10px;font-size:12px;min-height:0;border-radius:999px} /* mentre costruisci: una pillola piccola sopra la barra, la mappa resta libera */
+body.rt-kr.rt-oriz.rt-costr #app > #info{bottom:calc(14px + env(safe-area-inset-bottom))!important;left:calc(50% - 90px)!important}
 body.rt-kr #bShop{display:none!important}
 body.rt-kr #negozio[hidden]{display:none!important}
 body.rt-kr #negozio:not([hidden]){display:block!important;position:fixed!important;left:8px!important;right:8px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;padding:4px!important;border-radius:16px!important;border-width:2px!important;z-index:8;animation:none}
@@ -1498,7 +1500,7 @@ body.rt-kr.rt-oriz #guidaCl{bottom:calc(10px + env(safe-area-inset-bottom))!impo
 #anello{position:absolute;z-index:9;width:0;height:0}
 #anello > *{pointer-events:inherit}
 #anello.costr .an-c{background:transparent;border:3px dashed rgba(255,255,255,.9);box-shadow:none}
-#anello .an-c{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;background:#141433;color:#ffd03a;border:3px solid #fff;font:400 15px var(--f-big);box-shadow:0 3px 0 rgba(0,0,0,.4)}
+#anello .an-c{position:absolute;left:-15px;top:66px;width:30px;height:30px;border-radius:50%;background:rgba(20,20,51,.85);color:#fff;border:2px solid #fff;font:400 13px var(--f-big);box-shadow:0 2px 0 rgba(0,0,0,.4)} /* piccolo ✕ sopra la difesa: la difesa scelta resta visibile */
 #anello .an-v{position:absolute;left:-37px;top:-37px;width:74px;height:74px;border-radius:50%;background:#fff;border:3px solid var(--linea);box-shadow:0 4px 0 var(--linea);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px;font:400 11px/1.05 var(--f-big);color:var(--testo);text-align:center;animation:anIn .2s cubic-bezier(.2,.9,.3,1.3) both}
 #anello .an-v canvas{width:26px;height:26px;image-rendering:pixelated}
 #anello .an-k{display:flex;align-items:center;gap:2px;font-size:12px;color:#7a4b12}
@@ -3477,7 +3479,7 @@ const MIRE = [['primo','il primo'],['forte','il più forte'],['vola','chi vola']
 // da quali strade arriva ogni ondata (0 = Fessa, 1 = nord, 2 = sud): lo sai prima e puoi prepararti
 const PIANO_VIE = [[1],[2],[1,2],[0],[1,2],[2,0],[1,0],[0,1,2],[2],[1,2,0],[0,2],[1,2,0]];
 const NOMI_VIE = ['dalla Fessa, a ovest', 'da nord, strada per Durano', 'da sud, Via dei Caduti'];
-const DIFF = {facile:{nome:'Facile', vite:30, hp:.8, cast:160}, normale:{nome:'Normale', vite:20, hp:1, cast:120}, difficile:{nome:'Difficile', vite:12, hp:1.3, cast:100}};
+const DIFF = {facile:{nome:'Facile', vite:30, hp:.5, cast:240}, normale:{nome:'Normale', vite:20, hp:.8, cast:180}, difficile:{nome:'Difficile', vite:12, hp:1, cast:150}}; /* più castagne all'inizio, come i soldi del primo round di Bloons: si parte con 2-3 difese */
 const RECKEY = 'difendi-smerillo-record';
 const leggiRecord = () => { try { return JSON.parse(localStorage.getItem(RECKEY)) || {}; } catch(e){ return {}; } };
 const scriviRecord = r => { try { localStorage.setItem(RECKEY, JSON.stringify(r)); } catch(e){} };
@@ -4499,7 +4501,7 @@ function avviaOndata(){
   { const ultimaO = S.ondata === ONDATE; let ok = false; try { ok = annunciaOndata(S.ondata, totOndate(), ultimaO ? CMISSIONI[S.miss || 1].capo : (S.ev.nome || ''), S.ev.desc || '', pr.coda, ultimaO); } catch(e){ ok = false; } /* annuncio grande in HTML; se non va, resta il vecchio cartello disegnato */
     if (!ok) S.banner = {t:0, onda:true, titolo: ultimaO ? 'Ultima ondata: ' + CMISSIONI[S.miss || 1].capo : S.ev.nome ? 'Ondata ' + S.ondata + ': ' + S.ev.nome : 'Ondata ' + S.ondata, testo: S.ev.desc}; }
   S.coda = pr.coda; try { inquadra(); } catch(e){}
-  S.intervallo = Math.max(.35, 1.4 / (1 + .06*S.ondata)); S.multVita = (1 + .11*(S.ondata-1)) * S.hpDiff * (S.miss === 2 ? .82 : S.miss === 3 ? .95 : 1); if (S.inizioFacile && S.ondata <= (totOndate() < ONDATE ? 3 : 2)) S.multVita *= .4; // i cavalieri hanno l'armatura: un po' meno vita S.multVel = (1 + .02*S.ondata) * (S.ev.vel || 1); S.timer = .4;
+  S.intervallo = Math.max(.35, 1.4 / (1 + .06*S.ondata)); S.multVita = (.7 + .14*(S.ondata-1)) * S.hpDiff /* come in Bloons: le prime ondate sono facili, poi salgono */ * (S.miss === 2 ? .82 : S.miss === 3 ? .95 : 1); if (S.inizioFacile && S.ondata <= (totOndate() < ONDATE ? 3 : 2)) S.multVita *= .4; // i cavalieri hanno l'armatura: un po' meno vita S.multVel = (1 + .02*S.ondata) * (S.ev.vel || 1); S.timer = .4;
   aggiornaHud(); ui();
 }
 function genera(id, from, via){
@@ -4734,7 +4736,7 @@ function frana(e, n){ S.aiuti = true; try { SUONI.suona('rupe'); } catch(e){}
   S.fx.push({k:'frana', e, n, z:alt(e,n), t:0, r}); setTimeout(() => { if (S){ S.shake = Math.max(S.shake, 6); scoppio(e, n, alt(e,n)+1, 30, ['#c8b48a','#a87c46','#d6aa6a','#8a7650'], 26, .9, 25); } }, 240); S.franaCd = Math.max(6, S.bonus.franaCd); S.frana = false; ui(); aggiornaHud();
 }
 function ondataFinita(){
-  S.inCorso = false; S.frana = false; PROF.daiXP(3); for (const E of S.luoghi) if (E.tipo === 'eroe' && E.lvl) eroeXP(E, 6); /* ogni ondata superata insegna qualcosa all'eroe */ try { RITORNO.traccia('rtOnda', {n: S.ondata, vite: S.vite, dif: S.luoghi.filter(L => L.lvl).length}); } catch(e){} let premio = 12 * S.ondata + (S.ondata % 5 === 0 ? 40 : 0);
+  S.inCorso = false; S.frana = false; PROF.daiXP(3); for (const E of S.luoghi) if (E.tipo === 'eroe' && E.lvl) eroeXP(E, 6); /* ogni ondata superata insegna qualcosa all'eroe */ try { RITORNO.traccia('rtOnda', {n: S.ondata, vite: S.vite, dif: S.luoghi.filter(L => L.lvl).length}); } catch(e){} let premio = 30 + 12 * S.ondata + (S.ondata % 5 === 0 ? 40 : 0); /* come in Bloons: a ogni ondata un premio fisso in più, così si può sempre comprare qualcosa */
   for (const L of S.luoghi) if (L.lvl){ if (L.tipo === 'logge') premio += Math.round(STAT.logge.bonus[L.lvl-1] * (specDi(L).bonus || 1) * TM('logge')); if (specDi(L).oro) premio += specDi(L).oro; }
   // interesse: chi risparmia guadagna (1 castagna ogni 10 tenute da parte)
   const interesse = Math.min(S.bonus.interesse, Math.floor(S.castagne / 10));
@@ -5196,7 +5198,7 @@ function draw(T){
       b.setLineDash([]); /* la strada ora la disegna stradaChiara(), larga e chiara */
       b.restore();
       for (const [e,n] of (POSTI || [])){ const [x,y] = P(e, n, altB(e, n)); b.fillStyle = 'rgba(255,255,255,.42)'; b.beginPath(); b.ellipse(x, y - 1, 3.2, 1.8, 0, 0, 7); b.fill(); } /* ora si costruisce dove vuoi: i pallini sono solo un piccolo suggerimento, non riempiono la mappa */
-      if (S.modo && S.modo.tipo === 'costruisci' && (S.modo.ghost || ORIZ || PCK)){ b.globalAlpha = .34; b.drawImage(zoneLibere(), 0, 0); b.globalAlpha = 1; }
+      if (S.modo && S.modo.tipo === 'costruisci' && (S.modo.ghost || ORIZ || PCK)){ const z = zoneLibere(); b.globalAlpha = ZONE.fin ? .62 + (riduci ? 0 : Math.sin(T*3)*.08) : .3; b.drawImage(z, 0, 0); b.globalAlpha = 1; }
       const gh = S.modo && S.modo.ghost; if (gh && gh.dentro !== false){ const st = STAT[S.modo.t], r = st.range ? st.range[0] : 10, ko = !!gh.err; cerchioRaggio(gh.e, gh.n, gh.z, r, ko ? '#ff4a3a' : '#ffffff');
         const [x,y] = P(gh.e, gh.n, gh.z), X = Math.round(x), Y = Math.round(y), bob = riduci || !gh.tras ? 0 : Math.round(3 + Math.sin(T*8)*1.5); /* sollevata dal terreno mentre la trascini, come in Bloons */
         b.fillStyle = ko ? 'rgba(255,74,58,.45)' : 'rgba(20,20,40,.35)'; b.beginPath(); b.ellipse(X, Y + 1, 11, 4.5, 0, 0, 7); b.fill(); b.strokeStyle = ko ? '#ff4a3a' : '#ffffff'; b.lineWidth = 1.5; b.stroke();
@@ -5386,11 +5388,11 @@ function aggiornaNegozio(){ const ok = !!S && !MOD && !S.fine;
   ng.hidden = !(ok && (NEG || DOCK || KR)); b.hidden = !ok || NEG || DOCK || KR || !!(S && S.modo && S.modo.tipo === 'costruisci');
   if (ok && (NEG || DOCK)){ const sd = $('#ngSoldi'); if (sd){ sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + Math.floor(S.castagne))); } } }
 function ui(){
-  setTimeout(guidaCl, 0); aggiornaNegozio(); try { rtPericolo(); } catch(e){} document.body.classList.toggle('rt-onda', !!(S && S.inCorso && S.sel === null && !S.modo)); document.body.classList.toggle('rt-sel', !!(S && S.sel !== null)); document.body.classList.toggle('rt-modo', !!(S && S.modo));
+  setTimeout(guidaCl, 0); aggiornaNegozio(); try { rtPericolo(); } catch(e){} document.body.classList.toggle('rt-onda', !!(S && S.inCorso && S.sel === null && !S.modo)); document.body.classList.toggle('rt-sel', !!(S && S.sel !== null)); document.body.classList.toggle('rt-modo', !!(S && S.modo)); document.body.classList.toggle('rt-costr', !!(S && S.modo && S.modo.tipo === 'costruisci'));
   const txt = $('#infoTxt'), acts = $('#infoActs'); acts.innerHTML = '';
   if (!S){ txt.textContent = ''; return; }
   if (S.modo && S.modo.tipo === 'costruisci'){ const off = NEGOZIO.find(x => x.tipo === S.modo.t), gh = S.modo.ghost;
-    txt.innerHTML = `<span><span class="nm">${off.nome}</span><span class="lv">${gh ? (gh.err || 'Va bene qui? Il cerchio è il suo raggio.') : 'Tocca dove vuoi costruirla, vicino alla strada'}</span><br>${off.fa}</span>`;
+    txt.innerHTML = `<span><span class="nm">${off.nome}</span><span class="lv">${gh ? (gh.err && gh.err !== 'fuori' ? gh.err : 'Lascia il dito dove vuoi costruirla') : 'Tocca una zona verde, o trascina dalla barra'}</span><span class="fa"><br>${off.fa}</span></span>`;
     if (gh) acts.append(bottone([document.createTextNode('Costruisci '), nutIcon(), document.createTextNode(off.costo)], () => { const g = S.modo.ghost; if (piazzaDifesa(S.modo.t, g.e, g.n)){ S.modo = null; costruisciTorri(); ui(); } }, !!gh.err || S.castagne < off.costo));
     acts.append(bottone('Annulla', () => { S.modo = null; costruisciTorri(); ui(); }, false, true)); return; }
   if (S.sel !== null){
@@ -5653,13 +5655,13 @@ function apriAnello(sx, sy, voci, centro){ chiudiAnello(); const st = $('#stage'
   const R = 82; a.style.left = sx + 'px'; a.style.top = sy + 'px'; // poi segue sempre il posto sulla mappa (posAnello)
   const c = document.createElement('button'); c.type = 'button'; c.className = 'an-c'; c.innerHTML = centro || '✕'; c.setAttribute('aria-label', 'Chiudi'); c.onclick = e => { e.stopPropagation(); chiudiAnello(); ui(); }; a.append(c);
   voci.forEach((v, i) => { const ang = -Math.PI/2 + i*2*Math.PI/voci.length, b = document.createElement('button'); b.type = 'button'; b.className = 'an-v' + (v.off ? ' off' : '');
-    b.dataset.i = i; b.style.transform = `translate(${Math.round(Math.cos(ang)*R)}px,${Math.round(Math.sin(ang)*R)}px)`; b.style.animationDelay = (i*25) + 'ms'; b.append(...v.html);
-    b.onclick = e => { e.stopPropagation(); if (v.off){ if (v.perche) S.fx.push({k:'txt', e:ANELLO.e, n:ANELLO.n, z:ANELLO.z + 10, t:0, s:v.perche, col:'#ffd0c0'}); SUONI.suona && SUONI.suona('tocco'); return; } v.f(); };
+    b.dataset.i = i; if (v.c) b.dataset.c = v.c; b.style.transform = `translate(${Math.round(Math.cos(ang)*R)}px,${Math.round(Math.sin(ang)*R)}px)`; b.style.animationDelay = (i*25) + 'ms'; b.append(...v.html);
+    b.onclick = e => { e.stopPropagation(); if (b.classList.contains('off')){ if (v.perche) S.fx.push({k:'txt', e:ANELLO.e, n:ANELLO.n, z:ANELLO.z + 10, t:0, s:v.perche, col:'#ffd0c0'}); SUONI.suona && SUONI.suona('tocco'); return; } v.f(); };
     a.append(b); });
   a.style.pointerEvents = 'none'; setTimeout(() => { a.style.pointerEvents = ''; }, 380); // il 'click' che segue il tocco non deve premere subito un bottone del cerchio
   st.append(a); document.body.classList.add('anello-on'); }
 // il cerchio resta sempre centrato sul posto, anche quando la mappa si sposta
-function posAnello(){ const a = document.getElementById('anello'); if (!a || !ANELLO) return; const [x, y] = P(ANELLO.e, ANELLO.n, ANELLO.z); a.style.left = Math.round(ox + x*scale) + 'px'; a.style.top = Math.round(oy + y*scale - (ANELLO.dy || 0)) + 'px'; }
+function posAnello(){ const a = document.getElementById('anello'); if (!a || !ANELLO) return; if (S) a.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('off', S.castagne < +b.dataset.c)); /* il bottone diventa grigio o colorato appena cambiano le castagne */ const [x, y] = P(ANELLO.e, ANELLO.n, ANELLO.z); a.style.left = Math.round(ox + x*scale) + 'px'; a.style.top = Math.round(oy + y*scale - (ANELLO.dy || 0)) + 'px'; }
 // se il posto è vicino ai bordi (o sotto i bottoni), sposto la mappa per farci stare tutto il cerchio
 function layoutAnello(dir, q){ const a = document.getElementById('anello'); if (!a) return; const v = [...a.querySelectorAll('.an-v')], n = v.length;
   if (dir == null){ v.forEach((b, i) => { const ang = -Math.PI/2 + i*2*Math.PI/n; b.style.transform = `translate(${Math.round(Math.cos(ang)*82)}px,${Math.round(Math.sin(ang)*82)}px)`; }); return; }
@@ -5690,11 +5692,11 @@ function vendiLuogo(L, i){ const r = Math.round(L.speso * .6); S.castagne += r; 
 function anelloTorre(i){ const L = S.luoghi[i]; if (!L) return; const [x, y] = P(L.e, L.n, L.z), sx = ox + x*scale, sy = oy + y*scale - 20, c = costoLivello(L), voci = [];
   if (L.tipo === 'eroe' && L.lvl) voci.push({html: vocePiccola(null, L.lvl >= 5 ? 'Livello 5 · al massimo' : `Livello ${L.lvl} · ${L.xp}/${ERO_XP[L.lvl]}`, null), off:true, perche:'Sale da solo: lascialo combattere'});
   else if (L.lvl >= maxLv(L)) voci.push({html: vocePiccola(null, 'Al massimo', null), off:true, perche:'È già al massimo'});
-  else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia', c), off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
+  else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia', c), c, off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
   if (L.lvl && ['vedetta','nido','piazza','eroe','mangano'].includes(L.tipo)){ const m = MIRE.find(q => q[0] === L.mira) || MIRE[0]; voci.push({html: vocePiccola(null, 'Mira: ' + m[1], null), f: () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; anelloTorre(i); ui(); }}); }
   if (L.lvl && L.tipo === 'milizia') voci.push({html: vocePiccola(null, 'Sposta soldati', null), f: () => { chiudiAnello(); S.modo = {tipo:'raduno', L}; ui(); }});
   if (L.lvl){ const r = Math.round(L.speso * .6); voci.push({html: vocePiccola(null, 'Vendi +', r), f: () => { chiudiAnello(); vendiLuogo(L, i); }}); }
-  apriAnello(sx, sy, voci, L.lvl ? '★'.repeat(L.lvl) : '✕'); ANELLO = {e:L.e, n:L.n, z:L.z, dy:20}; centraAnello(); }
+  apriAnello(sx, sy, voci, '✕'); ANELLO = {e:L.e, n:L.n, z:L.z, dy:20}; centraAnello(); }
 function calcolaPosti(){ const out = [], scr = [];
   for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const [e0,n0] = v[i], [e1,n1] = v[i+1], L = Math.hypot(e1-e0, n1-n0); if (!L) continue; const ux = (e1-e0)/L, uy = (n1-n0)/L;
     for (let t = 0; t < L; t += 9){ const e = e0 + ux*t, n = n0 + uy*t; for (const d of [8, -8, 12, -12, 17, -17, 22, -22]){ const pe = e - uy*d, pn = n + ux*d; if (puntoLibero(pe, pn)) continue; if (out.some(q => Math.hypot(q[0]-pe, q[1]-pn) < 7)) continue; const [sx, sy] = P(pe, pn, altB(pe, pn)); if (scr.some(q => Math.hypot(q[0]-sx, q[1]-sy) < 8)) continue; scr.push([sx, sy]); out.push([pe, pn]); } } }
@@ -5732,7 +5734,9 @@ function zoneLibere(){ const key = S.luoghi.filter(L => L.lvl || L.libero).map(L
   const t0 = performance.now(), tot = ZONE.ne*ZONE.nn; ZONE.g.fillStyle = '#7cffa6';
   while (ZONE.i < tot && performance.now() - t0 < 5){ const k = ZONE.i++, e = EMIN + 6 + (k % ZONE.ne)*3, n = NMIN + 6 + Math.floor(k/ZONE.ne)*3; let dv = 1e9; for (const v of VIE){ for (let q = 0; q < v.length - 1; q++){ dv = Math.min(dv, distSeg(e, n, v[q][0], v[q][1], v[q+1][0], v[q+1][1])); if (dv < 4) break; } if (dv < 4) break; }
     if (dv >= 4 && dv <= 28 && !puntoLibero(e, n)){ const [x, y] = P(e, n, altB(e, n)); ZONE.g.fillRect(Math.round(x) - 3, Math.round(y) - 2, 6, 4); } } /* pochi millisecondi per fotogramma: il telefono non si blocca */
-  return ZONE.c; }
+  if (ZONE.i >= tot && !ZONE.fin){ const f = document.createElement('canvas'); f.width = ZONE.c.width; f.height = ZONE.c.height; const g = f.getContext('2d'), sc = document.createElement('canvas'); sc.width = f.width; sc.height = f.height; const sg = sc.getContext('2d'); sg.drawImage(ZONE.c, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#145a30'; sg.fillRect(0, 0, f.width, f.height);
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(sc, dx, dy); g.globalAlpha = .55; g.drawImage(ZONE.c, 0, 0); ZONE.fin = f; } /* zona finita: verde chiaro con un bordo verde scuro netto */
+  return ZONE.fin || ZONE.c; }
 function iniziaTrasNeg(ev, t){ if (!S || S.fine || !sbloccoRT(t)) return; TRAS_NEG = {t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, cx:ev.clientX, cy:ev.clientY, on:false, tocco: ev.pointerType !== 'mouse'}; }
 /* il dito muove la difesa: arriva sia dai pointer sia dai touch (Safari a volte interrompe i pointer) */
 function muoviTras(x, y){ const T_ = TRAS_NEG; if (!T_ || !S) return; T_.cx = x; T_.cy = y; const dx = x - T_.x, dy = y - T_.y;
@@ -6105,7 +6109,7 @@ function vestiFineRT(e, vinto, stelle){ const d = e.querySelector('.dlg'); if (!
   const h = d.querySelector('h2'), top = document.createElement('div'); top.className = 'fr-top'; top.innerHTML = TB.ico(vinto ? 'coppa' : 'teschio', 6); d.insertBefore(top, d.firstChild);
   const n = vinto ? ONDATE : Math.max(0, S.ondata - 1), bar = document.createElement('div'); bar.className = 'fr-onde'; bar.setAttribute('aria-label', 'Ondate respinte: ' + n + ' di ' + ONDATE);
   bar.innerHTML = Array.from({length: ONDATE}, (_, i) => `<i class="${i < n ? 'ok' : i === n && !vinto ? 'ko' : ''}" style="--i:${i}"></i>`).join('') + `<b>${n}/${ONDATE}</b>`; if (h) h.after(bar);
-  const st = d.querySelector('.stelle'); if (st && vinto){ st.innerHTML = [0, 1, 2].map(i => `<span class="${i < stelle ? 'si' : 'no'}" style="--i:${i}">${i < stelle ? '★' : '☆'}</span>`).join(''); }
+  const st = d.querySelector('.stelle'); if (st && vinto){ st.innerHTML = [0, 1, 2].map(i => `<span class="${i < stelle ? 'si' : 'no'}" style="--i:${i}">${TB.ico(i < stelle ? 'stella' : 'stellaV', 5)}</span>`).join(''); /* stelle disegnate a pixel: tutte uguali su ogni telefono */ }
   const p = d.querySelector('p'); if (p){ const t = p.textContent.trim(), m = t.match(/^[^.!?]*[.!?]/); if (m && m[0].length < t.length) p.textContent = m[0]; }
   if (vinto){ try { EPICO.coriandoli(120); } catch(er){} } }
 function vittoria(){ S.fine = true; const e = $('#end'); try { RITORNO.partita('tempo', true, {ondata: S.ondata, diff: S.diff}); } catch(e){} if (unaVoltaOggi('rt-' + S.diff)) regalaScrigno({facile:'legno', normale:'argento', difficile:'oro'}[S.diff] || 'legno', 'Difesa in tempo reale vinta');
@@ -11572,6 +11576,7 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
     const af = autoVeloce(dt), m = S.vel * rall * af, pz = Math.max(1, Math.ceil(m / 3)); for (let k = 0; k < pz && S && !S.fine; k++) update(dt * m / pz); } /* niente attesa: finché nessuna difesa può colpire, il gioco va da solo 3 volte più veloce */
   else autoSpia(false);
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
+  if (S && !S.fine && !MOD && (!ZONE || !ZONE.fin)) try { zoneLibere(); } catch(e){} /* le zone libere si preparano in sottofondo, pronte quando servono */
   if (S && TRAS_NEG && TRAS_NEG.on){ S.zoomT = null; S.camT = null; ULT_TRASC = performance.now(); ghostDa(TRAS_NEG.t, TRAS_NEG.cx, TRAS_NEG.cy, TRAS_NEG.tocco); } /* mentre trascini la camera sta ferma e la difesa resta sotto il dito a ogni fotogramma */
   if (S && S.zoomT){ const cx = SW/2, cy = SH/2, wx = (cx - ox)/scale, wy = (cy - oy)/scale; scale += (S.zoomT - scale)*Math.min(1, dt*1.8); if (Math.abs(S.zoomT - scale) < .01){ scale = S.zoomT; S.zoomT = null; } limita(); if (!S.camT){ camX += wx - (cx - ox)/scale; camY += wy - (cy - oy)/scale; limita(); } }
   if (S && S.camT){ const fz = S.zoomT ? 1.8 : 6; camX += (S.camT.x - camX)*Math.min(1, dt*fz); camY += (S.camT.y - camY)*Math.min(1, dt*fz); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
