@@ -1442,7 +1442,7 @@ body.rt-kr #app > #info{position:fixed;z-index:8;top:calc(50px + env(safe-area-i
 body.rt-kr #app #info .acts{flex-direction:column}
 body.rt-kr #app > #info{display:none!important}
 body.rt-kr.rt-modo #app > #info{display:flex!important}
-body.rt-kr.rt-costr #app > #info{top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);flex-direction:row!important;align-items:center!important;gap:8px;padding:6px 6px 6px 12px!important;border-radius:999px!important} body.rt-kr.rt-costr #info .fa,body.rt-kr.rt-costr #info .nm{display:none} body.rt-kr.rt-costr #info .lv{font-size:13px;color:var(--testo)} body.rt-kr.rt-costr #info .acts{flex-direction:row} body.rt-kr.rt-costr #info .acts button{padding:5px 10px;font-size:12px;min-height:0;border-radius:999px} /* mentre costruisci: una pillola piccola sopra la barra, la mappa resta libera */
+body.rt-kr.rt-costr #app > #info{top:auto!important;bottom:calc(166px + env(safe-area-inset-bottom))!important;left:50%!important;right:auto!important;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);flex-direction:row!important;align-items:center!important;gap:8px;padding:6px 6px 6px 12px!important;border-radius:999px!important} body.rt-kr.rt-costr #info .fa,body.rt-kr.rt-costr #info .nm{display:none} body.rt-kr.rt-costr #info .lv{font-size:13px;color:var(--testo)} body.rt-kr.rt-costr #info .acts{flex-direction:row} body.rt-kr.rt-costr #info .acts button{padding:5px 10px;font-size:12px;min-height:0;border-radius:999px} /* mentre costruisci: una pillola piccola sopra la barra, la mappa resta libera */
 body.rt-kr.rt-oriz.rt-costr #app > #info{bottom:calc(14px + env(safe-area-inset-bottom))!important;left:calc(50% - 90px)!important}
 body.rt-kr #bShop{display:none!important}
 body.rt-kr #negozio[hidden]{display:none!important}
@@ -1487,6 +1487,45 @@ body.rt-kr.rt-oriz #app #bGo{right:calc(10px + env(safe-area-inset-right));botto
 body.rt-kr.rt-oriz #app #bVel{right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));min-width:60px;min-height:48px}
 body.rt-kr #app #bVel{display:none!important}
 #bGo.vel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05}
+/* ===== GRAFICA NUOVA DELLA DIFESA IN TEMPO REALE: pannelli di vetro scuro, luce dall'alto, ombre morbide (niente bordi neri spessi) ===== */
+body.rt-kr{--vetro:linear-gradient(180deg,rgba(44,50,104,.93),rgba(20,22,54,.93));--vetro-b:1px solid rgba(255,255,255,.16);--vetro-o:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+body.rt-kr #app .hud-l,body.rt-kr #app .hud-st{background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;border-radius:16px!important;min-height:40px!important;padding:6px 12px!important}
+body.rt-kr #app .hud-l{position:relative;padding-bottom:9px!important}
+body.rt-kr #app .hud-l::after{content:'';position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffd03a calc(var(--pr,0)*100%),rgba(255,255,255,.18) 0)} /* barretta delle ondate */
+body.rt-kr #app .hud-l .wave{font-family:var(--f-big);font-size:16px;letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.rt-kr #app .hud-st .stat b{font-family:var(--f-big);font-weight:400;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.rt-kr #app .hud-bt .hbtn,body.rt-kr #stage .zoom button{background:var(--vetro)!important;color:#fff!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;border-radius:50%!important;width:44px;height:44px;min-width:44px;padding:0!important}
+body.rt-kr #stage .zoom button svg{stroke:#fff;color:#fff}
+body.rt-kr #negozio:not([hidden]){background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;border-radius:20px!important;padding:6px!important}
+body.rt-kr #torri{gap:5px!important}
+body.rt-kr #torri .chip.shop{height:68px!important;justify-content:flex-end!important;padding:6px 1px 4px!important;gap:1px!important} body.rt-kr #torri .chip.shop canvas{height:28px!important;margin-bottom:1px} body.rt-kr.rt-oriz #torri{grid-auto-rows:70px!important} /* più alte: nome e prezzo non si coprono */
+body.rt-kr #torri .chip.shop{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;border-radius:14px!important;color:#fff!important;padding-top:6px!important}
+body.rt-kr #torri .chip.shop::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,#888)} /* il colore della difesa, uguale a quello sulla mappa */
+body.rt-kr #torri .chip.shop::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,var(--c,#888),transparent 70%);opacity:.28;pointer-events:none}
+body.rt-kr #torri .chip.shop .cn{color:#fff!important;font-family:var(--f-big)!important;font-weight:400!important;letter-spacing:.2px;position:relative;z-index:1}
+body.rt-kr #torri .chip.shop canvas{position:relative;z-index:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+body.rt-kr #torri .chip.shop .cl{position:relative;z-index:1;background:rgba(0,0,0,.35);border-radius:999px;padding:0 7px!important;color:#ffd03a!important;font-family:var(--f-big)!important;font-weight:400!important}
+body.rt-kr #torri .chip.shop:not(.can){background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))!important}
+body.rt-kr #torri .chip.shop:not(.can) .cl{color:#ff8a7a!important}
+body.rt-kr #torri .chip.shop:not(.can)::after{opacity:.08}
+body.rt-kr #torri .chip.shop.sel{background:linear-gradient(180deg,rgba(255,208,58,.35),rgba(255,208,58,.1))!important;border-color:#ffd03a!important;box-shadow:0 0 0 2px #ffd03a,0 0 16px rgba(255,208,58,.55)!important;transform:translateY(-3px)}
+body.rt-kr #torri .chip.shop.bloccata .cl{color:#c8cce0!important}
+body.rt-kr #app #bFalco,body.rt-kr #app #bFrana{background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;color:#fff!important}
+body.rt-kr #app .skill .n{color:#fff;font-family:var(--f-big);font-weight:400;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.rt-kr #app .skill .c{color:#ffd03a!important;font-weight:700}
+body.rt-kr #app .skill canvas{background:rgba(255,255,255,.1);border-radius:50%;padding:5px;box-sizing:content-box}
+body.rt-kr #app .skill:disabled,body.rt-kr #app .skill.off{opacity:.55}
+body.rt-kr #app #bGo{background:linear-gradient(180deg,#6be36f,#21a33a)!important;color:#fff!important;border:2px solid rgba(255,255,255,.4)!important;box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 -5px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.4)!important;text-shadow:0 2px 0 rgba(0,0,0,.3);font-family:var(--f-big)!important;font-weight:400!important;display:flex;align-items:center;justify-content:center;gap:8px}
+body.rt-kr #app #bGo:not(.vel)::before{content:'';width:0;height:0;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3));flex-shrink:0} /* il triangolo "play" come in Bloons */
+body.rt-kr #app #bGo:disabled{filter:grayscale(.6);opacity:.8}
+body.rt-kr #app #bGo:active{transform:translateY(2px);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 -2px 0 rgba(0,0,0,.18)!important}
+body.rt-kr #app > #info{background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;color:#fff!important}
+body.rt-kr #info .lv{color:#fff!important} body.rt-kr #info .nm{color:#ffd03a}
+body.rt-kr #info .acts button{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
+body.rt-kr #anello .an-v{background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;color:#fff!important;font-family:var(--f-big);font-weight:400}
+body.rt-kr #anello .an-k{color:#ffd03a!important}
+body.rt-kr #anello .an-v.off .an-k{color:#ff8a7a!important}
+
 #bGo.vel b{font-size:20px;letter-spacing:-1px}
 #bGo.vel small{font-size:11px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #rtAuto{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) scale(.9);z-index:9;pointer-events:none;background:#141433;color:#fff;font:700 13px 'Atkinson Hyperlegible',sans-serif;padding:5px 12px;border-radius:999px;box-shadow:0 0 0 2px #ffd03a;opacity:0;transition:opacity .2s,transform .2s}
@@ -5198,7 +5237,7 @@ function draw(T){
       b.setLineDash([]); /* la strada ora la disegna stradaChiara(), larga e chiara */
       b.restore();
       for (const [e,n] of (POSTI || [])){ const [x,y] = P(e, n, altB(e, n)); b.fillStyle = 'rgba(255,255,255,.42)'; b.beginPath(); b.ellipse(x, y - 1, 3.2, 1.8, 0, 0, 7); b.fill(); } /* ora si costruisce dove vuoi: i pallini sono solo un piccolo suggerimento, non riempiono la mappa */
-      if (S.modo && S.modo.tipo === 'costruisci' && (S.modo.ghost || ORIZ || PCK)){ const z = zoneLibere(); b.globalAlpha = ZONE.fin ? .62 + (riduci ? 0 : Math.sin(T*3)*.08) : .3; b.drawImage(z, 0, 0); b.globalAlpha = 1; }
+      if (S.modo && S.modo.tipo === 'costruisci' && (S.modo.ghost || ORIZ || PCK)){ const z = zoneLibere(); b.globalAlpha = ZONE.fin ? .9 + (riduci ? 0 : Math.sin(T*3)*.1) : .3; b.drawImage(z, 0, 0); b.globalAlpha = 1; }
       const gh = S.modo && S.modo.ghost; if (gh && gh.dentro !== false){ const st = STAT[S.modo.t], r = st.range ? st.range[0] : 10, ko = !!gh.err; cerchioRaggio(gh.e, gh.n, gh.z, r, ko ? '#ff4a3a' : '#ffffff');
         const [x,y] = P(gh.e, gh.n, gh.z), X = Math.round(x), Y = Math.round(y), bob = riduci || !gh.tras ? 0 : Math.round(3 + Math.sin(T*8)*1.5); /* sollevata dal terreno mentre la trascini, come in Bloons */
         b.fillStyle = ko ? 'rgba(255,74,58,.45)' : 'rgba(20,20,40,.35)'; b.beginPath(); b.ellipse(X, Y + 1, 11, 4.5, 0, 0, 7); b.fill(); b.strokeStyle = ko ? '#ff4a3a' : '#ffffff'; b.lineWidth = 1.5; b.stroke();
@@ -5311,7 +5350,7 @@ const nutIconVecchio = () => { const c = document.createElement('canvas'); c.cla
 
 function aggiornaHud(){
   $('#hCast').textContent = S ? Math.floor(S.castagne) : 0; $('#hVite').textContent = S ? S.vite : 20;
-  $('#hWave').textContent = MOD ? 'Modifica la mappa' : S ? `Ondata ${S.ondata}/${totOndate()}` : 'Smerillo';
+  $('#hWave').textContent = MOD ? 'Modifica la mappa' : S ? `Ondata ${S.ondata}/${totOndate()}` : 'Smerillo'; try { $('#hWave').parentElement.style.setProperty('--pr', S ? S.ondata/Math.max(1, totOndate()) : 0); } catch(e){}
   document.querySelectorAll('.stat').forEach(el => { el.hidden = MOD; });
   const go = $('#bGo'); go.disabled = !S || S.fine || S.attesaCarta || (!S.inCorso && S.ondata >= ONDATE);
   { const h = !S ? 'Avvia ondata' : S.inCorso ? `<b>${'▶'.repeat(S.vel)} ×${S.vel}</b><small>Rimasti ${S.coda.length + S.nemici.filter(m => !m.morto).length} · ${S.vel === 3 ? 'normale' : 'accelera'}</small>` : S.ondata >= ONDATE ? 'Finito' : 'Avvia ondata'; /* un tasto solo: prima avvia l'ondata, poi cambia la velocità (come in Bloons) */
@@ -5733,9 +5772,12 @@ function zoneLibere(){ const key = S.luoghi.filter(L => L.lvl || L.libero).map(L
   if (!ZONE || ZONE.key !== key){ const c = document.createElement('canvas'); c.width = buf.width; c.height = buf.height; ZONE = {key, c, g:c.getContext('2d'), i:0, ne:Math.floor((EMAX - EMIN - 12)/3), nn:Math.floor((NMAX - NMIN - 12)/3)}; }
   const t0 = performance.now(), tot = ZONE.ne*ZONE.nn; ZONE.g.fillStyle = '#7cffa6';
   while (ZONE.i < tot && performance.now() - t0 < 5){ const k = ZONE.i++, e = EMIN + 6 + (k % ZONE.ne)*3, n = NMIN + 6 + Math.floor(k/ZONE.ne)*3; let dv = 1e9; for (const v of VIE){ for (let q = 0; q < v.length - 1; q++){ dv = Math.min(dv, distSeg(e, n, v[q][0], v[q][1], v[q+1][0], v[q+1][1])); if (dv < 4) break; } if (dv < 4) break; }
-    if (dv >= 4 && dv <= 28 && !puntoLibero(e, n)){ const [x, y] = P(e, n, altB(e, n)); ZONE.g.fillRect(Math.round(x) - 3, Math.round(y) - 2, 6, 4); } } /* pochi millisecondi per fotogramma: il telefono non si blocca */
-  if (ZONE.i >= tot && !ZONE.fin){ const f = document.createElement('canvas'); f.width = ZONE.c.width; f.height = ZONE.c.height; const g = f.getContext('2d'), sc = document.createElement('canvas'); sc.width = f.width; sc.height = f.height; const sg = sc.getContext('2d'); sg.drawImage(ZONE.c, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#145a30'; sg.fillRect(0, 0, f.width, f.height);
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(sc, dx, dy); g.globalAlpha = .55; g.drawImage(ZONE.c, 0, 0); ZONE.fin = f; } /* zona finita: verde chiaro con un bordo verde scuro netto */
+    if (dv >= 4 && dv <= 28 && !puntoLibero(e, n)){ const [x, y] = P(e, n, altB(e, n)); ZONE.g.beginPath(); ZONE.g.ellipse(x, y, 4.2, 3, 0, 0, 7); ZONE.g.fill(); } } /* pochi millisecondi per fotogramma: il telefono non si blocca */
+  if (ZONE.i >= tot && !ZONE.fin){ const W = ZONE.c.width, H = ZONE.c.height, mk = (col) => { const k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d'); g.drawImage(ZONE.c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, W, H); return k; };
+    const f = document.createElement('canvas'); f.width = W; f.height = H; const g = f.getContext('2d'), bianco = mk('#ffffff'), verde = mk('#4cff88');
+    g.fillStyle = 'rgba(8,12,32,.42)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(ZONE.c, 0, 0); g.globalCompositeOperation = 'source-over'; /* fuori dalle zone la mappa si scurisce un poco */
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(bianco, dx, dy); g.globalCompositeOperation = 'destination-out'; g.drawImage(ZONE.c, 0, 0); g.globalCompositeOperation = 'source-over'; /* bordo bianco netto */
+    g.globalAlpha = .38; g.drawImage(verde, 0, 0); g.globalAlpha = 1; ZONE.fin = f; } /* dentro: verde chiaro trasparente */
   return ZONE.fin || ZONE.c; }
 function iniziaTrasNeg(ev, t){ if (!S || S.fine || !sbloccoRT(t)) return; TRAS_NEG = {t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, cx:ev.clientX, cy:ev.clientY, on:false, tocco: ev.pointerType !== 'mouse'}; }
 /* il dito muove la difesa: arriva sia dai pointer sia dai touch (Safari a volte interrompe i pointer) */
@@ -5763,7 +5805,7 @@ function iconaDifesa(t){ if (!ICO_DIF[t]){ const W = 60, H = 64, c = document.cr
     const k = document.createElement('canvas'); k.width = Math.max(1, x1 - x0 + 1); k.height = Math.max(1, y1 - y0 + 1); k.getContext('2d').drawImage(c, -x0, -y0); ICO_DIF[t] = k; }
   const c = document.createElement('canvas'), src = ICO_DIF[t]; c.className = 'ic'; c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
 function costruisciTorri(){ if (TRAS_NEG && TRAS_NEG.on){ aggiornaTorri(); return; } /* non rifare i bottoni mentre il dito ne trascina uno */ const box = $('#torri'); box.innerHTML = '';
-  for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo;
+  for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo; bt.style.setProperty('--c', COL_DIF[off.tipo] || '#a878e0');
     const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : iconaDifesa(off.tipo); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
     bt.append(ic, nm, cl); bt.addEventListener('pointerdown', ev => iniziaTrasNeg(ev, off.tipo)); bt.onclick = () => { if (performance.now() - TRAS_FINE < 450) return; if (!sbloccoRT(off.tipo)){ try { toastMenu('🔒 ' + off.nome + ': si sblocca al livello ' + livSblocco(off.tipo) + ' del profilo. Gioca per salire!'); } catch(e){} return; } S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
   const sep = document.createElement('span'); sep.className = 'chipsep'; box.append(sep);
