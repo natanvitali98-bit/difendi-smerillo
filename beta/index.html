@@ -2618,10 +2618,15 @@ body.novizio #asChip{display:none!important} /* chi è nuovo vede il menu comple
 .cards.doni .card.dn:active{transform:translateY(3px) scale(.97);box-shadow:0 2px 0 #141433}
 .dn-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--dc);border:3px solid #141433;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)} .dn-ic img{filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
 .dn-v{font:400 30px/1 var(--f-big);color:#141433;-webkit-text-stroke:0;margin-top:4px} .dn-e{font-weight:800;font-size:14px;line-height:1.1;color:#3a3f70}
-.cards.doni.fatto .card.dn:not(.presa){animation:dnVia .35s ease-in forwards} .cards.doni .card.dn.presa{animation:dnPresa .45s ease-out forwards;z-index:2}
+.cards.doni.fatto .card.dn:not(.presa),#app .cards.doni.fatto .card.dn:not(.presa){animation:dnVia .35s ease-in forwards!important;pointer-events:none}
+.cards.doni .card.dn.presa,#app .cards.doni .card.dn.presa{animation:dnPresa .95s cubic-bezier(.2,1.4,.4,1) forwards!important;z-index:2;position:relative} /* prima non partiva: la regola di entrata la copriva */
+.cards.doni .card.dn.presa::after{content:'';position:absolute;top:-14px;right:-10px;width:40px;height:40px;border-radius:50%;background:#3ee07a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat;border:3px solid #141433;animation:dnOk .35s .12s cubic-bezier(.3,1.8,.5,1) both}
+.cards.doni .card.dn.presa .dn-ic{animation:dnGira .6s ease-out}
+@keyframes dnOk{from{transform:scale(0) rotate(-40deg)}to{transform:none}}
+@keyframes dnGira{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-10deg)}100%{transform:scale(1)}}
 @keyframes dnIn{0%{opacity:0;transform:translateY(40px) rotateY(80deg) scale(.8)}100%{opacity:1;transform:none}}
 @keyframes dnVia{to{opacity:0;transform:translateY(60px) rotate(8deg)}}
-@keyframes dnPresa{40%{transform:translateY(-14px) scale(1.12);box-shadow:0 0 0 6px var(--dc),0 10px 0 #141433}100%{transform:translateY(-30px) scale(.9);opacity:0}}
+@keyframes dnPresa{0%{transform:none}25%{transform:translateY(-16px) scale(1.16);box-shadow:0 0 0 6px var(--dc),0 0 30px var(--dc),0 10px 0 #141433}75%{transform:translateY(-16px) scale(1.12);box-shadow:0 0 0 6px var(--dc),0 0 30px var(--dc),0 10px 0 #141433;opacity:1}100%{transform:translateY(-40px) scale(.9);opacity:0}}
 @media (prefers-reduced-motion: reduce){ .cards.doni .card.dn,.cards.doni .card.dn.presa,.cards.doni.fatto .card.dn{animation:none} }
 .cards.fatto:not(.doni) .card:not(.presa){animation:dnVia .3s ease-in forwards} .cards:not(.doni) .card.presa{animation:dnPresa .4s ease-out forwards;z-index:2}
 #cards.via{animation:cardsSfondo .24s ease-in forwards} #cards.via .dlg{animation:cardsVia .24s ease-in forwards}
@@ -6214,8 +6219,8 @@ function mostraCarte(premio, interesse){
     bt.innerHTML = `<span class="dn-ic">${TB.ico(k.ic, 4)}</span><b class="dn-v">${k.v}</b><span class="dn-e">${k.e}</span>`;
     bt.dataset.tasto = String(box.children.length + 1);
     // tocco: la carta scelta si alza e brilla, le altre cadono; poi si riparte
-    bt.onclick = () => { if (scelto) return; scelto = true; try { SUONI.suona('costruisci'); } catch(e){} box.classList.add('fatto'); bt.classList.add('presa');
-      setTimeout(() => { k.f(S.bonus, S); aggiornaHud(); chiudiCarte(() => { S.attesaCarta = false; ui(); aggiornaHud(); }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420); }; box.append(bt); });
+    bt.onclick = () => { if (scelto) return; scelto = true; try { SUONI.suona('sale'); SUONI.vibra(15); } catch(e){} box.classList.add('fatto'); bt.classList.add('presa'); try { EPICO.coriandoli(30); } catch(e){}
+      setTimeout(() => { k.f(S.bonus, S); aggiornaHud(); chiudiCarte(() => { S.attesaCarta = false; ui(); aggiornaHud(); try { toastMenu(k.v + ' ' + k.e + '!'); } catch(e){} }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 950); }; box.append(bt); });
   c.hidden = false;
 }
 // fine partita in tempo reale: icona grande, barra delle 12 ondate, stelle che arrivano una alla volta, una sola frase
