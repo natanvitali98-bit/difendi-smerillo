@@ -1447,7 +1447,9 @@ body.rt-kr #negozio[hidden]{display:none!important}
 body.rt-kr #negozio:not([hidden]){display:block!important;position:fixed!important;left:8px!important;right:8px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;padding:4px!important;border-radius:16px!important;border-width:2px!important;z-index:8;animation:none}
 body.rt-kr.rt-oriz #negozio:not([hidden]){left:calc(152px + env(safe-area-inset-left))!important;right:calc(188px + env(safe-area-inset-right))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
 body.rt-kr #negozio .ng-top,body.rt-kr #torri .chip:not(.shop),body.rt-kr #torri .chipsep{display:none!important}
-body.rt-kr #torri{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:3px!important;padding:0!important;overflow:visible!important}
+body.rt-kr #torri{display:grid!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:minmax(54px,1fr)!important;gap:3px!important;padding:0 0 2px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+body.rt-kr #torri::-webkit-scrollbar{display:none}
+body.rt-kr #torri .chip{scroll-snap-align:start}
 body.rt-kr #torri .chip{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:3px 1px 2px!important;height:60px!important;min-width:0!important;gap:0!important;border-radius:12px!important;border-width:2px!important;box-shadow:0 3px 0 var(--linea)!important;text-align:center}
 body.rt-kr #torri .chip canvas{height:24px!important;flex-shrink:0}
 body.rt-kr #torri .chip .cn{font-size:10.5px!important;line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
@@ -3321,6 +3323,8 @@ const SPR = {
   ic_milizia: sprite(['..k.k...','.kbkbk..','kbwbwbk.','kbbbbbk.','kcbbbck.','.kbbbk..','..kkk...']),
   // icone delle difese per la barra in basso
   castellano: sprite(['....kkkk....','...kyyyyk...','..kyywyyyk..','..kkkkkkkk..','..kekeekek..','..keeeeeek..','.kRkkkkkkRk.','kRrknnnnkrRk','kRrknyynkrRk','kRrknnnnkrRk','.kRkNNNNkRk.','..kkNkkNkk..','...kBk.kBk..','...kk..kk...']), /* l'eroe: il Castellano di Smerillo, elmo d'oro e mantello rosso */
+  ic_fucina: sprite(['...ror...','..royro..','...rrr...','kkkkkkkkk','.knnnnnnk','..kNNNk..','..kNNNk..','.kkkkkkk.']), /* incudine con il fuoco della forgia */
+  ic_mangano: sprite(['......kk.','.....kNNk','....kbkk.','...kbk...','..kbk....','kkkbkkkkk','kbbbbbbbk','.kk...kk.']), /* il mangano della Rocca */
   ic_vedetta: sprite(['.kkkkkkk.','kbBbbbBbk','.kkkkkkk.','...kBk...','...kBk...','..kBBBk..','..kkkkk..']),
   ic_campanile: sprite(['...kk...','..kyyk..','.kyyyyk.','.kyyyyk.','kyyyyyyk','kkkkkkkk','...kk...']),
   ic_piazza: sprite(['..r.o...','.rorro..','.roooy..','kkkkkkkk','kNNNNNNk','.kNNNNk.','..kkkk..']),
@@ -3425,6 +3429,8 @@ const STAT = {
   comune:   {cad:[14,10,7], h:11},
   nido:     {range:[26,29,32,34,37], cad:[.75,.62,.5,.42,.35], danno:[7,12,20,30,44], h:0},
   milizia:  {range:[24,27,30,32,35], quanti:[2,3,3,4,4], hp:[70,100,140,190,260], danno:[7,11,16,23,32], cad:.8, h:6},
+  fucina:   {range:[24,26,28,31,34], buffC:[.1,.14,.18,.23,.3], buffR:[.08,.1,.12,.15,.2], buffD:[.1,.15,.2,.28,.38], h:8}, /* non spara: rinforza le difese vicine */
+  mangano:  {range:[130,145,160,180,200], cad:[3.4,3.1,2.8,2.5,2.2], danno:[60,95,150,220,320], splash:[6,7,8,9,10], h:8}, /* tira lontanissimo, lento ma fortissimo */
   eroe:     {range:[32,34,36,39,43], cad:[.9,.8,.7,.6,.5], danno:[14,18,24,31,42], h:12}, /* l'eroe sale da solo fino al livello 5 */
 };
 const ERO_XP = [0, 10, 25, 45, 70]; /* nemici caduti vicino all'eroe per arrivare ai livelli 2, 3, 4, 5 */
@@ -3441,6 +3447,10 @@ const SPEC = {
              {n:'Campane a festa', d:'Suona più spesso e dopo il rintocco i nemici restano lenti.', cad:.6, rallenta:true}],
   nido:     [{n:'Falco pellegrino', d:'Fa il doppio del danno a chi vola.', vola:2},
              {n:'Coppia di smerigli', d:'Due falchi: colpiscono due nemici insieme.', doppio:true}],
+  fucina:   [{n:'Grande forgia', d:'Rinforza le difese molto più lontano.', aura:1.45},
+             {n:'Acciaio temprato', d:'Le difese vicine fanno molto più male.', forza:1.7}],
+  mangano:  [{n:'Masso gigante', d:'Massi enormi: esplosione più larga e danno più alto, ma più lento.', danno:1.6, splash:1.6, cad:1.25},
+             {n:'Mangano rapido', d:'Tira quasi il doppio dei massi, un po’ più piccoli.', danno:.7, cad:.55}],
   porta:    [{n:'Olio bollente', d:'Brucia molto di più chi passa sotto l’arco.', dps:1.9},
              {n:'Grata di ferro', d:'Chi passa diventa lentissimo.', slow:1.3}],
   comune:   [{n:'Muratori', d:'Ripara il borgo quasi il doppio delle volte.', cad:.55},
@@ -3486,7 +3496,7 @@ const EVENTI = [
   {nome:'Fossili nella Fessa', desc:'Oggi spuntano molti più fossili da raccogliere.', fossili:3},
 ];
 const NESSUNO = {nome:'', desc:''};
-const SCIAME = [0, 8, 6, 4]; const nSciame = nv => SCIAME[nv] || 0;
+const SCIAME = [0, 6, 5, 3]; const nSciame = nv => SCIAME[nv] || 0;
 function componiOndata(nv){ const n = ONDA12(nv);
   let budget = Math.round(9.5 * Math.pow(1.18, n-1) * (S.ev.budget || 1) * (S.miss >= 2 ? 1.05 : 1));
   const disp = (S.miss >= 2 ? POOL2 : POOL).filter(e => e[2] <= n), lista = [];
@@ -4482,7 +4492,7 @@ function avviaOndata(){
 }
 function genera(id, from, via){
   let sc = false; if (typeof id === 'object'){ via = id.via; sc = !!id.sciame; id = id.id; }
-  const d = NEM[id], hp = Math.max(1, Math.round(d.hp * S.multVita * (sc ? .55 : 1))); /* i folletti dello sciame cadono con un colpo */
+  const d = NEM[id], hp = Math.max(1, Math.round(d.hp * S.multVita * (sc ? .45 : 1))); /* i folletti dello sciame cadono con un colpo */
   const ns = d.boss ? 0 : Math.max(1, Math.min(5, Math.round(hp / 16))); /* come i palloncini di Bloons: ogni nemico ha da 1 a 5 strati, ogni colpo forte ne fa saltare uno */
   const x = { id, d, hp, max:hp, strati:ns, strato:ns, bump:0, dir:1, stun:0, evT:0, ph:Math.random()*6, morto:false, brucia:0, lento:0, veloce:0, ululato:false, flash:0, tiroT:2 + Math.random()*2, aura:false };
   if (from) Object.assign(x, {via:from.via, e:from.e, n:from.n, z:from.z, seg:from.seg, prog:from.prog});
@@ -4515,7 +4525,7 @@ function colpisci(x, danno, perfora){
       scoppio(x.e, x.n, x.z + 10, 16 + st*5, [...(COLORI_NEM[x.id] || ['#f8f8f0']), '#5a5258'], 16, .7, 30); S.fx.push({k:'ring', e:x.e, n:x.n, z:x.z + 6, t:0, r:22 + st*4, col:'#ffffff'}); S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z + 30, t:0, s:['', 'Crepato!', 'Si spacca!', 'Sta cedendo!'][st], col:'#ffffff', big:true}); try { SUONI.suona('boom'); SUONI.vibra(40); } catch(e){} } }
   if (x.d.boss && x.hp > 0 && danno >= 10) S.shake = Math.max(S.shake, danno >= 25 ? 2.5 : 1.2); /* il boss incassa: lo schermo trema un po' */
   if (x.hp <= 0){ const pr = x.d.premio * (S.ev.premio || 1); x.morto = true; S.castagne += pr; if (x.d.boss){ S.rallenty = 1.1; try { rtBossGiu(); } catch(e){} }
-    { const fg = {lupo_della_rocca:['gatto_mammone', 4], cavaliere_nero:['fante_fantasma', 2], ombra_del_lago:['corvo_nebbia', 4]}[x.id]; if (fg){ for (let k = 0; k < fg[1]; k++){ genera(fg[0], x); const c = S.nemici[S.nemici.length - 1]; if (c){ const a = k/fg[1]*6.283; c.e += Math.cos(a)*3; c.n += Math.sin(a)*2; c.flash = .3; c.prog = Math.max(0, (c.prog || 0) - k*.02); } } S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z + 38, t:0, s:'Si apre!', col:'#ffd03a', big:true}); } } /* il capo cade e si apre: escono altri nemici, come dal MOAB */
+    { const fg = {lupo_della_rocca:['gatto_mammone', 2], cavaliere_nero:['fante_fantasma', 2], ombra_del_lago:['corvo_nebbia', 3]}[x.id]; if (fg){ for (let k = 0; k < fg[1]; k++){ genera(fg[0], x); const c = S.nemici[S.nemici.length - 1]; if (c){ const a = k/fg[1]*6.283; c.e += Math.cos(a)*3; c.n += Math.sin(a)*2; c.flash = .3; c.prog = Math.max(0, (c.prog || 0) - k*.02); } } S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z + 38, t:0, s:'Si apre!', col:'#ffd03a', big:true}); } } /* il capo cade e si apre: escono altri nemici, come dal MOAB */
     for (const E of S.luoghi) if (E.tipo === 'eroe' && E.lvl && dist3(x, E) < STAT.eroe.range[E.lvl-1]*1.25) eroeXP(E, x.d.boss ? 8 : 1); /* l'eroe impara combattendo */
     if (x.id === 'gatto_mammone'){ for (let k = 0; k < 2; k++){ genera('mazzamurello', x); const c = S.nemici[S.nemici.length - 1]; if (c){ c.e += k ? 1.6 : -1.6; c.flash = .3; } } S.fx.push({k:'txt', e:x.e, n:x.n, z:x.z+18, t:0, s:'Si divide!', col:'#ffb070'}); } /* reazione a catena: il gatto cade e ne escono due folletti */
     { const now = performance.now(); S.combo = now - (S.comboT || 0) < 1300 ? (S.combo || 0) + 1 : 1; S.comboT = now; /* colpi di fila: piccola festa e castagne in più */
@@ -4591,16 +4601,18 @@ function update(dt){
   }
 
   const vivi = () => S.nemici.filter(x => !x.morto);
+  { const fu = S.luoghi.filter(F => F.tipo === 'fucina' && F.lvl && !(F.bloccato > 0)); for (const L of S.luoghi){ L.buff = null; if (!L.lvl || L.tipo === 'fucina') continue; for (const F of fu){ const st = STAT.fucina, i = F.lvl - 1, sp = specDi(F); if (dist3(L, F) < st.range[i]*(sp.aura || 1)){ const bd = {c: st.buffC[i], r: st.buffR[i], d: st.buffD[i]*(sp.forza || 1)}; if (!L.buff || bd.d > L.buff.d) L.buff = bd; } } } } /* la fucina rinforza chi le sta vicino */
   for (const L of S.luoghi){
     if (L.anim) L.anim = Math.max(0, L.anim - dt*3); if (L.nasce) L.nasce = Math.max(0, L.nasce - dt*2.2);
     if (L.costr > 0) L.costr = Math.max(0, L.costr - dt*1.3);
     if (!L.lvl) continue;
     if (L.bloccato > 0){ L.bloccato -= dt; if (Math.random() < dt*4) scoppio(L.e, L.n, L.z + (STAT[L.tipo].h||0) + 2, 1, ['#8c8c9c','#5d6678'], 4, .9, -6); continue; }
+    if (L.tipo === 'fucina'){ L.cd -= dt; if (L.cd <= 0){ L.cd = 2.2; L.anim = 1; if (S.luoghi.some(q => q.buff)) scoppio(L.e, L.n, L.z + 8, 6, ['#f8d048','#f08838','#fff4c0'], 14, .5, 18); } continue; } /* martellata: scintille ogni tanto */
     if (L.tipo === 'porta' || L.tipo === 'logge' || L.tipo === 'milizia') continue;
     const st = STAT[L.tipo], i = L.lvl-1, sp = specDi(L);
     if (L.tipo === 'eroe' && L.lvl >= 3){ L.grido -= dt; if (L.grido <= 0){ const r = st.range[i], vv = vivi().filter(x => dist3(x, L) < r); if (vv.length >= 3 || vv.some(x => x.d.boss)){ L.grido = ERO_GRIDO[L.lvl]; for (const x of vv){ x.stun = Math.max(x.stun, (x.d.boss ? .5 : 1) * (L.lvl >= 5 ? 2.2 : 1.5)); colpisci(x, L.lvl >= 5 ? 25 : 10); } /* Grido della Rocca: stordisce tutti i vicini */
         S.fx.push({k:'ring', e:L.e, n:L.n, z:L.z + 6, t:0, r, col:'#f8d048'}); S.fx.push({k:'ring', e:L.e, n:L.n, z:L.z + 6, t:-.12, r:r*.7, col:'#ffffff'}); S.fx.push({k:'txt', e:L.e, n:L.n, z:L.z + 30, t:0, s:'Grido della Rocca!', col:'#f8d048', big:true}); S.shake = Math.max(S.shake, 4); L.anim = 1; try { SUONI.suona('allarme'); SUONI.vibra(30); } catch(e){} } else L.grido = .5; } }
-    L.cd -= dt; if (L.cd > 0){ if ((L.tipo === 'vedetta' || L.tipo === 'nido' || L.tipo === 'piazza' || L.tipo === 'eroe') && Math.floor(T*6) !== Math.floor((T - dt)*6)){ const r = STAT[L.tipo].range[L.lvl-1], v = vivi().filter(x => dist3(x, L) < r); if (v.length){ const t0 = v.reduce((a,c) => c.prog > a.prog ? c : a), [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } } continue; } /* tra un tiro e l'altro continua a seguire il nemico */
+    L.cd -= dt; if (L.cd > 0){ if ((L.tipo === 'vedetta' || L.tipo === 'nido' || L.tipo === 'piazza' || L.tipo === 'eroe' || L.tipo === 'mangano') && Math.floor(T*6) !== Math.floor((T - dt)*6)){ const r = STAT[L.tipo].range[L.lvl-1], v = vivi().filter(x => dist3(x, L) < r); if (v.length){ const t0 = v.reduce((a,c) => c.prog > a.prog ? c : a), [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } } continue; } /* tra un tiro e l'altro continua a seguire il nemico */
     if (L.tipo === 'comune'){
       if (!S.inCorso){ L.cd = .5; continue; }
       L.cd = st.cad[i] * (sp.cad || 1); if (S.vite < S.viteMax){ S.vite++; S.fx.push({k:'txt', e:L.e, n:L.n, z:Z0+16, t:0, s:'+1', col:'#f090b8'}); L.anim = 1; }
@@ -4608,11 +4620,11 @@ function update(dt){
     }
     // campane e castagne non arrivano a chi vola: per i corvi e le fate servono la Balestra e il Falco
     const soloTerra = L.tipo === 'campanile' || L.tipo === 'piazza';
-    const vic = vivi().filter(x => dist3(x, L) < st.range[i] * (S.ev.range || 1) && !(soloTerra && x.d.vola));
+    const bf = L.buff || {c:0, r:0, d:0}; const vic = vivi().filter(x => dist3(x, L) < st.range[i] * (S.ev.range || 1) * (1 + bf.r) && !(soloTerra && x.d.vola));
     if (!vic.length){ L.cd = .15; continue; }
-    L.cd = st.cad[i] * (sp.cad || 1); L.anim = 1; if (L.tipo !== 'campanile') S.fx.push({k:'lampo', e:L.e, n:L.n, z:L.z + st.h, t:0, col: L.tipo === 'piazza' ? '#f08838' : '#fff8d0'}); /* lampo quando la torre spara */
+    L.cd = st.cad[i] * (sp.cad || 1) * (1 - bf.c); L.anim = 1; if (L.tipo !== 'campanile') S.fx.push({k:'lampo', e:L.e, n:L.n, z:L.z + st.h, t:0, col: L.tipo === 'piazza' ? '#f08838' : '#fff8d0'}); /* lampo quando la torre spara */
     if (L.tipo === 'campanile'){
-      for (const x of vic){ x.stun = Math.max(x.stun, (x.d.boss ? .4 : 1) * (st.stun[i] + S.bonus.stun) * (sp.stun || 1)); if (sp.rallenta) x.lento = 2.5; colpisci(x, st.danno[i]*TM('campanile')); }
+      for (const x of vic){ x.stun = Math.max(x.stun, (x.d.boss ? .4 : 1) * (st.stun[i] + S.bonus.stun) * (sp.stun || 1)); if (sp.rallenta) x.lento = 2.5; colpisci(x, st.danno[i]*TM('campanile')*(1 + bf.d)); }
       S.fx.push({k:'ring', e:L.e, n:L.n, z:L.z+st.h, t:0, r:st.range[i], col:'#f8d048'});
     } else {
       // scelta del bersaglio: il primo della fila, il più forte, oppure prima chi vola
@@ -4621,12 +4633,13 @@ function update(dt){
       let pool = vic; if (L.mira === 'vola' && vic.some(x => x.d.vola)) pool = vic.filter(x => x.d.vola);
       const bersagli = [pool.reduce(ordina)]; { const t0 = bersagli[0], [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } /* la difesa si gira verso il nemico */
       if (sp.doppio && vic.length > 1) bersagli.push(vic.filter(x => x !== bersagli[0]).reduce(ordina));
-      const tipo = L.tipo === 'vedetta' || L.tipo === 'eroe' ? 'dardo' : L.tipo === 'piazza' ? 'castagna' : 'falco';
+      const tipo = L.tipo === 'vedetta' || L.tipo === 'eroe' ? 'dardo' : L.tipo === 'piazza' ? 'castagna' : L.tipo === 'mangano' ? 'masso' : 'falco';
       for (const b of bersagli){
         const mult = (L.tipo === 'vedetta' ? S.bonus.vedetta * (sp.danno || 1) : L.tipo === 'nido' ? S.bonus.nido * (b.d.vola ? 1.6 * (sp.vola || 1) : 1) * (S.ev.stormo ? 2 : 1) : 1) * TM(L.tipo);
         scoppio(L.e, L.n, L.z + st.h + 1, 2, tipo === 'castagna' ? ['#f08838','#f8d048'] : ['#f8f8f0','#fff8d0'], 10, .2, 0);
-        S.proj.push({tipo, e:L.e, n:L.n, z:L.z + st.h, t:b, v: tipo==='dardo' ? 140 : tipo==='falco' ? 100 : 70, perfora: !!sp.perfora, brucia: !!sp.brucia,
-          danno: st.danno[i]*mult, splash: tipo==='castagna' ? st.splash[i]*S.bonus.splash*(sp.splash || 1) : 0});
+        const mm = L.tipo === 'mangano' ? (sp.danno || 1) : 1, [p0x, p0y] = P(L.e, L.n, L.z), [p1x, p1y] = P(b.e, b.n, b.z);
+        S.proj.push({tipo, e:L.e, n:L.n, z:L.z + st.h, t:b, v: tipo==='dardo' ? 140 : tipo==='falco' ? 100 : tipo==='masso' ? 75 : 70, perfora: !!sp.perfora, brucia: !!sp.brucia, d0: Math.hypot(p1x - p0x, p1y - p0y),
+          danno: st.danno[i]*mult*mm*(1 + bf.d), splash: tipo==='castagna' ? st.splash[i]*S.bonus.splash*(sp.splash || 1) : tipo==='masso' ? st.splash[i]*(sp.splash || 1) : 0});
       }
     }
   }
@@ -4637,6 +4650,7 @@ function update(dt){
     if (dd <= passo + 1.5){
       p.via = true;
       if (p.tipo === 'castagna'){ scoppio(x.e, x.n, x.z + 2, 14, ['#f08838','#f8d048','#e04830','#5a5258'], 22, .55); S.shake = Math.max(S.shake, 1.2); for (const o of S.nemici) if (!o.morto && !o.d.vola && dist3(o,x) < p.splash){ colpisci(o, p.danno); if (p.brucia){ o.brucia = 3; o.bruciaDps = p.danno*.4; } } S.fx.push({k:'boom', e:x.e, n:x.n, z:x.z, t:0, r:p.splash}); }
+      else if (p.tipo === 'masso'){ scoppio(x.e, x.n, x.z + 2, 18, ['#9a8e76','#c8bca0','#5a5258','#f8f8f0'], 26, .7); S.shake = Math.max(S.shake, 2.5); for (const o of S.nemici) if (!o.morto && dist3(o, x) < p.splash) colpisci(o, o === x ? p.danno : p.danno*.5); S.fx.push({k:'boom', e:x.e, n:x.n, z:x.z, t:0, r:p.splash}); try { SUONI.suona('tonfo'); } catch(e){} } /* il masso schiaccia il bersaglio e ferisce chi è vicino */
       else colpisci(x, p.danno, p.perfora);
     } else { p.pe = p.e; p.pn = p.n; p.pz = p.z; p.e += de/dd*passo; p.n += dn/dd*passo; p.z += dz/dd*passo; if (p.tipo === 'falco' && Math.random() < dt*10) scoppio(p.e, p.n, p.z, 1, ['#8c8c9c','#f8f8f0'], 4, .6, 6); if (p.tipo === 'castagna' && Math.random() < dt*30) scoppio(p.e, p.n, p.z, 1, ['#f8d048','#f08838','#e04830'], 3, .35, -4); } /* scia di scintille dietro la castagna */
   }
@@ -4658,7 +4672,7 @@ function puntoStrada(e, n, maxd){ let best = null, bd = maxd;
   for (const V of VIE) for (let i = 0; i < V.length-1; i++){ const a = V[i], c = V[i+1], dx = c[0]-a[0], dy = c[1]-a[1], l = dx*dx + dy*dy; let t = l ? ((e-a[0])*dx + (n-a[1])*dy)/l : 0; t = Math.max(0, Math.min(1, t));
     const pe = a[0] + dx*t, pn = a[1] + dy*t, d = Math.hypot(pe-e, pn-n); if (d < bd){ bd = d; best = [pe, pn]; } }
   return best; }
-function statSoldato(L){ const st = STAT.milizia, i = L.lvl-1, sp = specDi(L); return {quanti: sp.quanti || st.quanti[i], hp: st.hp[i]*(sp.hp || 1), danno: st.danno[i]*(sp.danno || 1)*TM('milizia'), cavallo: L.spec === 0, rallenta: !!sp.rallenta}; }
+function statSoldato(L){ const st = STAT.milizia, i = L.lvl-1, sp = specDi(L); return {quanti: sp.quanti || st.quanti[i], hp: st.hp[i]*(sp.hp || 1), danno: st.danno[i]*(sp.danno || 1)*TM('milizia')*(1 + ((L.buff && L.buff.d) || 0)), cavallo: L.spec === 0, rallenta: !!sp.rallenta}; }
 function aggiornaMilizia(L){
   if (!L.raduno) L.raduno = puntoStrada(L.e, L.n, STAT.milizia.range[0]) || [L.e, L.n];
   S.soldati = S.soldati.filter(q => q.L !== L || L.lvl);
@@ -4916,6 +4930,18 @@ function disegnaStruttura(L, x, y, T){
     R(-4,-2,9,3,NERO); R(-3,-2,7,2,'#8a6a3a'); if (L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, x, y - 2, L.aimA !== undefined ? Math.cos(L.aimA) < 0 : L.e > 0); /* il falco guarda verso il nemico */
     if (lv >= 2){ R(5,-8,1,8,LEGNO2); R(4,-8,3,1,LEGNO2); }
     if (lv >= 3) spr(SPR.falco, x + 5, y - 9, false);
+  } else if (L.tipo === 'fucina'){ /* fucina del fabbro: incudine, poi forgia col camino, poi bottega di pietra */
+    const mart = L.anim > .6 ? 2 : 0;
+    if (lv >= 3){ R(-9,-12,18,12,NERO); R(-8,-12,16,11,PIETRA); for (let k = -10; k < -1; k += 3) R(-8,k,16,1,PIETRA2); R(-10,-15,20,3,NERO); R(-9,-15,18,2,'#a02c20'); R(4,-22,4,7,NERO); R(5,-22,2,7,PIETRA2); R(-3,-7,6,6,NERO); R(-2,-6,4,5, fuoco ? '#f8a838' : ROSSO); if (!riduci && Math.random() < .3) px(X + 6, Y - 24 - Math.random()*4, 'rgba(200,200,200,.8)'); }
+    else if (lv === 2){ R(3,-14,4,14,NERO); R(4,-14,2,14,PIETRA2); R(-8,-6,8,6,NERO); R(-7,-5,6,4, fuoco ? '#f8a838' : ROSSO); }
+    R(-5,-4,10,2,NERO); R(-4,-4,8,1,'#8c8c9c'); R(-2,-2,4,2,NERO); R(-3,0,6,1,NERO); R(lv >= 3 ? -12 : -9, -9 + mart, 1, 5, LEGNO2); R(lv >= 3 ? -13 : -10, -10 + mart, 3, 2, '#4a4a58');
+    if (lv >= 4) bandiera(lv >= 3 ? 9 : 6, -26, lv >= 5 ? ORO : ROSSO);
+  } else if (L.tipo === 'mangano'){ /* mangano: il braccio scatta quando tira */
+    const su = L.anim > .4, cs = Math.cos(L.aimA ?? -.4) < 0 ? -1 : 1;
+    R(-9,-3,18,3,NERO); R(-8,-3,16,2,LEGNO); R(-7,-8,1,5,LEGNO2); R(6,-8,1,5,LEGNO2); R(-7,-9,14,1,LEGNO2);
+    if (lv >= 3){ R(-11,-1,22,2,NERO); R(-10,-1,20,1,PIETRA); }
+    b.save(); b.translate(X, Y - 9); b.rotate(su ? cs*-.15 : cs*-1.05); b.fillStyle = NERO; b.fillRect(-1.5, -16, 3, 18); b.fillStyle = LEGNO; b.fillRect(-.5, -15, 1, 16); b.fillStyle = NERO; b.fillRect(-3, -19, 6, 4); b.fillStyle = '#5a5258'; b.fillRect(-2, -18, 4, 2); b.restore();
+    R(-3,-12,6,4,NERO); R(-2,-11,4,2,'#4a4a58'); if (lv >= 4) bandiera(-10,-22, lv >= 5 ? ORO : ROSSO);
   } else if (L.tipo === 'eroe'){ /* il Castellano su un piedistallo che cresce col livello */
     if (lv <= 2){ R(-7,-3,14,3,NERO); R(-6,-3,12,2, lv === 1 ? LEGNO : PIETRA); if (lv === 2) R(-6,-2,12,1,PIETRA2); }
     else { R(-8,-6,16,6,NERO); R(-7,-6,14,5,PIETRA); R(-7,-2,14,1,PIETRA2); bandiera(-9,-18, lv >= 5 ? ORO : ROSSO); if (lv >= 4){ R(6,-9,3,3,NERO); R(7,-8,1,1,ORO); } }
@@ -4963,6 +4989,7 @@ function disegnaLuogo(L, T){
     const w = L.lvl*4 + 1, X0 = Math.round(x - w/2);
     b.fillStyle = '#202028'; b.fillRect(X0 - 1, Math.round(top + 1), w + 2, 5);
     for (let k = 0; k < L.lvl; k++){ const sx2 = X0 + 1 + k*4, sy2 = Math.round(top + 2); b.fillStyle = '#f8d048'; b.fillRect(sx2, sy2 + 1, 3, 1); b.fillRect(sx2 + 1, sy2, 1, 3); }
+    if (L.buff){ const bx = Math.round(x + w/2 + 2), by = Math.round(top + 1); b.fillStyle = '#202028'; b.fillRect(bx, by, 5, 5); b.fillStyle = '#f08838'; b.fillRect(bx + 1, by + 2, 3, 2); b.fillStyle = '#f8d048'; b.fillRect(bx + 2, by + 1, 1, 2); } /* fiammella: rinforzata dalla fucina */
     if (L.tipo === 'eroe' && L.lvl < 5){ const a0 = ERO_XP[L.lvl-1], a1 = ERO_XP[L.lvl], pr = Math.max(0, Math.min(1, ((L.xp || 0) - a0)/(a1 - a0))), bw = Math.max(w, 13), BX = Math.round(x - bw/2); b.fillStyle = '#202028'; b.fillRect(BX - 1, Math.round(top + 6), bw + 2, 3); b.fillStyle = '#a878e0'; b.fillRect(BX, Math.round(top + 7), Math.round(bw*pr), 1); } /* barra viola dell'esperienza dell'eroe */
   }
 }
@@ -5070,6 +5097,8 @@ function draw(T){
         b.strokeStyle = '#202028'; b.lineWidth = 3; b.beginPath(); b.moveTo(x - dx*7, y - dy*7); b.lineTo(x + dx*2, y + dy*2); b.stroke(); b.strokeStyle = '#9a6234'; b.lineWidth = 1.4; b.beginPath(); b.moveTo(x - dx*6, y - dy*6); b.lineTo(x, y); b.stroke();
         b.fillStyle = '#ffffff'; b.fillRect(Math.round(x + dx*1.5 - 1), Math.round(y + dy*1.5 - 1), 2, 2); b.lineCap = 'butt'; }
       else if (p.tipo === 'falco') spr(SPR.falco, x, y+2, p.t.e < p.e);
+      else if (p.tipo === 'masso'){ const t = p.t, [tx, ty] = P(t.e, t.n, t.z), rem = Math.hypot(tx - x, ty - y), pr = p.d0 ? Math.max(0, Math.min(1, 1 - rem/p.d0)) : .5, arc = Math.sin(pr*Math.PI)*Math.min(46, (p.d0 || 40)*.4), X = Math.round(x), Y = Math.round(y - arc); /* il masso vola ad arco: ombra a terra, sasso in alto */
+        b.fillStyle = 'rgba(20,20,40,.35)'; b.fillRect(X - 3, Math.round(y) + 1, 7, 2); b.fillStyle = '#202028'; b.fillRect(X - 4, Y - 3, 9, 7); b.fillRect(X - 3, Y - 4, 7, 9); b.fillStyle = '#8c8478'; b.fillRect(X - 3, Y - 3, 7, 6); b.fillStyle = '#b8ae9c'; b.fillRect(X - 2, Y - 3, 3, 2); b.fillStyle = '#5a5258'; b.fillRect(X + 1, Y + 1, 2, 2); }
       else { const X = Math.round(x), Y = Math.round(y); b.fillStyle = 'rgba(248,140,40,.35)'; b.fillRect(X - 4, Y - 4, 9, 9); b.fillStyle = '#202028'; b.fillRect(X - 3, Y - 2, 7, 5); b.fillRect(X - 2, Y - 3, 5, 7); b.fillStyle = '#c0581c'; b.fillRect(X - 2, Y - 2, 5, 5); b.fillStyle = '#f8a838'; b.fillRect(X - 1, Y - 2, 2, 2); b.fillStyle = '#fff4c0'; b.fillRect(X - 1, Y - 2, 1, 1); } /* castagna ardente grande, con alone */
     }
     for (const q of S.part){ const [x,y] = P(q.e, q.n, Math.max(q.z, 0)); b.globalAlpha = Math.min(1, 2*(1 - q.t/q.vita)); b.fillStyle = q.col; b.fillRect(Math.round(x), Math.round(y), q.s, q.s); } b.globalAlpha = 1;
@@ -5233,7 +5262,7 @@ function ui(){
   if (S.sel !== null){
     const L = S.luoghi[S.sel], sp = specDi(L);
     const liv = L.lvl ? 'Livello ' + L.lvl + ' di ' + (L.tipo === 'eroe' ? 5 : maxLv(L)) + (sp.n ? ' · ' + sp.n : '') : 'Non ancora difeso';
-    txt.innerHTML = `<span><span class="nm">${L.nome}</span><span class="lv">${liv}</span><br>${L.fa}${sp.d ? ' <b>' + sp.d + '</b>' : ''}</span>`;
+    txt.innerHTML = `<span><span class="nm">${L.nome}</span><span class="lv">${liv}</span><br>${L.fa}${sp.d ? ' <b>' + sp.d + '</b>' : ''}${L.buff ? ` <b style="color:#d0601c">🔥 Rinforzata dalla Fucina: +${Math.round(L.buff.d*100)}% danno, più veloce.</b>` : ''}</span>`;
     const c = costoLivello(L);
     if (L.lvl && L.lvl !== 1 && L.lvl < maxLv(L) && L.tipo !== 'eroe'){ const st = STAT[L.tipo], a = L.lvl - 1, b2 = L.lvl, NOMI = {danno:'Danno', range:'Raggio', splash:'Esplosione', stun:'Stordisce (s)', dps:'Danno', quanti:'Soldati', bonus:'Castagne'};
       const righe = Object.keys(NOMI).filter(k => Array.isArray(st[k]) && st[k][a] !== st[k][b2]).map(k => `${NOMI[k]} ${st[k][a]} → <b>${st[k][b2]}</b>`); if (Array.isArray(st.cad) && st.cad[a] !== st.cad[b2]) righe.push(`Più veloce`);
@@ -5242,7 +5271,7 @@ function ui(){
     if (L.tipo === 'eroe' && L.lvl) acts.append(bottone(L.lvl >= 5 ? 'Al massimo' : `Sale da solo · ${L.xp}/${ERO_XP[L.lvl]}`, null, true));
     else if (L.lvl >= maxLv(L)) acts.append(bottone('Al massimo', null, true));
     else acts.append(bottone([document.createTextNode(L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia'), nutIcon(), document.createTextNode(c)], () => compra(L), S.castagne < c));
-    if (L.lvl && ['vedetta','nido','piazza'].includes(L.tipo)){
+    if (L.lvl && ['vedetta','nido','piazza','eroe','mangano'].includes(L.tipo)){
       const m = MIRE.find(q => q[0] === L.mira) || MIRE[0];
       acts.append(bottone('Mira: ' + m[1], () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; ui(); }, false, true));
     }
@@ -5451,7 +5480,7 @@ function pausa(on){ if (!S) return; S.pausa = on; const p = $('#pausa');
   p.innerHTML = `<div class="dlg box"><span class="kicker">Ondata ${S.ondata} di ${totOndate()} · ${DIFF[S.diff].nome}</span><h2>Pausa</h2><button class="big" id="pRip">Riprendi</button><button class="big alt" id="pNew">Ricomincia</button><button class="big alt" id="pMenu">Torna al menu</button></div>`;
   p.hidden = false; p.querySelector('#pRip').onclick = () => pausa(false); p.querySelector('#pNew').onclick = () => { pausa(false); nuovaPartita(); }; p.querySelector('#pMenu').onclick = () => { try { RITORNO.traccia('rtEsci', window.__rtInfo()); } catch(e){} pausa(false); chiudiAnello(); mostraMenu(); }; }
 // barra delle difese: tutte a portata di dito, senza cercare i quadratini sulla mappa
-const ICONA = {eroe:'castellano', milizia:'ic_milizia', vedetta:'ic_vedetta', campanile:'ic_campanile', piazza:'ic_piazza', comune:'ic_comune', porta:'ic_porta', logge:'ic_logge', nido:'falco'};
+const ICONA = {fucina:'ic_fucina', mangano:'ic_mangano', eroe:'castellano', milizia:'ic_milizia', vedetta:'ic_vedetta', campanile:'ic_campanile', piazza:'ic_piazza', comune:'ic_comune', porta:'ic_porta', logge:'ic_logge', nido:'falco'};
 const CORTO = L => ({'Belvedere nord':'Bel. nord','Belvedere della Croce':'La Croce','Belvedere est':'Bel. est','Chiesa dei Santi Pietro e Paolo':'Campanile','Piazza Smerillo':'Piazza','Municipio':'Comune','Porta Nord':'Porta N.','Ristorante Le Logge':'Le Logge','Arco della Rocca':'Arco','Piazzale della Porta':'Milizia N.','Piazzale San Pietro':'S. Pietro'})[L.nome] || 'Smeriglio';
 // come in Bloons: scegli una difesa e mettila dove vuoi, vicino alla strada (quante ne vuoi)
 const NEGOZIO = [
@@ -5461,6 +5490,8 @@ const NEGOZIO = [
   {tipo:'milizia', nome:'Soldati', costo:80, fa:'Soldati sulla strada: fermano i nemici a terra.'},
   {tipo:'campanile', nome:'Campana', costo:90, fa:'Il rintocco stordisce i nemici vicini. Non ferma chi vola.'},
   {tipo:'logge', nome:'Castagneto', costo:50, fa:'Ogni fine ondata ti regala castagne in più.'},
+  {tipo:'fucina', nome:'Fucina', costo:100, fa:'La fucina del fabbro: non spara, ma rende più veloci, più forti e con un raggio più ampio tutte le difese vicine.'},
+  {tipo:'mangano', nome:'Mangano', costo:120, fa:'Il mangano della Rocca: tira massi lontanissimo, quasi in tutta la mappa. Lento, ma fa tantissimo male. Mira prima ai più forti.'},
   {tipo:'eroe', nome:'Eroe', costo:110, fa:'Il tuo personaggio del profilo scende in campo: tira frecce, sale di livello da solo combattendo e dal livello 3 lancia il Grido della Rocca, che stordisce tutti i vicini. Uno solo per partita.'},
 ];
 function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const d = distSeg(e, n, v[i][0], v[i][1], v[i+1][0], v[i+1][1]); if (d < dv){ dv = d; const [a,b] = v[i], [c,d2] = v[i+1], L2 = (c-a)**2 + (d2-b)**2 || 1, t = Math.max(0, Math.min(1, ((e-a)*(c-a) + (n-b)*(d2-b))/L2)); re = a + t*(c-a); rn = b + t*(d2-b); } }
@@ -5520,7 +5551,7 @@ function anelloTorre(i){ const L = S.luoghi[i]; if (!L) return; const [x, y] = P
   if (L.tipo === 'eroe' && L.lvl) voci.push({html: vocePiccola(null, L.lvl >= 5 ? 'Livello 5 · al massimo' : `Livello ${L.lvl} · ${L.xp}/${ERO_XP[L.lvl]}`, null), off:true, perche:'Sale da solo: lascialo combattere'});
   else if (L.lvl >= maxLv(L)) voci.push({html: vocePiccola(null, 'Al massimo', null), off:true, perche:'È già al massimo'});
   else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia', c), off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
-  if (L.lvl && ['vedetta','nido','piazza','eroe'].includes(L.tipo)){ const m = MIRE.find(q => q[0] === L.mira) || MIRE[0]; voci.push({html: vocePiccola(null, 'Mira: ' + m[1], null), f: () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; anelloTorre(i); ui(); }}); }
+  if (L.lvl && ['vedetta','nido','piazza','eroe','mangano'].includes(L.tipo)){ const m = MIRE.find(q => q[0] === L.mira) || MIRE[0]; voci.push({html: vocePiccola(null, 'Mira: ' + m[1], null), f: () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; anelloTorre(i); ui(); }}); }
   if (L.lvl && L.tipo === 'milizia') voci.push({html: vocePiccola(null, 'Sposta soldati', null), f: () => { chiudiAnello(); S.modo = {tipo:'raduno', L}; ui(); }});
   if (L.lvl){ const r = Math.round(L.speso * .6); voci.push({html: vocePiccola(null, 'Vendi +', r), f: () => { chiudiAnello(); vendiLuogo(L, i); }}); }
   apriAnello(sx, sy, voci, L.lvl ? '★'.repeat(L.lvl) : '✕'); ANELLO = {e:L.e, n:L.n, z:L.z, dy:20}; centraAnello(); }
@@ -5531,7 +5562,7 @@ function calcolaPosti(){ const out = [], scr = [];
 function piazzaDifesa(t, e, n){ const off = NEGOZIO.find(x => x.tipo === t), z = alt(e, n), err = t === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl) ? 'Hai già il tuo eroe in campo' : puntoLibero(e, n);
   if (err){ S.fx.push({k:'txt', e, n, z:z+8, t:0, s:err, col:'#ffd0c0'}); return false; }
   if (S.castagne < off.costo){ S.fx.push({k:'txt', e, n, z:z+8, t:0, s:'Servono più castagne', col:'#ffd0c0'}); return false; }
-  const L = {tipo:t, nome: t === 'eroe' ? eroeAv().n : off.nome, xp:0, grido:6, e, n, z, costo:off.costo, fa:off.fa, storia:'Una difesa costruita da te.', lvl:0, cd:0, anim:0, spec:null, mira:'primo', speso:0, bloccato:0, libero:true};
+  const L = {tipo:t, nome: t === 'eroe' ? eroeAv().n : off.nome, xp:0, grido:6, e, n, z, costo:off.costo, fa:off.fa, storia:'Una difesa costruita da te.', lvl:0, cd:0, anim:0, spec:null, mira:'primo', speso:0, bloccato:0, libero:true}; if (t === 'mangano') L.mira = 'forte';
   S.luoghi.push(L); compra(L); L.nasce = 1; scoppio(e, n, z + 2, 18, ['#d8c8a8', '#b8a080', '#f0e6d0'], 16, .6, 6); S.fx.push({k:'onda', e, n, z, t:0}); S.shake = Math.max(S.shake, 1.2); S.sel = S.luoghi.length - 1; costruisciTorri(); ui(); aggiornaHud(); return true; }
 function costruisciTorri(){ const box = $('#torri'); box.innerHTML = '';
   for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo;
@@ -11347,7 +11378,7 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
   requestAnimationFrame(loop); }
 new ResizeObserver(fit).observe($('#stage'));
 // ===== tastiera (versione PC) =====
-const PC_TASTI_CL = '<kbd>Spazio</kbd>ondata · <kbd>N</kbd>negozio · <kbd>1</kbd>–<kbd>7</kbd>difese<br><kbd>F</kbd>falco · <kbd>R</kbd>frana · <kbd>V</kbd>velocità · <kbd>P</kbd>pausa';
+const PC_TASTI_CL = '<kbd>Spazio</kbd>ondata · <kbd>N</kbd>negozio · <kbd>1</kbd>–<kbd>9</kbd>difese<br><kbd>F</kbd>falco · <kbd>R</kbd>frana · <kbd>V</kbd>velocità · <kbd>P</kbd>pausa';
 const PC_TASTI_TB = '<kbd>Spazio</kbd>fine turno · <kbd>Z</kbd>annulla<br><kbd>B</kbd>bottega · <kbd>P</kbd>pausa · rotella zoom';
 // PC: una piccola etichetta col tasto sopra ogni pulsante
 const KB_ETI = {bGo:'Spazio', bFalco:'F', bFrana:'R', bPausa:'P', bVel:'V', bShop:'N', tbFine:'Spazio', tbUndo:'Z', tbShop:'B', tbMenu:'P', cqFine:'Spazio', cqDip:'D', cqPausa:'P', cqCos:'C', cqAtt:'A', cqRec:'A'};
@@ -11376,7 +11407,7 @@ document.addEventListener('keydown', e => {
   else if (k === 'p') clic('#bPausa');
   else if (k === 'v') clic('#bVel');
   else if (k === 'n'){ if (NEG) clic('#ngX'); else clic('#bShop'); }
-  else if (k >= '1' && k <= '7'){ const off = NEGOZIO[+k - 1]; if (!off) return; e.preventDefault(); if (!NEG && !(S.modo && S.modo.tipo === 'costruisci')) $('#bShop').click(); const b = document.querySelector(`[data-shop="${off.tipo}"]`); if (b) b.click(); }
+  else if (k >= '1' && k <= '9'){ const off = NEGOZIO[+k - 1]; if (!off) return; e.preventDefault(); if (!NEG && !(S.modo && S.modo.tipo === 'costruisci')) $('#bShop').click(); const b = document.querySelector(`[data-shop="${off.tipo}"]`); if (b) b.click(); }
   else if (k === 'Escape'){ e.preventDefault(); if (S.modo){ S.modo = null; costruisciTorri(); ui(); } else if (NEG){ NEG = false; ui(); } else if (S.sel !== null){ S.sel = null; ui(); } else clic('#bPausa'); }
   else if (k === '+' || k === '=') clic('#zIn'); else if (k === '-') clic('#zOut');
 });
@@ -12028,7 +12059,7 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
   body.rt-full #app > #info:has(#infoTxt:empty):has(#infoActs:empty){display:none!important}
   body.rt-full.rt-dock #app > #negozio{position:fixed!important;left:12px!important;bottom:12px!important;right:auto!important;top:auto!important;transform:none!important;z-index:30;margin:0!important;max-height:none!important;overflow:visible!important;padding:8px 10px 6px!important;border-radius:18px!important;background:rgba(18,22,58,.82)!important;backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.35)!important;width:auto!important}
   body.rt-full.rt-dock #negozio .ng-top{display:none!important}
-  body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(7, 100px)!important;gap:8px!important}
+  body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(9, 92px)!important;gap:6px!important}
   body.rt-full.rt-dock #negozio #torri .chip{min-height:64px!important;flex-direction:column!important;justify-content:center!important;padding:6px 4px!important}
   body.rt-full #app > #bar{position:fixed!important;right:12px;bottom:12px;z-index:30;margin:0!important;display:flex!important;gap:8px!important;align-items:stretch}
   body.rt-full #app > #bar .go{min-width:200px;font-size:20px}
@@ -12037,7 +12068,7 @@ body.rt-pericolo #stage::after{content:"";position:absolute;inset:0;pointer-even
   body.rt-full #stage .zoom{top:auto!important;bottom:100px!important;right:12px!important;left:auto!important}
   body.rt-full #stage > #menu.overlay{background:rgba(10,16,52,.55)}
 }
-@media (min-width:1000px) and (max-width:1420px) and (pointer:fine) and (min-aspect-ratio:1/1){ body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(7, 86px)!important;gap:5px!important} body.rt-full.rt-dock #negozio #torri .chip{font-size:11px!important;padding:6px 2px!important} body.rt-full.rt-dock #negozio #torri .chip .cn{white-space:nowrap;overflow:visible!important;text-overflow:clip!important;max-width:none!important} body.rt-full #app > #bar .go{min-width:150px;font-size:17px} }
+@media (min-width:1000px) and (max-width:1420px) and (pointer:fine) and (min-aspect-ratio:1/1){ body.rt-full.rt-dock #negozio #torri{grid-template-columns:repeat(9, 72px)!important;gap:4px!important} body.rt-full.rt-dock #negozio #torri .chip{font-size:11px!important;padding:6px 2px!important} body.rt-full.rt-dock #negozio #torri .chip .cn{white-space:nowrap;overflow:visible!important;text-overflow:clip!important;max-width:none!important} body.rt-full #app > #bar .go{min-width:150px;font-size:17px} }
 html.pcbig body.rt-full #app > :is(.hud,#info,#negozio,#bar){zoom:var(--pcz, 1)}
 </style>
 <script>
