@@ -591,7 +591,7 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 #tbUndo{font-size:18px!important}
 
 #tbInfo.su{top:60px;bottom:auto;right:60px}
-#tbInfo.mini{pointer-events:none}
+#tbInfo.mini{pointer-events:none} #tbInfo.zitto{display:none!important}
 /* un avviso alla volta: quando c'è il fumetto della manina, la scritta in basso ("Segui il dito", "Colpisci: tocca un soldato giallo") sparisce perché ripete la stessa cosa */
 #tbInfo.mini{transition:opacity .25s 1.5s}body:has(#coach:not([hidden])) #tbInfo.mini{opacity:0!important;transition-delay:0s}
 #tbInfo:not(.mini){max-height:34%}
@@ -7414,7 +7414,7 @@ function dopoAzione(evs){
   for (const e of evs) if (e.k === 'armatura') testo(e.nodo, 'Armatura!', '#c8d0dc', -20);
   { const ks = new Set(evs.map(e => e.k)), sv = evs.find(e => e.k === 'suono'), fai = () => { if (ks.has('cade')) setTimeout(() => SUONI.suona('moneta'), 260); SUONI.vibra(ks.has('rupe') || ks.has('speciale') ? [40, 30, 60] : ks.has('cade') ? 35 : ks.has('colpo') ? 18 : 0); SUONI.suona(ks.has('rupe') ? 'rupe' : ks.has('speciale') ? 'boom' : ks.has('cade') ? 'abbatti' : sv ? (sv.s === 'tiro' && imp ? 'colpo' : sv.s) : ks.has('colpo') ? 'colpo' : 'passo'); if (ks.has('rupe')) scossa = 8; if (ks.has('speciale')) scossa = 8; if (ks.has('colpo')) scossa = Math.max(scossa, ks.has('cade') ? 5 : 3); }; imp ? setTimeout(fai, imp*1000) : fai(); }
   for (const e of evs) if (e.k === 'cade' && e.chi === 'nem'){ const c = evs.find(x => x.k === 'colpo' && x.a === e.id && x.da); if (c && S.dif.some(q => q.id === c.da)) reagisci(c.da, 'evviva', .8, imp + .12); } // chi abbatte un nemico saltella con la stella
-  { const k = evs.filter(e => e.k === 'cade' && e.chi === 'nem').length; if (k){ uccisiT += k; const N = evs.find(e => e.k === 'cade' && e.chi === 'nem').nodo; if (uccisiT >= 2) testo(N, ['', '', 'DOPPIO!', 'TRIPLO!', 'QUADRUPLO!'][uccisiT] || 'INARRESTABILE!', '#ffd84a', -62, true); } }
+  { const k = evs.filter(e => e.k === 'cade' && e.chi === 'nem').length; if (k){ uccisiT += k; const N = evs.find(e => e.k === 'cade' && e.chi === 'nem').nodo; /* niente DOPPIO/TRIPLO: troppe scritte insieme */ } }
   for (const e of evs) if (e.k === 'colpo' && e.a !== 'porta') scintille(e.nodo, ['#ffffff','#f8d048','#ffe9a8'], 8);
   for (const e of evs){ if (e.k === 'colpo') testo(e.nodo, '−' + e.danno, '#ff6a4a'); if (e.k === 'cade'){ scintille(e.nodo, e.chi === 'nem' ? ['#9ad0ff','#f8f8f0','#4a4a58'] : ['#e04830','#f8d048']); effettoCaduta(e); } if (e.k === 'urto') testo(e.nodo, 'Urto!', '#f8d048', -14); if (e.k === 'spinta') testo(e.a, 'Spinto!', '#f8f0d0', -14); if (e.k === 'pesante') testo(e.nodo, 'Pesante!', '#f8f0d0', -14); if (e.k === 'balzo') testo(e.nodo, 'BALZO!', '#ffb84a', -18); if (e.k === 'lontano') /* niente scritta: la moneta che vola verso la Bottega dice già +1 */ if (e.k === 'spine') testo(e.nodo, 'Punte! −1', '#f8d048', -30); if (e.k === 'cade' && e.chi === 'nem'){ testo(e.nodo, '+🪙', '#f8d048', -26); scossa = Math.max(scossa, 3); } if (e.k === 'incanto') testo(e.nodo, 'Fermo!', '#e0b8ff', -14); if (e.k === 'rupe'){ testo(e.nodo, 'Giù dalla rupe!', '#ffd27a', -24); } if (e.k === 'speciale') testo(e.nodo, SPECIALI[e.s].nome + '!', '#ffe08a', -30); if (e.k === 'boom') testo(e.nodo, 'BOOM!', '#ff9a4a', -14); }
   ritardoFx = 0;
@@ -7795,7 +7795,7 @@ function aiuto(mm){ if (!aiutoOk()) return; if (guida >= 0){ fineGuida(); COACH_
 // il tasto Aiuto sta sempre appena sopra il riquadro del personaggio, mai sopra
 function postoAiuto(){ const b = el('tbAiuto'), i = el('tbInfo'); if (!b || b.hidden || !i || !b.offsetParent) return; const pr = b.offsetParent.getBoundingClientRect(), ir = i.getBoundingClientRect(); if (!ir.height) return; b.style.bottom = Math.max(8, pr.bottom - ir.top + 8) + 'px'; }
 try { new ResizeObserver(postoAiuto).observe(el('tbInfo')); } catch(e){} addEventListener('resize', postoAiuto);
-function aggiornaAiuto(){ const b = el('tbAiuto'); if (!b) return; const ok = aiutoOk(); b.hidden = !ok; postoAiuto(); if (!ok && AIUTO) aiutoStop(); b.classList.toggle('pulsa', ok && S.turno <= 3 && MI === 0); }
+function aggiornaAiuto(){ const b = el('tbAiuto'); if (!b) return; const ok = aiutoOk(); b.hidden = true; /* il tasto Aiuto non serve: se resti fermo l'aiuto arriva da solo */ postoAiuto(); if (!ok && AIUTO) aiutoStop(); b.classList.toggle('pulsa', ok && S.turno <= 3 && MI === 0); }
 
 /* ---------- pannello e barra ---------- */
 const cuori = (n, max, col = '#e04830') => Array.from({length:max}, (_, i) => `<i style="background:${i < n ? col : '#8d95a6'}"></i>`).join('');
@@ -7818,7 +7818,7 @@ function statoTurno(){ if (!S) return null;
 let annT = 0; function annuncia(t, c){ const b = el('tbBanner'); if (!b) return; b.textContent = t; b.className = 'on ' + c; clearTimeout(annT); annT = setTimeout(() => b.className = c, 1500);
   if (c === 'io' && online()){ SUONI.suona('arriva'); try { navigator.vibrate && navigator.vibrate(120); } catch(e){} } }
 function info(){
-  const box = el('tbInfo'); if (!S) return;
+  const box = el('tbInfo'); if (!S) return; box.classList.remove('zitto');
   const R = V || S;
   { const st = statoTurno(), nR = R.nem.length + S.coda.length;
     /* riga fissa con l'obiettivo: quando tocca a te (da solo) il giocatore vede sempre cosa deve fare */
@@ -7833,7 +7833,7 @@ function info(){
   const rimasti = R.nem.length + S.coda.length; metti(el('tbNem'), ico('teschio') + ' ' + rimasti + (S.vs ? '' : ' <small class="tbn-l">' + (rimasti === 1 ? 'nemico' : 'nemici') + '</small>'));
   el('tbUndo').disabled = !storia.length || !!V || !!S.esito; aggiornaAiuto();
   { const b = el('tbShop'), m = (R.monete ?? S.monete) || 0, mv = Math.max(0, m - MON_VOLO); if (b.dataset.m !== String(mv)){ const su = b.dataset.m !== undefined && mv > +b.dataset.m; b.dataset.m = mv; b.innerHTML = ico('moneta', 3) + ' ' + mv; if (su){ b.classList.remove('anim-su'); void b.offsetWidth; b.classList.add('anim-su'); } } b.disabled = !!V || !!S.esito; b.classList.toggle('pronto', !V && OFFERTE.some(f => m >= f.costo && f.ok(S))); }
-  { const m = S.monete || 0; if (moneteViste === null || V) moneteViste = moneteViste === null ? m : moneteViste; if (!V && m > moneteViste){ if (!S.moneteSpiegate && S.prova == null){ S.moneteSpiegate = true; suggerisci('🪙 +1 moneta: spendila in Bottega'); } moneteViste = m; } else if (m < moneteViste) moneteViste = m; }
+  { const m = S.monete || 0; if (moneteViste === null || V) moneteViste = moneteViste === null ? m : moneteViste; if (!V && m > moneteViste){ /* niente avviso: il numero sul tasto della Bottega sale da solo */ moneteViste = m; } else if (m < moneteViste) moneteViste = m; }
   const liberi = S.dif.filter(d => (!d.mosso || !d.agito) && (!online() || puoComandare(d) || NET.modo === 'vs')).length;
   el('tbFine').disabled = !!V || !!S.esito; el('tbFine').classList.toggle('pronto', !V && liberi === 0);
   box.classList.remove('mini', 'su');
@@ -7850,9 +7850,9 @@ function info(){
   if (online() && infoOnline(box)) return; if (!online()) aggiornaOlBar();
   if (piazza && S.turno === 1 && !S.esito){ const f = S.dif.find(d => d.id === piazza.id);
     if (f){ box.classList.remove('mini'); if (metti(box, `<div class="tbguida"><p>🦅 <b>Tocca un cerchio giallo</b></p><button class="big alt" id="tbPzOk">Lascialo qui</button></div>`)){ box.querySelector('#tbPzOk').onclick = () => { piazza = null; SUONI.suona('tocco'); render(); }; } return; } }
-  if (PROVA){ box.classList.add('mini'); metti(box, `<p class="tbtip">👆 Segui il dito</p>`); provaCoach(); return; }
+  if (PROVA){ box.classList.add('mini', 'zitto'); metti(box, ''); provaCoach(); return; } /* la manina basta: niente "Segui il dito" */
   const pg = passoGuida(); el('tbFine').classList.toggle('guida', !!(pg && pg.punta === 'fine'));
-  if (pg){ box.classList.add('mini'); metti(box, `<p class="tbtip">👆 Segui il dito</p>`);
+  if (pg){ box.classList.add('mini', 'zitto'); metti(box, '');
     if (COACH_TB !== guida){ COACH_TB = guida; const fine = () => { COACH_TB = -1; COACH.nascondi(); fineGuida(); info(); render(); };
       const g0 = guida, avanti = () => { if (guida !== g0) return; if (guida >= GUIDA.length - 1) return fine(); guida++; COACH_TB = -1; COACH.nascondi(); info(); render(); }; // un doppio tocco non salta un passo
       COACH.mostra({solo: true, saltaT: '✕', passo: guida + 1, tot: GUIDA.length, testo: pg.t, sotto: pg.sub, salta: pg.bottone ? null : fine, bottone: pg.bottone || null, ok: avanti,
@@ -7861,7 +7861,7 @@ function info(){
   if (COACH_TB !== -1){ COACH_TB = -1; COACH.nascondi(); }
   const u = sel && sel.k === 'dif' ? S.dif.find(x => x.id === sel.id) : sel && sel.k === 'nem' ? S.nem.find(x => x.id === sel.id) : null;
   if (u){ const T = TIPI[u.tipo];
-    if (!T.nemico && u.mosso && u.agito && !specialeDi(S, u)){ box.classList.remove('su'); box.classList.add('mini'); metti(box, `<p class="tbtip">✓ ${T.nome} ha finito${liberi ? '' : ' · tocca <b>Fine turno</b>'}</p>`); return; }
+    if (!T.nemico && u.mosso && u.agito && !specialeDi(S, u)){ box.classList.remove('su'); box.classList.add('mini'); if (liberi){ box.classList.add('zitto'); metti(box, ''); return; } /* ha finito: si dice solo quando resta da toccare Fine turno */ metti(box, `<p class="tbtip">✓ ${T.nome} ha finito${liberi ? '' : ' · tocca <b>Fine turno</b>'}</p>`); return; }
     box.classList.toggle('dett', infoDett);
     let stato = '';
     if (!T.nemico){ const mm = mossePer(S, u), m = mm.length, b = bersagli(S, u).length;
@@ -11979,7 +11979,7 @@ const RITORNO = window.RITORNO = (() => {
     else if (k === 'tempo'){ try { avviaRT(); } catch(e){ console.error(e); } }
     else if (k === 'conquista') CQ.apri();
     setTimeout(mostraChip, 1200); }
-  function mostraChip(){ const s = stato(); if (!s.in || s.passo >= PASSI.length){ togliChip(); return; } const i = PASSI.indexOf(s.in);
+  function mostraChip(){ togliChip(); return; /* niente "Salta prova" sulla mappa: chi vuole uscire usa la pausa */ const s = stato(); if (!s.in || s.passo >= PASSI.length){ togliChip(); return; } const i = PASSI.indexOf(s.in);
     if (!chip){ chip = document.createElement('button'); chip.type = 'button'; chip.id = 'asChip'; document.body.append(chip); chip.onclick = () => chiediSalta(); }
     chip.innerHTML = `<small>Salta prova</small><b>▸</b>`; chip.title = 'Salta la prova'; chip.setAttribute('aria-label', chip.title); chip.hidden = false;
     // sparisce quando c'è altro sopra (scrigni, finestre, fine partita)
