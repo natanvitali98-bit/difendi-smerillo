@@ -5523,7 +5523,7 @@ function tocca(ev){
     let spot = false; if (tgt && ORIZ){ let z = Z0, e = 0, n = 0; for (let k = 0; k < 8; k++){ n = N0 - ((sy - TOP)/K + z)/KY; e = (sx - E0)/K - z*SK; z = alt(e, n); } POSTI = POSTI || calcolaPosti();
       const q = POSTI.reduce((a, c) => Math.hypot(c[0]-e, c[1]-n) < Math.hypot(a[0]-e, a[1]-n) ? c : a, [1e9, 1e9]), [qx, qy] = P(q[0], q[1], altB(q[0], q[1])), [tx, ty] = P(tgt.e, tgt.n, tgt.z);
       spot = Math.hypot(qx - sx, qy - sy) < Math.hypot(tx - sx, ty - (tgt.d.vola ? 16 : 6) - sy) && Math.hypot(qx - sx, qy - sy)*scale < 22; } // il tocco è più vicino a un pallino che al nemico: si costruisce
-    if (tgt && !spot){ if (S.falcoCd <= 0){ lanciaFalco(tgt); S.toccoNem = true; setTimeout(guidaCl, 0); } return; } }
+    if (tgt && (!spot || ORIZ)){ if (S.falcoCd <= 0){ lanciaFalco(tgt); S.toccoNem = true; setTimeout(guidaCl, 0); } else S.fx.push({k:'txt', e:tgt.e, n:tgt.n, z:tgt.z + 14, t:0, s:'Falco in volo…', col:'#ffffff'}); return; } }
   let idx = null, best = Math.max(16, 30/scale);
   S.luoghi.forEach((L,i) => { const [x,y] = P(L.e, L.n, L.z); const top = y - (STAT[L.tipo].h||0)*K - 6; const d = Math.min(Math.hypot(x-sx, y-sy), Math.hypot(x-sx, top-sy)); if (d < best){ best = d; idx = i; } });
   if (ORIZ){ const rs = $('#stage').getBoundingClientRect(), px = ev.clientX - rs.left, py = ev.clientY - rs.top;
@@ -5533,8 +5533,7 @@ function tocca(ev){
     S.sel = null; ui();
     const pvG = COACH_RT === 'pallino' && !S.luoghi.some(L => L.lvl) ? pallinoVicino(sx, sy) : null;
     if (pvG && pvG.q && pvG.d*scale < 26){ piazzaDifesa('vedetta', pvG.q[0], pvG.q[1]); S.sel = null; chiudiAnello(); costruisciTorri(); ui(); }
-    else if (Math.hypot(q[0]-e, q[1]-n) < 5){ /* il pallino attira solo se lo tocchi quasi sopra: altrimenti costruisci dove hai toccato */ const [x2, y2] = P(q[0], q[1], altB(q[0], q[1])); anelloCostruisci(q[0], q[1], ox + x2*scale, oy + y2*scale); }
-    else if (COACH_RT !== 'pallino'){ const err = puntoLibero(e, n); if (!err){ const [x2, y2] = P(e, n, altB(e, n)); anelloCostruisci(e, n, ox + x2*scale, oy + y2*scale); } else if (!S.inCorso) S.fx.push({k:'txt', e, n, z:z+8, t:0, s:err, col:'#ffffff'}); } /* niente pallino vicino: si costruisce lo stesso dove hai toccato, se si può */
+    else if (!S.inCorso && COACH_RT !== 'pallino' && !S._dettoBarra){ S._dettoBarra = true; try { toastMenu('Per costruire: scegli una difesa nella barra, poi tocca dove metterla.'); } catch(e){} } /* come in Bloons: toccare la mappa non costruisce mai, si costruisce solo dalla barra (così toccare i nemici non crea difese per sbaglio) */
     aggiornaHud(); return; }
   if (idx === null && PCK){ const pv = pallinoVicino(sx, sy); if (pv.q && pv.d*scale < 18 && !S.luoghi.some(L => Math.hypot(L.e - pv.q[0], L.n - pv.q[1]) < 6)){ S.sel = null; NEG = false; ui(); const [x2, y2] = P(pv.q[0], pv.q[1], altB(pv.q[0], pv.q[1])); anelloCostruisci(pv.q[0], pv.q[1], ox + x2*scale, oy + y2*scale); aggiornaHud(); return; }
     { let z = Z0, e = 0, n = 0; for (let k = 0; k < 8; k++){ n = N0 - ((sy - TOP)/K + z)/KY; e = (sx - E0)/K - z*SK; z = alt(e, n); } if (!S.inCorso || !S.nemici.some(x => !x.morto)){ const err = puntoLibero(e, n); if (!err){ S.sel = null; NEG = false; ui(); const [x2, y2] = P(e, n, altB(e, n)); anelloCostruisci(e, n, ox + x2*scale, oy + y2*scale); aggiornaHud(); return; } } } } /* clic libero: si costruisce dove hai cliccato */
