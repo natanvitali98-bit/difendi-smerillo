@@ -7509,16 +7509,17 @@ function applica(e){ // aggiorna la copia che si vede durante l'animazione
   else if (e.k === 'boom'){ suona('boom'); scossa = 7; testo(e.nodo, 'BOOM!', '#ff9a4a', -16); scintille(e.nodo, ['#ff9a4a','#f8d048','#4a4a58']); }
   else if (e.k === 'masso'){ suona('boom'); scossa = 9; testo(e.nodo, 'Masso!', '#d8c8a8', -16); for (const n of [e.nodo, ...ADJ[e.nodo]]) scintille(n, ['#a8a090','#d8c8a8','#4a4a58']); }
 }
+let TOP_TB = 0; /* sotto la barra in alto: le scritte che volano non ci finiscono sotto */
 function testo(nodo, s, col, dy = 0, big = false){ const N = NODI[nodo]; fx.push({k:'t', e:N.e, n:N.n, z:N.z, s, col, t:-ritardoFx, dy, big}); }
 function scintille(nodo, cols, quante = 16){ const N = NODI[nodo]; for (let i = 0; i < quante; i++){ const a = Math.random()*6.28, v = 20 + Math.random()*40; fx.push({k:'p', e:N.e, n:N.n, z:N.z, dx:Math.cos(a)*v, dy:-Math.abs(Math.sin(a))*v - 20, col:cols[i % cols.length], t:-ritardoFx, x:0, y:0}); } }
 
 /* ---------- disegno ---------- */
 const PIX = '"Pixelify Sans","Lilita One","Courier New",monospace';
-function effettoCaduta(e){ if (!e.tipo || e.chi === 'bar') return; const N = NODI[e.nodo]; if (!N) return; fx.push({k:'g', e:N.e, n:N.n, z:N.z, tipo:e.tipo, nem:e.chi === 'nem', t:-ritardoFx}); for (let i = 0; i < 10; i++){ const a = Math.random()*6.28, v = 15 + Math.random()*25; fx.push({k:'f', e:N.e, n:N.n, z:N.z, dx:Math.cos(a)*v, dy:-Math.abs(Math.sin(a))*v*.6 - 10, t:-ritardoFx, x:0, y:0, r:3 + Math.random()*4}); } if (e.chi === 'nem' && !riduci){ const q = e.mon || 1; MON_VOLO += q; try { info(); } catch(e2){} const rit = ritardoFx; if (rit) setTimeout(() => monetaVola(e.nodo, q), rit*1000); else monetaVola(e.nodo, q); } }
+function effettoCaduta(e){ if (!e.tipo || e.chi === 'bar') return; const N = NODI[e.nodo]; if (!N) return; fx.push({k:'g', e:N.e, n:N.n, z:N.z, tipo:e.tipo, nem:e.chi === 'nem', t:-ritardoFx}); for (let i = 0; i < 6; i++){ const a = Math.random()*6.28, v = 18 + Math.random()*22; fx.push({k:'f', e:N.e, n:N.n, z:N.z, dx:Math.cos(a)*v, dy:-Math.abs(Math.sin(a))*v*.6 - 10, t:-ritardoFx, x:0, y:0, r:2 + Math.random()*2.5}); } if (e.chi === 'nem' && !riduci){ const q = e.mon || 1; MON_VOLO += q; try { info(); } catch(e2){} const rit = ritardoFx; if (rit) setTimeout(() => monetaVola(e.nodo, q), rit*1000); else monetaVola(e.nodo, q); } }
 // la moneta vola dal nemico abbattuto al bottone della bottega
 let MON_VOLO = 0; // monete ancora in volo: il numero sul tasto sale solo quando arrivano
 function monetaVola(nodo, q = 1){ const N = NODI[nodo]; if (!N || !cvt.isConnected){ MON_VOLO = Math.max(0, MON_VOLO - q); try { info(); } catch(e){} return; } const [x, y] = scr(N.e, N.n, N.z), r = cvt.getBoundingClientRect(), b = el('tbShop').getBoundingClientRect();
-  const m = document.createElement('div'); m.className = 'moneta-vola'; m.innerHTML = ico('moneta', 3); document.body.append(m);
+  const m = document.createElement('div'); m.className = 'moneta-vola'; m.innerHTML = ico('moneta', 2); /* più piccola: non copre più le scritte */ document.body.append(m);
   const x0 = r.left + x - 12, y0 = r.top + y - 40, x1 = b.left + b.width/2 - 12, y1 = b.top + b.height/2 - 12, mx = (x0 + x1)/2 + (Math.random() - .5)*80, my = Math.min(y0, y1) - 90;
   const a = m.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`, opacity:0}, {transform:`translate(${x0}px,${y0 - 20}px) scale(1.3)`, opacity:1, offset:.15}, {transform:`translate(${mx}px,${my}px) scale(1.1)`, offset:.55}, {transform:`translate(${x1}px,${y1}px) scale(.8)`, opacity:1}], {duration:780, easing:'cubic-bezier(.4,0,.6,1)', fill:'forwards'});
   a.onfinish = () => { m.remove(); MON_VOLO = Math.max(0, MON_VOLO - q); SUONI.suona('moneta'); try { info(); } catch(e){} }; a.oncancel = () => { m.remove(); MON_VOLO = Math.max(0, MON_VOLO - q); try { info(); } catch(e){} }; }
@@ -7608,7 +7609,7 @@ function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.cre
   sf._morb = c; return c; }
 function render(T = performance.now()/1000){
   if (!attivo) return; consiglioRupe();
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false; if (!(render.k = ((render.k || 0) + 1) % 30) || !TOP_TB){ try { const hb = document.querySelector('#tb .tbhud'); TOP_TB = hb ? Math.max(0, hb.getBoundingClientRect().bottom - cvt.getBoundingClientRect().top) : 0; } catch(e){} }
   // personaggi più piccoli quando le fermate sono vicine sullo schermo (così non si coprono)
   if (ARCHI.length){ const L = ARCHI.map(([a,c]) => { const [x1,y1] = scrN(a), [x2,y2] = scrN(c); return Math.hypot(x2-x1, y2-y1); }).sort((p, q) => p - q); const tip = L[Math.floor(L.length*.2)], h0 = 11*K*sc*1.1; scalaU = Math.max(.62, Math.min(1, tip*1.05/h0)); }
   if (scossa > 0 && !riduci){ g.translate(Math.round((Math.random()*2 - 1)*scossa), Math.round((Math.random()*2 - 1)*scossa)); }
@@ -7691,11 +7692,11 @@ function render(T = performance.now()/1000){
     if (f.k === 'ring'){ const q = f.t/.35, r = (8 + q*34)*(f.big || 1); g.globalAlpha = Math.max(0, 1 - q); g.strokeStyle = f.col || '#ffffff'; g.lineWidth = 1 + 5*(1 - q); g.beginPath(); g.ellipse(x, y - 16, r, r*.6, 0, 0, 7); g.stroke();
       if (q < .5){ g.strokeStyle = '#ffe9a8'; g.lineWidth = 3; g.beginPath(); for (let j = 0; j < 8; j++){ const an = j*Math.PI/4 + .4, r0 = 6 + q*30, r1 = 14 + q*52; g.moveTo(x + Math.cos(an)*r0, y - 16 + Math.sin(an)*r0*.7); g.lineTo(x + Math.cos(an)*r1, y - 16 + Math.sin(an)*r1*.7); } g.stroke(); }
       g.globalAlpha = 1; continue; }
-    if (f.k === 't'){ const dan = /^−\d/.test(f.s), pop = f.t < .14 ? 1 + (1 - f.t/.14)*.9 : 1; g.globalAlpha = Math.max(0, 1 - f.t/1.1); etichetta(x + (dan ? Math.sin(f.t*40)*Math.max(0, 1 - f.t*6)*3 : 0), y - 40 - f.t*22 + f.dy, f.s.replace('🪙', ''), f.col, 'rgba(20,14,14,.85)', Math.round((f.big ? 24 : dan ? 17 : 13)*pop), f.s.includes('🪙') ? 'moneta' : null); /* la moneta in pixel, non l'emoji */ g.globalAlpha = 1; }
+    if (f.k === 't'){ const dan = /^−\d/.test(f.s), pop = f.t < .14 ? 1 + (1 - f.t/.14)*.9 : 1; g.globalAlpha = Math.max(0, 1 - f.t/1.1); etichetta(x + (dan ? Math.sin(f.t*40)*Math.max(0, 1 - f.t*6)*3 : 0), Math.max(TOP_TB + 18, y - 40 - f.t*22 + f.dy), f.s.replace('🪙', ''), f.col, 'rgba(20,14,14,.85)', Math.round((f.big ? 24 : dan ? 17 : 13)*pop), f.s.includes('🪙') ? 'moneta' : null); /* la moneta in pixel, non l'emoji */ g.globalAlpha = 1; }
     else if (f.k === 'g'){ if (f.t > .9) continue; const im = IMG[f.tipo]; if (!im) continue; const s2 = K*sc*1.1*scalaU, w = im.width*s2, h = im.height*s2; const dir = f.nem ? 1 : -1, sal = f.t*190 - f.t*f.t*300; g.save(); g.globalAlpha = f.t < .45 ? 1 : Math.max(0, 1 - (f.t - .45)/.45); g.translate(Math.round(x + dir*f.t*70), Math.round(y - h/2 - sal)); if (f.nem) g.scale(-1, 1); g.rotate(dir*f.t*5.5); /* il nemico abbattuto vola via a parabola girando */ g.drawImage(f.t < .12 ? (BIANCHI[f.tipo] || im) : im, -w/2, -h/2, w, h); g.restore(); g.globalAlpha = 1; }
     else if (f.k === 'f'){ if (f.t > .7) continue; // fumo a pixel: quadrati che crescono, salgono e schiariscono
-      const q = f.t/.7, px = 3, rr = Math.round(f.r*(1 + q*1.6)/px)*px, cx = Math.round((x + f.x)/px)*px, cy = Math.round((y - 8 + f.y - q*14)/px)*px; g.globalAlpha = Math.max(0, .9 - q);
-      g.fillStyle = 'rgba(20,20,51,.55)'; g.fillRect(cx - rr + px, cy - rr + px, rr*2, rr*2); g.fillStyle = q < .25 ? '#ffffff' : q < .55 ? '#e6e1d8' : '#b9b3a8'; g.fillRect(cx - rr, cy - rr, rr*2, rr*2); g.globalAlpha = 1; }
+      const q = f.t/.7, px = 2, rr = Math.max(px, Math.round(f.r*(1 + q*1.2)/px)*px), cx = Math.round((x + f.x)/px)*px, cy = Math.round((y - 8 + f.y - q*14)/px)*px; g.globalAlpha = Math.max(0, .85 - q*1.1); /* nuvoletta tonda a pixel: croce di quadrati, bianca che sfuma, senza il blocco grigio */
+      g.fillStyle = q < .3 ? '#ffffff' : '#ece8e0'; g.fillRect(cx - rr, cy - rr + px, rr*2, rr*2 - px*2); g.fillRect(cx - rr + px, cy - rr, rr*2 - px*2, rr*2); g.globalAlpha = 1; }
     else { g.fillStyle = f.col; g.fillRect(Math.round(x + f.x), Math.round(y - 10 + f.y), 3, 3); } }
 }
 
@@ -7743,7 +7744,7 @@ function provaCoach(){ if (!PROVA || !S) return; const P = PROVE[PROVA.k], u = S
   else f = PROVA.k === 2 && (V || S.turno < 2) ? 'att' : 'ok';
   if (PROVA.vis === f) return; PROVA.vis = f;
   if (f === 'att'){ COACH.nascondi(); return; }
-  if (f === 'ok'){ const k0 = PROVA.k; setTimeout(() => { if (PROVA && PROVA.k === k0 && PROVA.vis === 'ok'){ if (k0 >= PROVE.length - 1) provaFine(false); else provaVia(k0 + 1); } }, 1500); } // si passa da soli al prossimo soldato, e poi alla missione // si passa da soli al prossimo soldato
+  /* dopo il colpo giusto si aspetta il tasto Avanti: prima si passava da soli dopo 1,5 secondi e la scritta non si faceva in tempo a leggere */
   const ultima = PROVA.k === PROVE.length - 1, tx = P[f], colpita = !!(x && x.hp < x.max) || !x;
   const testo = f === 'ok' && PROVA.k === 2 && !colpita ? '🔨 Strada chiusa!' : tx[0], sotto = tx[1];
   const mostraC = cfgC => { if (f !== 'ok') return COACH.mostra(cfgC); try { COACH.nascondi(); } catch(e){} const k1 = PROVA.k; setTimeout(() => { if (PROVA && PROVA.k === k1 && PROVA.vis === 'ok') COACH.mostra(cfgC); }, 950); }; // dopo un colpo la nuvoletta aspetta: prima si vede il nemico che cade
