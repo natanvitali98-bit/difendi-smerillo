@@ -4908,8 +4908,8 @@ function ellisse(e, n, z, r, col){ b.fillStyle = col; const k = Math.max(16, Mat
 /* parti fisse delle difese disegnate una volta e poi copiate: il telefono resta fluido */
 const ART_MEMO = new Map();
 function memoArt(key, ox, oy, W, H, fn){ let c = ART_MEMO.get(key); if (!c){ if (ART_MEMO.size > 400) ART_MEMO.clear(); c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d'), b0 = b; b = cx; try { b.translate(-ox, -oy); fn(); } finally { b = b0; } ART_MEMO.set(key, c); } b.drawImage(c, ox, oy); }
-const AP = {O:'#1c1a24', PT:'#efe6cf', PF:'#cdbd98', PS:'#9a8968', PL:'#a8977a', LT:'#c99158', LF:'#9e6637', LS:'#6a4020', TT:'#ea8a5e', TF:'#c8603e', TS:'#8e3a28', FE:'#5c5c6a', FE2:'#9a9aaa', OR:'#f8d048', RO:'#d8402c', BI:'#f4f0e4', VE:'#4a8a3a'};
-const AP_PIETRE = ['#d6c7a2', '#cbbb95', '#c1b089', '#d1c29d', '#bfae86'];
+/* colori presi dalle case del borgo */ const AP = {O:'#3e3640', PT:'#e2dccb', PF:'#c8c0ac', PS:'#978d78', PL:'#a49a84', LT:'#b8946a', LF:'#977552', LS:'#6a5240', TT:'#ea8a5e', TF:'#c8603e', TS:'#8e3a28', FE:'#5c5c6a', FE2:'#9a9aaa', OR:'#f8d048', RO:'#d8402c', BI:'#f4f0e4', VE:'#4a8a3a'};
+const AP_PIETRE = ['#d0c8b4', '#c8c0ac', '#bdb5a0', '#cec6b0', '#b6ae98']; /* le stesse pietre grigio-sabbia delle case di Smerillo */
 /* il colore di ogni difesa: lo stesso sulla fascia della base, sui vestiti e nella barra, così si riconosce a colpo d'occhio */
 const COL_DIF = {vedetta:'#3a6ad8', piazza:'#e86a1c', nido:'#3a9a4a', milizia:'#d8402c', campanile:'#e8b020', logge:'#7a4a22', fucina:'#7a52b8', mangano:'#2a8aa0', eroe:'#a878e0'};
 /* omino a pixel: 7x11, contorno scuro. H cappello, S pelle, T vestito, t vestito in ombra, B cintura, L gambe */
@@ -4917,7 +4917,7 @@ const OMINO = ['..kkk..','.kHHHk.','kHHHHHk','.kSSek.','.kSSSk.','kkTTTkk','kTTT
 const OMINO_ELMO = ['..kkk..','.kFFFk.','kFfFFFk','.kSSek.','.kSSSk.','kkTTTkk','kTTTTTk','kTBBBTk','.kTtTk.','.kL.Lk.','.kk.kk.'];
 const sch = (c, k) => { const n = parseInt(c.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v*k))).toString(16).padStart(2, '0')).join(''); };
 /* ===== DIFESE COME IN BLOONS: basse e rotonde (non coprono la strada), ognuna col suo colore, la sua sagoma e il suo personaggio che si muove ===== */
-function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math.abs(Math.round(L.e*7 + L.n*13)), C = COL_DIF[t] || AP.RO, ani = L.anim > 0 ? Math.min(1, L.anim) : 0, rid = riduci;
+function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math.abs(Math.round(L.e*7 + L.n*13)), C = COL_DIF[t] || AP.RO, ani = L.anim > 0 ? Math.min(1, L.anim) : 0, rid = riduci; if (L.anim > (L._ap || 0) + .05) L._tf = T; L._ap = L.anim; const dF = T - (L._tf ?? -99); /* ogni animazione va fino in fondo con i suoi tempi, non si interrompe */
   const r = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
   const pl = (x0, y0, x1, y1, c) => { b.fillStyle = c; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) b.fillRect(Math.round(x0 + (x1 - x0)*k/n), Math.round(y0 + (y1 - y0)*k/n), 1, 1); };
   const fl = L.aimA !== undefined ? Math.cos(L.aimA) < 0 : (L.e > 0); /* guarda verso il nemico */
@@ -4927,29 +4927,29 @@ function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math
   const base = (rx, h, mat) => memoArt('d' + [rx, h, mat, C, lv >= 5, seme % 5], -rx - 2, -h - Math.ceil(rx/2) - 2, rx*2 + 5, h + rx + 5, () => {
     const ry = Math.max(2, Math.round(rx*.5)), yr = x => Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))), P_ = mat === 'p';
     for (let x = -rx; x <= rx; x++){ const y0 = -h + yr(x), lato = x < -rx*.4 ? 1.08 : x > rx*.45 ? .78 : .95; /* fianco: chiaro a sinistra, in ombra a destra */
-      for (let y = y0; y < yr(x); y++){ let c = P_ ? AP_PIETRE[(((((x + 9)/4 | 0) + ((y + 20)/3 | 0)*3 + seme) % 5) + 5) % 5] : ['#a86c3a', '#9a6234'][((x + 20) >> 1) % 2]; c = sch(c, lato);
+      for (let y = y0; y < yr(x); y++){ let c = P_ ? AP_PIETRE[(((((x + 9)/4 | 0) + ((y + 20)/3 | 0)*3 + seme) % 5) + 5) % 5] : ['#a8845c', '#977552'][((x + 20) >> 1) % 2]; c = sch(c, lato);
         if (P_ && ((y - y0) % 3 === 2 || (x + 9 + (((y - y0)/3 | 0) % 2)*2) % 4 === 0)) c = sch(c, .86); r(x, y, 1, 1, c); }
-      if (h >= 3){ const ym = Math.round(y0 + (yr(x) - y0)*.45); r(x, ym, 1, 1, lv >= 5 ? AP.OR : sch(C, lato)); } /* la fascia colorata */
+      if (h >= 3){ const ym = Math.round(y0 + (yr(x) - y0)*.45); r(x, ym, 1, 1, lv >= 5 ? AP.OR : sch(C, lato*.9)); } /* la fascia colorata */
       r(x, yr(x), 1, 1, AP.O); }
-    for (let yy = -ry; yy <= ry; yy++){ const w = Math.round((rx + .5)*Math.sqrt(Math.max(0, 1 - (yy/(ry + .5))**2))); for (let x = -w; x <= w; x++){ const c = P_ ? (((x + yy*2 + seme) % 7 === 0) ? '#c8b892' : '#ddd0ae') : (((yy + 20) % 2) ? '#c99158' : '#b88048'); r(x, -h + yy, 1, 1, c); } r(-w - 1, -h + yy, 1, 1, AP.O); r(w + 1, -h + yy, 1, 1, AP.O); }
+    for (let yy = -ry; yy <= ry; yy++){ const w = Math.round((rx + .5)*Math.sqrt(Math.max(0, 1 - (yy/(ry + .5))**2))); for (let x = -w; x <= w; x++){ const c = P_ ? (((x + yy*2 + seme) % 7 === 0) ? '#c8c0ac' : '#d6d0c0') : (((yy + 20) % 2) ? '#b8946a' : '#a8845c'); r(x, -h + yy, 1, 1, c); } r(-w - 1, -h + yy, 1, 1, AP.O); r(w + 1, -h + yy, 1, 1, AP.O); }
     for (let x = -rx; x <= rx; x++) r(x, -h - yr(x) - 1, 1, 1, AP.O);
-    for (let x = -rx + 1; x <= rx - 1; x++) r(x, -h - yr(x), 1, 1, P_ ? '#f6eedb' : '#e0aa70'); /* bordo in luce */
+    for (let x = -rx + 1; x <= rx - 1; x++) r(x, -h - yr(x), 1, 1, P_ ? '#ece8de' : '#cfae84'); /* bordo in luce */
     for (let y = -h; y <= 0; y++){ r(-rx - 1, y, 1, 1, AP.O); r(rx + 1, y, 1, 1, AP.O); } });
-  const merli = (rx, h) => { const ry = Math.max(2, Math.round(rx*.5)); for (const x of [-rx + 1, -Math.round(rx/2), 0, Math.round(rx/2), rx - 1]){ const yy = -h + Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))); r(x - 1, yy - 2, 3, 2, '#e6dcc0'); r(x - 1, yy - 2, 3, 1, '#fffaea'); r(x + 1, yy - 2, 1, 2, AP.PS); } }; /* merli pieni, chiari, senza contorni scuri attorno */
+  const merli = (rx, h) => { const ry = Math.max(2, Math.round(rx*.5)); for (const x of [-rx + 1, -Math.round(rx/2), 0, Math.round(rx/2), rx - 1]){ const yy = -h + Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))); r(x - 1, yy - 2, 3, 2, '#dad2be'); r(x - 1, yy - 2, 3, 1, '#ece8de'); r(x + 1, yy - 2, 1, 2, AP.PS); } }; /* merli pieni, chiari, senza contorni scuri attorno */
   const merliDietro = (rx, h) => { const ry = Math.max(2, Math.round(rx*.5)); for (const x of [-Math.round(rx/2), Math.round(rx/2)]){ const yy = -h - Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))); r(x - 1, yy - 2, 3, 2, AP.PF); r(x + 1, yy - 2, 1, 2, AP.PS); } };
   const ban = (x, y) => { const c = lv >= 5 ? AP.OR : C, o = rid ? 0 : Math.round(Math.sin(T*5 + L.n)), o2 = rid ? 0 : Math.round(Math.sin(T*5 + L.n - 1.3)); r(x, y, 1, 13, AP.O); r(x, y - 1, 1, 1, AP.OR); r(x + 1, y + o, 4, 6, AP.O); r(x + 5, y + o2, 3, 6, AP.O); r(x + 1, y + 1 + o, 3, 4, c); r(x + 4, y + 1 + o2, 3, 4, c); r(x + 1, y + 1 + o, 6, 1, sch(c, 1.3)); };
-  const rx = lv >= 3 ? 8 : lv === 2 ? 7 : 6, hb = lv >= 3 ? 5 : lv === 2 ? 3 : 2, mat = lv >= 2 ? 'p' : 'l', top = -hb; /* top: dove poggia la difesa */
+  const rx = lv >= 3 ? 7 : 6, hb = lv >= 3 ? 4 : lv === 2 ? 3 : 2, mat = lv >= 2 ? 'p' : 'l', top = -hb; /* top: dove poggia la difesa */
   const bob = rid ? 0 : (Math.sin(T*3 + seme) > .2 ? -1 : 0);
   if (t !== 'logge'){ if (lv >= 3) merliDietro(rx, hb); base(rx, hb, mat); }
   if (t === 'vedetta'){ /* BALESTRA: il balestriere in blu che punta il nemico */
     const pesante = sp === 0 && lv >= 2, rapida = sp === 1 && lv >= 2;
     if (lv >= 2){ r(-5, top - 5, 3, 4, AP.O); r(-4, top - 4, 1, 3, AP.LF); r(3, top - 5, 3, 4, AP.O); r(4, top - 4, 1, 3, AP.LF); r(-5, top - 3, 11, 2, AP.O); r(-4, top - 3, 9, 1, AP.LT); } /* parapetto di legno */
     omino(0, top, {flip:fl, bob, elmo:lv >= 3, col:C});
-    const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a)*.7, rc = ani ? Math.round(Math.sin(ani*Math.PI)*1.5) : 0, cx = -ca*rc, cy = top - 6 - sa*rc, l1 = pesante ? 7 : 5, px1 = cx + ca*l1, py1 = cy + sa*l1, nx = -sa, ny = ca, ar = pesante ? 4 : 3;
+    const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a)*.7, rc = dF < .32 ? Math.round(Math.sin(dF/.32*Math.PI)*1.5) : 0, cx = -ca*rc, cy = top - 6 - sa*rc, l1 = pesante ? 7 : 5, px1 = cx + ca*l1, py1 = cy + sa*l1, nx = -sa, ny = ca, ar = pesante ? 4 : 3;
     pl(cx - ca*2, cy - sa*2, px1, py1, AP.O); pl(cx - ca, cy - sa, px1 - ca, py1 - sa, AP.LF); pl(px1 - nx*ar, py1 - ny*ar*.8, px1 + nx*ar, py1 + ny*ar*.8, AP.O);
-    const corda = ani > .5 ? .2 : 1; pl(px1 - nx*(ar - 1) - ca*corda, py1 - ny*(ar - 1)*.8 - sa*corda, px1 + nx*(ar - 1) - ca*corda, py1 + ny*(ar - 1)*.8 - sa*corda, pesante ? AP.OR : '#e8dcb8');
+    const corda = dF < .12 ? .2 : 1; pl(px1 - nx*(ar - 1) - ca*corda, py1 - ny*(ar - 1)*.8 - sa*corda, px1 + nx*(ar - 1) - ca*corda, py1 + ny*(ar - 1)*.8 - sa*corda, pesante ? AP.OR : '#e8dcb8');
     if (rapida) pl(px1 - nx*2 - ca*2, py1 - ny*1.6 - sa*2, px1 + nx*2 - ca*2, py1 + ny*1.6 - sa*2, '#e8dcb8');
-    if (ani > .6){ r(Math.round(px1 + ca*2), Math.round(py1 + sa*2), 1, 1, '#ffffff'); r(Math.round(px1 + ca*3), Math.round(py1 + sa*3), 1, 1, '#fff4c0'); } /* lampo del tiro */
+    if (dF < .1){ r(Math.round(px1 + ca*2), Math.round(py1 + sa*2), 1, 1, '#ffffff'); r(Math.round(px1 + ca*3), Math.round(py1 + sa*3), 1, 1, '#fff4c0'); } /* lampo del tiro */
     if (rapida && lv >= 3){ r(-8, top - 4, 3, 3, AP.O); r(-7, top - 3, 1, 1, AP.LT); } /* cassetta delle frecce */
     if (lv >= 4) ban(rx - 1, top - 17);
   } else if (t === 'piazza'){ /* BRACIERE: la grande conca di ferro col fuoco e le castagne */
@@ -4957,7 +4957,7 @@ function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math
     pl(bx + 2, by, bx, by + 2, AP.FE); pl(bx + bw - 3, by, bx + bw - 1, by + 2, '#46465a'); r(0, by, 1, 3, AP.FE); /* treppiede sottile di ferro */
     const bb = bw + (gr ? 2 : 0), bx2 = -Math.floor(bb/2); r(bx2 - 1, by - 4, bb + 2, 4, AP.O); r(bx2, by - 4, bb, 3, AP.FE); r(bx2, by - 4, bb, 1, AP.FE2); r(bx2 + 1, by - 2, bb - 2, 1, '#46465a'); r(bx2 + 1, by - 1, bb - 2, 1, AP.O);
     for (let k = 0; k < bb - 2; k++) r(bx2 + 1 + k, by - 5, 1, 1, (k + Math.round(T*7)) % 3 ? '#a03018' : '#f06030'); /* braci che pulsano */
-    const fla = ani ? 1 + ani*.8 : 1, f1 = rid ? 0 : Math.sin(T*13 + seme), f2 = rid ? 0 : Math.sin(T*17 + 1); const c1 = rov ? '#f0f0ff' : AP.OR, c2 = rov ? '#88b8ff' : '#f08838', c3 = rov ? '#3a6ad8' : '#e04820';
+    const fla = 1 + .8*Math.max(0, 1 - dF/.5), f1 = rid ? 0 : Math.sin(T*13 + seme), f2 = rid ? 0 : Math.sin(T*17 + 1); const c1 = rov ? '#f0f0ff' : AP.OR, c2 = rov ? '#88b8ff' : '#f08838', c3 = rov ? '#3a6ad8' : '#e04820';
     const fh = Math.round((5 + f1)*fla), fw = bb - 3; for (let y = 0; y < fh; y++){ const w = Math.max(1, Math.round(fw*(1 - y/(fh + 1)))), ox = Math.round(Math.sin(T*9 + y*.8)*(y > 2 ? 1 : 0)); r(-Math.floor(w/2) + ox, by - 6 - y, w, 1, y < fh*.35 ? c3 : y < fh*.7 ? c2 : c1); }
     r(Math.round(f2*2), by - 6 - fh - 1, 1, 1, '#fff4c0'); for (const [kx, kc] of [[-2, '#6a3818'], [1, '#7a4420'], [3, '#5a2c10']]) r(kx, by - 6, 2, 1, kc); /* castagne nel fuoco */
     if (!rid){ for (let k = 0; k < 3; k++){ const q = ((T*.9 + k/3 + seme*.1) % 1), sx = Math.round(Math.sin(k*2.1 + T)*3), sy = by - 7 - fh - Math.round(q*8); b.globalAlpha = 1 - q; r(sx, sy, 1, 1, k % 2 ? '#ffd03a' : '#ff8a3a'); b.globalAlpha = 1; } } /* scintille che salgono */
@@ -4966,7 +4966,7 @@ function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math
     const vola = !(L.cd < STAT.nido.cad[lv-1]*.6); /* quando il falco è in caccia il trespolo resta vuoto */
     r(3, top - 13, 2, 13, AP.O); r(3, top - 13, 1, 13, AP.LF); r(1, top - 13, 6, 2, AP.O); r(2, top - 13, 4, 1, AP.LT); if (lv >= 2){ r(1, top - 4, 6, 1, AP.LS); } if (lv >= 3){ r(0, top - 15, 8, 1, AP.O); r(1, top - 16, 6, 1, sch(C, 1.1)); } /* tettuccio verde */
     omino(-3, top, {flip:false, bob, col:C, cap:'#5a3a1e'}); r(0, top - 8 + bob, 2, 1, AP.O); r(1, top - 9 + bob, 1, 1, '#c8a060'); /* il braccio col guanto */
-    if (!vola){ const ali = ani > .2 && !rid ? Math.round(Math.sin(T*30)) : 0; spr(SPR.falco, 4, top - 13 + ali, fl, 1); if (sp === 1 && lv >= 2) spr(SPR.falco, 0, top - 9 + bob, !fl, 1); }
+    if (!vola){ const ali = dF < .45 && !rid ? Math.round(Math.sin(dF*28)) : 0; spr(SPR.falco, 4, top - 13 + ali, fl, 1); if (sp === 1 && lv >= 2) spr(SPR.falco, 0, top - 9 + bob, !fl, 1); }
     else { r(4, top - 15, 1, 1, '#c8a060'); }
     if (lv >= 4) ban(-rx, top - 17);
   } else if (t === 'milizia'){ /* SOLDATI: la tenda a strisce e la guardia con la lancia */
@@ -4978,9 +4978,9 @@ function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math
     if (lv >= 4) ban(-rx, top - 17);
   } else if (t === 'campanile'){ /* CAMPANA: la campana d'oro nel castello di legno, oscilla quando suona */
     const alto = lv >= 3 ? 15 : 12, ps = lv >= 3 ? AP.PF : AP.LF; for (const lx of [-6, 5]){ r(lx, top - alto, 2, alto, AP.O); r(lx, top - alto, 1, alto, ps); } r(-7, top - alto - 2, 15, 3, AP.O); r(-6, top - alto - 2, 13, 1, lv >= 3 ? AP.TT : AP.LT); if (lv >= 3){ for (let i = 0; i < 3; i++) r(-5 + i, top - alto - 3 - i, 11 - 2*i, 1, i % 2 ? AP.TF : AP.TT); }
-    const osc = ani && !rid ? Math.sin(T*22)*ani : 0, cx = Math.round(osc*2), big = sp === 0 && lv >= 2 ? 1 : 0, cy = top - alto + 1;
+    const osc = dF < 2.2 && !rid ? Math.sin(dF*13)*Math.exp(-dF*2.2) : 0, cx = Math.round(osc*2), big = sp === 0 && lv >= 2 ? 1 : 0, cy = top - alto + 1;
     r(cx - 3 - big, cy + 1, 7 + big*2, 6 + big, AP.O); r(cx - 2 - big, cy + 1, 5 + big*2, 5 + big, AP.OR); r(cx - 2 - big, cy + 1, 1, 4, '#fff0a0'); r(cx - 3 - big, cy + 6 + big, 7 + big*2, 1, '#c89a28'); r(cx, cy, 1, 1, AP.O); r(cx, cy + 7 + big, 1, 1, AP.O);
-    if (ani > .1 && !rid){ b.globalAlpha = ani; for (const s of [-1, 1]) for (let k = 0; k < 2; k++){ const d = 6 + k*3 + Math.round((1 - ani)*4); r(cx + s*d, cy + 2, 1, 3, k ? '#fff4c0' : AP.OR); r(cx + s*(d - 1), cy + 1, 1, 1, '#fff4c0'); r(cx + s*(d - 1), cy + 5, 1, 1, '#fff4c0'); } b.globalAlpha = 1; } /* le onde del rintocco */
+    if (dF < .9 && !rid){ const q = dF/.9; b.globalAlpha = 1 - q; for (const s of [-1, 1]) for (let k = 0; k < 2; k++){ const d = 6 + k*3 + Math.round(q*6); r(cx + s*d, cy + 2, 1, 3, k ? '#fff4c0' : AP.OR); r(cx + s*(d - 1), cy + 1, 1, 1, '#fff4c0'); r(cx + s*(d - 1), cy + 5, 1, 1, '#fff4c0'); } b.globalAlpha = 1; } /* le onde del rintocco */
     if (sp === 1 && lv >= 2){ r(cx - 6, cy + 3, 2, 2, AP.O); r(cx - 5, cy + 3, 1, 1, AP.OR); r(cx + 5, cy + 3, 2, 2, AP.O); r(cx + 5, cy + 3, 1, 1, AP.OR); } /* campanelle a festa */
     if (lv >= 4) ban(rx, top - 19);
   } else if (t === 'logge'){ /* CASTAGNETO: il castagno coi ricci, regala castagne */
@@ -4996,7 +4996,7 @@ function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math
     if (!rid && lv >= 2){ const q = (T*.5 + seme*.3) % 1; if (q < .35){ const X = 3 + (seme % 3), Y = cy + 3 + Math.round((q/.35)**2*(-cy - 4)); r(X, Y, 2, 2, AP.O); r(X, Y, 1, 1, '#7a4420'); } } /* ogni tanto cade una castagna */
     if (lv >= 4) ban(-cw - 3, -th - 6);
   } else if (t === 'fucina'){ /* FUCINA: il fabbro col martello sull'incudine, scintille a ogni colpo */
-    const ritmo = rid ? 0 : (T*1.4 + seme*.1) % 1, giu = ritmo > .55 && ritmo < .7 || ani > .6, scint = ritmo > .58 && ritmo < .8;
+    const ritmo = rid ? 0 : (T*1.4 + seme*.1) % 1, giu = ritmo > .55 && ritmo < .7 || dF < .15, scint = ritmo > .58 && ritmo < .8;
     if (lv >= 2){ r(-8, top - 9, 6, 9, AP.O); r(-7, top - 8, 4, 8, lv >= 3 ? AP.PF : AP.PS); r(-6, top - 4, 2, 3, AP.O); r(-6, top - 3, 2, 2, Math.sin(T*12) > 0 ? AP.OR : '#f08838'); r(-7, top - 14, 3, 6, AP.O); r(-6, top - 14, 1, 6, AP.PS); if (!rid){ for (let k = 0; k < 2; k++){ const q = (T*.6 + k*.5) % 1; b.globalAlpha = .7*(1 - q); r(-6 + Math.round(Math.sin(T + k*3)*q*2), top - 16 - Math.round(q*7), 2, 1, '#d8d8e0'); b.globalAlpha = 1; } } } /* forgia col camino che fuma */
     r(1, top - 4, 8, 2, AP.O); r(2, top - 4, 6, 1, AP.FE2); r(4, top - 2, 2, 1, AP.O); r(2, top - 1, 6, 1, AP.O); r(3, top - 1, 4, 1, AP.FE); /* incudine */
     omino(2, top - 1, {flip:true, bob:0, col:'#7a4a2a', cap:C}); r(0, top - 10, 3, 1, '#5a3a1e'); /* il grembiule */
@@ -5005,10 +5005,10 @@ function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math
     if (sp === 0 && lv >= 2){ b.globalAlpha = .35; r(-9, top - 2, 2, 1, '#f8a838'); b.globalAlpha = 1; }
     if (lv >= 4) ban(rx - 1, top - 17);
   } else if (t === 'mangano'){ /* MANGANO: la catapulta della Rocca, il braccio scatta */
-    const su = ani > .4, cs = Math.cos(L.aimA ?? -.4) < 0 ? -1 : 1;
+    const cs = Math.cos(L.aimA ?? -.4) < 0 ? -1 : 1, su = dF < .22; /* il braccio scatta in avanti e poi torna giù piano */
     for (const wx of [-6, 5]){ r(wx - 1, top - 3, 4, 4, AP.O); r(wx, top - 2, 2, 2, AP.LF); r(wx, top - 2, 1, 1, AP.LT); }
     r(-5, top - 3, 11, 2, AP.O); r(-4, top - 3, 9, 1, AP.LT); r(-4, top - 11, 2, 9, AP.O); r(-4, top - 11, 1, 9, AP.LF); r(3, top - 11, 2, 9, AP.O); r(3, top - 11, 1, 9, AP.LF); r(-4, top - 12, 9, 1, AP.O); r(-3, top - 12, 7, 1, sch(C, 1)); /* traversa del colore del mangano */
-    const ang = su ? cs*-.15 : cs*-.85, len = sp === 0 && lv >= 2 ? 13 : 11, ex = Math.round(Math.sin(ang)*-len), ey = Math.round(-Math.cos(ang)*len); pl(0, top - 11, ex, top - 11 + ey, AP.O); pl(1, top - 11, ex + 1, top - 11 + ey, AP.LF);
+    const ang = cs*(dF < .12 ? -.85 + .7*(dF/.12) : dF < .3 ? -.15 : dF < 1 ? -.15 - .7*(1 - (1 - (dF - .3)/.7)**2) : -.85), len = sp === 0 && lv >= 2 ? 13 : 11, ex = Math.round(Math.sin(ang)*-len), ey = Math.round(-Math.cos(ang)*len); pl(0, top - 11, ex, top - 11 + ey, AP.O); pl(1, top - 11, ex + 1, top - 11 + ey, AP.LF);
     const mz = sp === 0 && lv >= 2 ? 2 : 1; if (!su){ r(ex - 2 - mz, top - 11 + ey - 2 - mz, 4 + mz, 3 + mz, AP.O); r(ex - 1 - mz, top - 11 + ey - 2 - mz, 2 + mz, 2 + mz, '#8c8478'); } else { r(ex - 2, top - 11 + ey - 1, 4, 2, AP.O); }
     r(-2, top - 10, 4, 4, AP.O); r(-1, top - 9, 2, 2, AP.FE); /* contrappeso */
     if (lv >= 4) ban(-rx, top - 17);
@@ -5628,7 +5628,7 @@ const NEGOZIO = [
   {tipo:'eroe', nome:'Eroe', costo:110, fa:'Il tuo personaggio del profilo scende in campo: tira frecce, sale di livello da solo combattendo e dal livello 3 lancia il Grido della Rocca, che stordisce tutti i vicini. Uno solo per partita.'},
 ];
 function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const d = distSeg(e, n, v[i][0], v[i][1], v[i+1][0], v[i+1][1]); if (d < dv){ dv = d; const [a,b] = v[i], [c,d2] = v[i+1], L2 = (c-a)**2 + (d2-b)**2 || 1, t = Math.max(0, Math.min(1, ((e-a)*(c-a) + (n-b)*(d2-b))/L2)); re = a + t*(c-a); rn = b + t*(d2-b); } }
-  if (dv < 5) return 'Sulla strada non si può costruire'; if (dv > 28) return 'Troppo lontano dalla strada'; /* prima 14: ora si costruisce quasi dove vuoi, come in Bloons */
+  if (dv < 7) return 'Sulla strada non si può costruire'; /* la base rotonda è larga 7 metri: così non copre mai la strada */ if (dv > 28) return 'Troppo lontano dalla strada'; /* prima 14: ora si costruisce quasi dove vuoi, come in Bloons */
   if (S.luoghi.some(L => (L.lvl || L.libero) && Math.hypot(L.e - e, (L.n - n)*.8) < 16)) return 'Troppo vicino a un’altra difesa';
   if (e < EMIN + 6 || e > EMAX - 6 || n < NMIN + 6 || n > NMAX - 6) return 'Fuori dalla mappa';
   if (VIE.some(v => Math.hypot(v[0][0] - e, v[0][1] - n) < 60)) return 'Troppo vicino all’arrivo dei nemici';
