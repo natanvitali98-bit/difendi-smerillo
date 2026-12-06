@@ -3418,18 +3418,19 @@ LUOGHI.forEach(L => { if (!L.storia) Object.assign(L, {storia:NIDO0.storia, fa:N
 
 const STAT = {
   porta:    {range:[13,14,15], slow:[.5,.6,.7], dps:[10,18,30], h:11},
-  logge:    {bonus:[25,40,60], h:10},
-  vedetta:  {range:[30,34,38], cad:[1.5,1.25,1.0], danno:[20,36,62], h:4},
-  campanile:{range:[22,25,28], cad:[6,5,4], stun:[.9,1.2,1.5], danno:[3,5,8], h:22},
-  piazza:   {range:[24,27,30], cad:[1.8,1.6,1.4], danno:[14,26,44], splash:[12,14,16], h:2},
+  logge:    {bonus:[25,40,60,85,120], h:10},
+  vedetta:  {range:[30,34,38,41,45], cad:[1.5,1.25,1.0,.85,.7], danno:[20,36,62,95,140], h:4},
+  campanile:{range:[22,25,28,30,33], cad:[6,5,4,3.5,3], stun:[.9,1.2,1.5,1.8,2.2], danno:[3,5,8,12,18], h:22},
+  piazza:   {range:[24,27,30,32,35], cad:[1.8,1.6,1.4,1.25,1.1], danno:[14,26,44,66,95], splash:[12,14,16,18,21], h:2},
   comune:   {cad:[14,10,7], h:11},
-  nido:     {range:[26,29,32], cad:[.75,.62,.5], danno:[7,12,20], h:0},
-  milizia:  {range:[24,27,30], quanti:[2,3,3], hp:[70,100,140], danno:[7,11,16], cad:.8, h:6},
+  nido:     {range:[26,29,32,34,37], cad:[.75,.62,.5,.42,.35], danno:[7,12,20,30,44], h:0},
+  milizia:  {range:[24,27,30,32,35], quanti:[2,3,3,4,4], hp:[70,100,140,190,260], danno:[7,11,16,23,32], cad:.8, h:6},
   eroe:     {range:[32,34,36,39,43], cad:[.9,.8,.7,.6,.5], danno:[14,18,24,31,42], h:12}, /* l'eroe sale da solo fino al livello 5 */
 };
 const ERO_XP = [0, 10, 25, 45, 70]; /* nemici caduti vicino all'eroe per arrivare ai livelli 2, 3, 4, 5 */
 const ERO_GRIDO = [0, 0, 0, 14, 12, 10]; /* dal livello 3: il Grido della Rocca, ogni tot secondi */
-const costoLivello = L => L.lvl === 0 ? L.costo : Math.round(L.costo * (L.lvl === 1 ? 1 : 1.6));
+const costoLivello = L => L.lvl === 0 ? L.costo : Math.round(L.costo * [1, 1, 1.6, 2.4, 3.5][L.lvl]);
+const maxLv = L => L.libero && L.tipo !== 'eroe' ? 5 : 3; /* le difese che costruisci arrivano al livello 5, come in Bloons; le strutture fisse del paese restano a 3 */
 // al primo potenziamento (livello 2) ogni difesa sceglie una delle due strade; il livello 3 la rinforza
 const SPEC = {
   vedetta:  [{n:'Balestra pesante', d:'Tira più piano ma fa molto più male. Passa le armature dei cinghiali.', danno:2.4, cad:1.7, perfora:true},
@@ -4945,6 +4946,8 @@ function disegnaLuogo(L, T){
     for (let k = -4; k <= 4; k++){ const w = Math.round(r*Math.sqrt(1 - (k/4.6)**2)); b.fillStyle = 'rgba(20,20,40,.35)'; b.fillRect(X - w + 1, Y + k + 2, w*2, 1); }
     for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = k === -4 || k === 3 ? '#5e5440' : k < 0 ? '#c4b490' : '#a89a78'; b.fillRect(X - w, Y + k, w*2, 1); b.fillStyle = '#5e5440'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); }
     for (let k = 0; k < 6; k++){ const a = k*1.05 + L.e, sx = X + Math.round(Math.cos(a)*(r-4)), sy = Y + Math.round(Math.sin(a)*2.2); b.fillStyle = '#8a7e64'; b.fillRect(sx, sy, 2, 1); }
+    if (L.lvl >= 4 && L.tipo !== 'eroe'){ const oro = L.lvl >= 5; for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = oro ? '#f8d048' : '#dfe3ee'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); if (k === -4 || k === 3) b.fillRect(X - w, Y + k, w*2, 1); } /* livello 4: bordo d'argento; livello 5: bordo d'oro e scintille */
+      if (oro && !riduci && Math.random() < .25){ b.fillStyle = Math.random() < .5 ? '#fff4c0' : '#f8d048'; b.fillRect(X + Math.round((Math.random() - .5)*r*1.6), Y - 6 - Math.round(Math.random()*30), 1, 1); } }
     const rin = L.anim > .6 ? 1 + (L.anim - .6)*.25 : 1, sq = L.anim > .6 ? 1 - (L.anim - .6)*.18 : 1; /* quando spara: piccolo rinculo (si allarga e si abbassa un attimo) */ b.save(); b.translate(X, Y); b.scale(1.7*rin, 1.7*sq); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
   else if (L.lvl) disegnaStruttura(L, x, y, T);
   // indicatore
@@ -5165,7 +5168,7 @@ function iconaTorre(t, h){ // h = altezza in px
   const d = document.createElement('span'); d.className = 'ico-torre'; d.innerHTML = TB.ico(ICO_TORRE[t] || 'freccia', 1); const im = d.firstChild; if (im){ const r = im.width/im.height; im.style.height = h + 'px'; im.style.width = Math.round(h*r) + 'px'; im.removeAttribute('width'); im.removeAttribute('height'); } return d; }
 const sprIcon = id => { const img = SPR[id], c = document.createElement('canvas'); c.className = 'ic'; c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0); return c; };
 function bottone(testo, fn, dis, alt){ const bt = document.createElement('button'); bt.className = 'act' + (alt ? ' alt' : ''); if (typeof testo === 'string') bt.textContent = testo; else bt.append(...testo); bt.disabled = !!dis; bt.onclick = fn; return bt; }
-function compra(L){ const c = costoLivello(L); if (L.tipo === 'eroe' && L.lvl) return; /* l'eroe sale da solo */ if (L.lvl >= 3 || S.castagne < c) return;
+function compra(L){ const c = costoLivello(L); if (L.tipo === 'eroe' && L.lvl) return; /* l'eroe sale da solo */ if (L.lvl >= maxLv(L) || S.castagne < c) return;
   if (L.lvl === 1){ scegliSpec(L); return; } /* la strada si sceglie già al primo potenziamento (come in Bloons), poi il livello 3 la rinforza */
   S.castagne -= c; try { rtSpesa(c); } catch(e){} L.speso += c; L.lvl++; if (L.lvl >= 2) S.potenziato = true; S.maxDif = Math.max(S.maxDif || 0, S.luoghi.filter(q => q.lvl).length); L.cd = 0; L.anim = 1; costruisci(L); ui(); aggiornaHud(); }
 function costruisci(L){ if (L.tipo === 'milizia') aggiornaMilizia(L); L.costr = 1; try { SUONI.suona('costruisci'); } catch(e){}  scoppio(L.e, L.n, L.z + 1, 16, ['#c8b48a','#a89670','#e8dcc0'], 14, .8, 8); }
@@ -5229,14 +5232,15 @@ function ui(){
     acts.append(bottone('Annulla', () => { S.modo = null; costruisciTorri(); ui(); }, false, true)); return; }
   if (S.sel !== null){
     const L = S.luoghi[S.sel], sp = specDi(L);
-    const liv = L.lvl ? 'Livello ' + L.lvl + ' di 3' + (sp.n ? ' · ' + sp.n : '') : 'Non ancora difeso';
+    const liv = L.lvl ? 'Livello ' + L.lvl + ' di ' + (L.tipo === 'eroe' ? 5 : maxLv(L)) + (sp.n ? ' · ' + sp.n : '') : 'Non ancora difeso';
     txt.innerHTML = `<span><span class="nm">${L.nome}</span><span class="lv">${liv}</span><br>${L.fa}${sp.d ? ' <b>' + sp.d + '</b>' : ''}</span>`;
     const c = costoLivello(L);
-    if (L.lvl && L.lvl < 2){ const st = STAT[L.tipo], a = L.lvl - 1, b2 = L.lvl, NOMI = {danno:'Danno', range:'Raggio', splash:'Esplosione', stun:'Stordisce (s)', dps:'Danno', quanti:'Soldati', bonus:'Castagne'};
+    if (L.lvl && L.lvl !== 1 && L.lvl < maxLv(L) && L.tipo !== 'eroe'){ const st = STAT[L.tipo], a = L.lvl - 1, b2 = L.lvl, NOMI = {danno:'Danno', range:'Raggio', splash:'Esplosione', stun:'Stordisce (s)', dps:'Danno', quanti:'Soldati', bonus:'Castagne'};
       const righe = Object.keys(NOMI).filter(k => Array.isArray(st[k]) && st[k][a] !== st[k][b2]).map(k => `${NOMI[k]} ${st[k][a]} → <b>${st[k][b2]}</b>`); if (Array.isArray(st.cad) && st.cad[a] !== st.cad[b2]) righe.push(`Più veloce`);
       if (righe.length) txt.insertAdjacentHTML('beforeend', `<span class="up">Livello ${b2+1}: ${righe.join(' · ')}</span>`); }
     if (L.lvl === 1) txt.insertAdjacentHTML('beforeend', `<span class="up">Livello 2: scegli la sua strada</span>`);
-    if (L.lvl >= 3) acts.append(bottone('Al massimo', null, true));
+    if (L.tipo === 'eroe' && L.lvl) acts.append(bottone(L.lvl >= 5 ? 'Al massimo' : `Sale da solo · ${L.xp}/${ERO_XP[L.lvl]}`, null, true));
+    else if (L.lvl >= maxLv(L)) acts.append(bottone('Al massimo', null, true));
     else acts.append(bottone([document.createTextNode(L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia'), nutIcon(), document.createTextNode(c)], () => compra(L), S.castagne < c));
     if (L.lvl && ['vedetta','nido','piazza'].includes(L.tipo)){
       const m = MIRE.find(q => q[0] === L.mira) || MIRE[0];
@@ -5514,7 +5518,7 @@ function pallinoVicino(sx, sy){ POSTI = POSTI || calcolaPosti(); let best = null
 function vendiLuogo(L, i){ const r = Math.round(L.speso * .6); S.castagne += r; L.lvl = 0; L.spec = null; L.speso = 0; L.mira = 'primo'; if (L.tipo === 'milizia') aggiornaMilizia(L); if (L.libero){ S.luoghi.splice(i, 1); S.sel = null; costruisciTorri(); POSTI = calcolaPosti(); } ui(); aggiornaHud(); }
 function anelloTorre(i){ const L = S.luoghi[i]; if (!L) return; const [x, y] = P(L.e, L.n, L.z), sx = ox + x*scale, sy = oy + y*scale - 20, c = costoLivello(L), voci = [];
   if (L.tipo === 'eroe' && L.lvl) voci.push({html: vocePiccola(null, L.lvl >= 5 ? 'Livello 5 · al massimo' : `Livello ${L.lvl} · ${L.xp}/${ERO_XP[L.lvl]}`, null), off:true, perche:'Sale da solo: lascialo combattere'});
-  else if (L.lvl >= 3) voci.push({html: vocePiccola(null, 'Al massimo', null), off:true, perche:'È già al massimo'});
+  else if (L.lvl >= maxLv(L)) voci.push({html: vocePiccola(null, 'Al massimo', null), off:true, perche:'È già al massimo'});
   else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia', c), off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
   if (L.lvl && ['vedetta','nido','piazza','eroe'].includes(L.tipo)){ const m = MIRE.find(q => q[0] === L.mira) || MIRE[0]; voci.push({html: vocePiccola(null, 'Mira: ' + m[1], null), f: () => { const k = MIRE.findIndex(q => q[0] === L.mira); L.mira = MIRE[(k+1) % (L.tipo === 'piazza' ? 2 : 3)][0]; anelloTorre(i); ui(); }}); }
   if (L.lvl && L.tipo === 'milizia') voci.push({html: vocePiccola(null, 'Sposta soldati', null), f: () => { chiudiAnello(); S.modo = {tipo:'raduno', L}; ui(); }});
@@ -5539,9 +5543,9 @@ function costruisciTorri(){ const box = $('#torri'); box.innerHTML = '';
     bt.append(ic, nm, cl); bt.onclick = () => { S.sel = i; vaiA(L); ui(); aggiornaHud(); }; box.append(bt); });
   aggiornaTorri(); }
 function aggiornaTorri(){ if (!S) return; { const sd = $('#ngSoldi'); if (sd && NEG){ const v = String(Math.floor(S.castagne)); if (sd.dataset.v !== v){ sd.dataset.v = v; sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + v)); } } } document.querySelectorAll('#torri .chip').forEach(bt => { if (bt.dataset.shop){ const off = NEGOZIO.find(x => x.tipo === bt.dataset.shop); bt.classList.toggle('can', S.castagne >= off.costo && !(off.tipo === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl))); return; } const L = S.luoghi[+bt.dataset.i]; if (!L) return; const cl = bt.querySelector('.cl');
-  const testo = L.lvl >= 3 ? '★★★' : L.lvl ? '★'.repeat(L.lvl) + ' · ' + costoLivello(L) : String(L.costo);
-  if (cl.dataset.t !== testo){ cl.dataset.t = testo; cl.innerHTML = ''; if (L.lvl < 3) cl.append(nutIcon()); cl.append(document.createTextNode(L.lvl >= 3 ? '★★★' : L.lvl ? costoLivello(L) + ' ' + '★'.repeat(L.lvl) : L.costo)); }
-  if (bt.dataset.shop) return; bt.classList.toggle('on', !!L.lvl); bt.classList.toggle('can', L.lvl < 3 && S.castagne >= costoLivello(L)); bt.classList.toggle('sel', S.sel === +bt.dataset.i); bt.classList.toggle('blk', L.bloccato > 0); }); }
+  const mx = maxLv(L), testo = L.lvl >= mx ? '★'.repeat(mx) : L.lvl ? '★'.repeat(L.lvl) + ' · ' + costoLivello(L) : String(L.costo);
+  if (cl.dataset.t !== testo){ cl.dataset.t = testo; cl.innerHTML = ''; if (L.lvl < mx) cl.append(nutIcon()); cl.append(document.createTextNode(L.lvl >= mx ? '★'.repeat(mx) : L.lvl ? costoLivello(L) + ' ' + '★'.repeat(L.lvl) : L.costo)); }
+  if (bt.dataset.shop) return; bt.classList.toggle('on', !!L.lvl); bt.classList.toggle('can', L.lvl < maxLv(L) && S.castagne >= costoLivello(L)); bt.classList.toggle('sel', S.sel === +bt.dataset.i); bt.classList.toggle('blk', L.bloccato > 0); }); }
 function vaiA(L){ const [x,y] = P(L.e, L.n, L.z); if (scale < 1.6){ scale = 1.6; limita(); } S.camT = {x, y}; }
 
 // ===== SCHERMATA INIZIALE: una pagina tutta sua, con il paese che si muove sullo sfondo =====
