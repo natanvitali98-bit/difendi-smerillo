@@ -1487,6 +1487,33 @@ body.rt-kr.rt-oriz #app #bGo{right:calc(10px + env(safe-area-inset-right));botto
 body.rt-kr.rt-oriz #app #bVel{right:calc(10px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));min-width:60px;min-height:48px}
 body.rt-kr #app #bVel{display:none!important}
 #bGo.vel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05}
+#pannello{position:fixed;z-index:9;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom));max-height:calc(100vh - 220px);overflow-y:auto;background:linear-gradient(180deg,rgba(44,50,104,.96),rgba(20,22,54,.97));border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);border-radius:20px;color:#fff;padding:10px 12px 12px;font-size:13px;animation:ppSu .22s cubic-bezier(.2,1.2,.4,1)}
+@keyframes ppSu{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+body.rt-oriz #pannello{left:auto;width:270px;right:calc(62px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom));max-height:none;padding:8px 10px 10px} body.rt-oriz #pannello .pp-stat{grid-template-columns:1fr} body.rt-oriz #pannello .pp-strada{min-height:0} /* in orizzontale: a destra, accanto a pausa e mappa */
+body.rt-kr.pann-on #negozio:not([hidden]),body.pann-on #negozio{display:none!important}
+#pannello .pp-testa{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#pannello .pp-ic{width:48px;height:48px;border-radius:14px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),rgba(255,255,255,.05));display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#pannello .pp-ic canvas{height:40px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+#pannello .pp-testa > div{flex:1;min-width:0} #pannello .pp-testa b{font-family:var(--f-big);font-weight:400;font-size:18px;color:#ffd03a}
+#pannello .pp-pips{display:flex;align-items:center;gap:4px;margin-top:3px} #pannello .pp-pips i{width:18px;height:7px;border-radius:4px;background:rgba(255,255,255,.18)} #pannello .pp-pips i.on{background:linear-gradient(180deg,#ffe27a,#f0b020);box-shadow:0 0 6px rgba(255,208,58,.6)} #pannello .pp-pips small{margin-left:6px;opacity:.75;font-size:11px}
+#pannello .pp-x{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:14px;flex-shrink:0}
+#pannello .pp-stat{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;background:rgba(0,0,0,.22);border-radius:12px;padding:6px 9px;margin-bottom:8px}
+#pannello .pp-r{display:flex;align-items:baseline;gap:4px;font-size:12px;white-space:nowrap} #pannello .pp-r span{opacity:.75;flex:1;overflow:hidden;text-overflow:ellipsis} #pannello .pp-r b{font-family:var(--f-big);font-weight:400;font-size:14px} #pannello .pp-r i{font-style:normal;color:#7dff9a;font-weight:700;font-size:12px}
+#pannello .pp-strade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pannello .pp-strada{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:9px;border-radius:14px;background:linear-gradient(180deg,rgba(107,227,111,.25),rgba(33,163,58,.15));border:1px solid rgba(125,255,154,.5);color:#fff;min-height:110px}
+#pannello .pp-strada b{font-family:var(--f-big);font-weight:400;font-size:14px;line-height:1.1} #pannello .pp-strada span{font-size:11.5px;line-height:1.25;opacity:.88;flex:1}
+#pannello .pp-strada em,#pannello .pp-su em{font-style:normal;font-family:var(--f-big);font-weight:400;color:#ffd03a;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 9px;display:inline-flex;align-items:center;gap:3px;font-size:15px}
+#pannello [data-off]{filter:grayscale(.85);opacity:.6}
+#pannello .pp-su{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-radius:16px;background:linear-gradient(180deg,#6be36f,#21a33a);border:2px solid rgba(255,255,255,.4);box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 -4px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.4);color:#fff;font-family:var(--f-big);font-size:16px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+#pannello .pp-su:active,#pannello .pp-strada:active{transform:translateY(2px)}
+#pannello .pp-via{display:flex;gap:8px;align-items:center;margin-bottom:7px;font-size:12px} #pannello .pp-via b{background:rgba(255,208,58,.2);border:1px solid #ffd03a;border-radius:999px;padding:2px 9px;color:#ffd03a;font-weight:700} #pannello .pp-via s{opacity:.45}
+#pannello .pp-nota{font-size:11.5px;opacity:.8;margin-top:5px;text-align:center}
+#pannello .pp-max{text-align:center;font-family:var(--f-big);font-size:17px;color:#ffd03a;padding:8px 0} #pannello .pp-max small{display:block;font-family:var(--f-body);font-size:11.5px;color:#fff;opacity:.75;margin-top:3px}
+#pannello .pp-mira{display:flex;align-items:center;gap:5px;margin-top:9px} #pannello .pp-mira span{font-size:12px;opacity:.75;margin-right:2px} #pannello .pp-mira button{flex:1;padding:6px 4px;border-radius:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:700} #pannello .pp-mira button.on{background:#ffd03a;color:#141433;border-color:#ffd03a}
+#pannello .pp-giu{display:flex;gap:8px;margin-top:9px} #pannello .pp-giu button{flex:1;padding:8px;border-radius:12px;font-weight:700;font-size:13px;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:3px} #pannello .pp-vendi{background:rgba(224,72,72,.25);border:1px solid rgba(255,120,120,.5)} #pannello .pp-sp{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+#pannello .pp-nut{display:inline-block;width:13px;height:13px;background:radial-gradient(circle at 40% 35%,#c08048,#7a4420 70%);border-radius:50% 50% 45% 45%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+body:has(#pausa:not([hidden]),#cards:not([hidden]),#end:not([hidden]),#menu:not([hidden])) #pannello{display:none}
+
 /* ===== GRAFICA NUOVA DELLA DIFESA IN TEMPO REALE: pannelli di vetro scuro, luce dall'alto, ombre morbide (niente bordi neri spessi) ===== */
 body.rt-kr{--vetro:linear-gradient(180deg,rgba(44,50,104,.93),rgba(20,22,54,.93));--vetro-b:1px solid rgba(255,255,255,.16);--vetro-o:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 body.rt-kr #app .hud-l,body.rt-kr #app .hud-st{background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important;border-radius:16px!important;min-height:40px!important;padding:6px 12px!important}
@@ -5670,16 +5697,16 @@ const NEGOZIO = [
   {tipo:'eroe', nome:'Eroe', costo:110, fa:'Il tuo personaggio del profilo scende in campo: tira frecce, sale di livello da solo combattendo e dal livello 3 lancia il Grido della Rocca, che stordisce tutti i vicini. Uno solo per partita.'},
 ];
 /* il riquadro che occupa una difesa sullo schermo (pixel della mappa): largo 2×DIF_W, alto DIF_H sopra la base */
-const DIF_W = 15, DIF_H = 32; let STRADA_PX = null;
+const DIF_W = 15, DIF_H = 32, DIF_HS = 16, DIF_DY = 18; let STRADA_PX = null; /* come le impronte di Bloons: le basi non si toccano mai, la testa del personaggio può passare davanti a quello che sta dietro */
 function stradaNelRiquadro(x0, y0, x1, y1){ if (!STRADA_PX){ STRADA_PX = new Map(); for (const v of VIE) for (let i = 0; i < v.length - 1; i++){ const [a, c] = v[i], [d, f] = v[i + 1], L = Math.hypot(d - a, f - c); for (let t = 0; t <= L; t += 1.5){ const e = a + (d - a)*t/(L || 1), n = c + (f - c)*t/(L || 1), [x, y] = P(e, n, altB(e, n)), k = (x >> 4) + ',' + (y >> 4); if (!STRADA_PX.has(k)) STRADA_PX.set(k, []); STRADA_PX.get(k).push([x, y]); } } }
   for (let gx = x0 >> 4; gx <= x1 >> 4; gx++) for (let gy = y0 >> 4; gy <= y1 >> 4; gy++){ const c = STRADA_PX.get(gx + ',' + gy); if (c) for (const [x, y] of c) if (x > x0 && x < x1 && y > y0 && y < y1) return true; } return false; }
 function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const d = distSeg(e, n, v[i][0], v[i][1], v[i+1][0], v[i+1][1]); if (d < dv){ dv = d; const [a,b] = v[i], [c,d2] = v[i+1], L2 = (c-a)**2 + (d2-b)**2 || 1, t = Math.max(0, Math.min(1, ((e-a)*(c-a) + (n-b)*(d2-b))/L2)); re = a + t*(c-a); rn = b + t*(d2-b); } }
-  if (dv < 4) return 'Sulla strada non si può costruire'; if (dv > 28) return 'Troppo lontano dalla strada';
+  if (dv < 4) return 'Sulla strada non si può costruire'; if (dv > 36) return 'Troppo lontano dalla strada';
   { const [X, Y] = P(e, n, altB(e, n)); /* come in Bloons: la difesa che vedi non deve mai coprire la strada o un'altra difesa */
-    if (stradaNelRiquadro(X - DIF_W - 6, Y - DIF_H - 6, X + DIF_W + 6, Y + 5 + 6)) return 'Coprirebbe la strada';
-    for (const L of S.luoghi){ if (!(L.lvl || L.libero)) continue; const [XL, YL] = P(L.e, L.n, altB(L.e, L.n)); if (Math.abs(XL - X) < DIF_W*2 && Math.abs(YL - Y) < DIF_H + 5) return 'Troppo vicino a un’altra difesa'; } }
+    if (stradaNelRiquadro(X - DIF_W - 4, Y - DIF_HS - 4, X + DIF_W + 4, Y + 5 + 4)) return 'Coprirebbe la strada';
+    for (const L of S.luoghi){ if (!(L.lvl || L.libero)) continue; const [XL, YL] = P(L.e, L.n, altB(L.e, L.n)); if (Math.abs(XL - X) < DIF_W*2 - 4 && Math.abs(YL - Y) < DIF_DY) return 'Troppo vicino a un’altra difesa'; } }
   if (e < EMIN + 6 || e > EMAX - 6 || n < NMIN + 6 || n > NMAX - 6) return 'Fuori dalla mappa';
-  if (VIE.some(v => Math.hypot(v[0][0] - e, v[0][1] - n) < 60)) return 'Troppo vicino all’arrivo dei nemici';
+  if (VIE.some(v => Math.hypot(v[0][0] - e, v[0][1] - n) < 35)) return 'Troppo vicino all’arrivo dei nemici';
   if (Math.abs(altB(e, n) - altB(re, rn)) > 2.5) return 'Qui è troppo ripido';
   // anche dietro il tetto di una casa no: dalla visuale la difesa finirebbe sopra il tetto
   for (const [pol, h] of [...CV().map(c => [c.pts, c.piani*3 + 1]), [CHIESA, 12], [COMUNE, 10], [LOGGE, 7]]){ const fino = h/KY; for (let dn = 1.5; dn <= fino; dn += 1.5) if (dentro(pol, e - dn*KY*SK, n - dn)) return 'Dietro una casa non si vede'; }
@@ -5689,7 +5716,7 @@ function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) f
 let POSTI = null, ORIZ = false, ANELLO = null; const PCK = matchMedia('(pointer:fine) and (hover:hover)').matches; // PCK: col mouse si costruisce con un clic sul pallino
  // ORIZ: telefono in orizzontale nella Difesa in tempo reale (si costruisce col cerchio, come Kingdom Rush)
 window.impostaOriz = (o2, land) => { const prima = ORIZ; document.body.classList.toggle('rt-oriz', !!(o2 && land)); if (o2 === ORIZ) return; ORIZ = o2; document.body.classList.toggle('rt-kr', o2); chiudiAnello(); if (S){ S.modo = null; NEG = false; POSTI = o2 ? calcolaPosti() : null; ui(); } if (prima !== o2) fit(); };
-function chiudiAnello(){ const a = document.getElementById('anello'); if (a) a.remove(); ANELLO = null; document.body.classList.remove('anello-on'); }
+function chiudiAnello(){ const a = document.getElementById('anello'); if (a) a.remove(); if (document.getElementById('pannello')) chiudiPannello(); ANELLO = null; document.body.classList.remove('anello-on'); }
 function apriAnello(sx, sy, voci, centro){ chiudiAnello(); const st = $('#stage'), a = document.createElement('div'); a.id = 'anello';
   const R = 82; a.style.left = sx + 'px'; a.style.top = sy + 'px'; // poi segue sempre il posto sulla mappa (posAnello)
   const c = document.createElement('button'); c.type = 'button'; c.className = 'an-c'; c.innerHTML = centro || '✕'; c.setAttribute('aria-label', 'Chiudi'); c.onclick = e => { e.stopPropagation(); chiudiAnello(); ui(); }; a.append(c);
@@ -5700,7 +5727,7 @@ function apriAnello(sx, sy, voci, centro){ chiudiAnello(); const st = $('#stage'
   a.style.pointerEvents = 'none'; setTimeout(() => { a.style.pointerEvents = ''; }, 380); // il 'click' che segue il tocco non deve premere subito un bottone del cerchio
   st.append(a); document.body.classList.add('anello-on'); }
 // il cerchio resta sempre centrato sul posto, anche quando la mappa si sposta
-function posAnello(){ const a = document.getElementById('anello'); if (!a || !ANELLO) return; if (S) a.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('off', S.castagne < +b.dataset.c)); /* il bottone diventa grigio o colorato appena cambiano le castagne */ const [x, y] = P(ANELLO.e, ANELLO.n, ANELLO.z); a.style.left = Math.round(ox + x*scale) + 'px'; a.style.top = Math.round(oy + y*scale - (ANELLO.dy || 0)) + 'px'; }
+function posAnello(){ try { aggiornaPannello(); } catch(e){} const a = document.getElementById('anello'); if (!a || !ANELLO) return; if (S) a.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('off', S.castagne < +b.dataset.c)); /* il bottone diventa grigio o colorato appena cambiano le castagne */ const [x, y] = P(ANELLO.e, ANELLO.n, ANELLO.z); a.style.left = Math.round(ox + x*scale) + 'px'; a.style.top = Math.round(oy + y*scale - (ANELLO.dy || 0)) + 'px'; }
 // se il posto è vicino ai bordi (o sotto i bottoni), sposto la mappa per farci stare tutto il cerchio
 function layoutAnello(dir, q){ const a = document.getElementById('anello'); if (!a) return; const v = [...a.querySelectorAll('.an-v')], n = v.length;
   if (dir == null){ v.forEach((b, i) => { const ang = -Math.PI/2 + i*2*Math.PI/n; b.style.transform = `translate(${Math.round(Math.cos(ang)*82)}px,${Math.round(Math.sin(ang)*82)}px)`; }); return; }
@@ -5728,7 +5755,48 @@ function anelloCostruisci(e, n, sx, sy){ if (S) S.frana = false; const voci = NE
   apriAnello(sx, sy, voci, '&nbsp;'); ANELLO = {e, n, z:altB(e, n), posto:true}; document.getElementById('anello').classList.add('costr'); centraAnello(); }
 function pallinoVicino(sx, sy){ POSTI = POSTI || calcolaPosti(); let best = null, bd = 1e9; for (const q of POSTI){ const [x, y] = P(q[0], q[1], altB(q[0], q[1])), d = Math.hypot(x - sx, y - sy); if (d < bd){ bd = d; best = q; } } return {q:best, d:bd}; } // distanza in pixel della mappa
 function vendiLuogo(L, i){ const r = Math.round(L.speso * .6); S.castagne += r; L.lvl = 0; L.spec = null; L.speso = 0; L.mira = 'primo'; if (L.tipo === 'milizia') aggiornaMilizia(L); if (L.libero){ S.luoghi.splice(i, 1); S.sel = null; costruisciTorri(); POSTI = calcolaPosti(); } ui(); aggiornaHud(); }
-function anelloTorre(i){ const L = S.luoghi[i]; if (!L) return; const [x, y] = P(L.e, L.n, L.z), sx = ox + x*scale, sy = oy + y*scale - 20, c = costoLivello(L), voci = [];
+
+/* ===== PANNELLO DEI POTENZIAMENTI COME IN BLOONS: tocchi una difesa e vedi tutto in un posto solo ===== */
+function sceltaSpec(L, i){ const costo = costoLivello(L); if (L.lvl !== 1 || S.castagne < costo) return false; S.castagne -= costo; try { rtSpesa(costo); } catch(e){} L.speso += costo; L.lvl = 2; S.potenziato = true; L.spec = i; L.cd = 0; L.anim = 1; costruisci(L); aggiornaHud(); costruisciTorri(); return true; }
+function righeStat(L){ const st = STAT[L.tipo] || {}, i = Math.max(0, L.lvl - 1), j = Math.min(i + 1, 4), sp = specDi(L), su = L.lvl < maxLv(L) && L.lvl >= 1, out = [];
+  const riga = (nome, a, b, meglio) => out.push(`<div class="pp-r"><span>${nome}</span><b>${a}</b>${su && b !== a ? `<i>→ ${b}</i>` : ''}</div>`);
+  if (st.danno) riga('Danno', Math.round(st.danno[i]*(sp.danno || 1)), Math.round(st.danno[j]*(sp.danno || 1)));
+  if (st.cad) { const cd = k => (Array.isArray(st.cad) ? st.cad[k] : st.cad)*(sp.cad || 1); riga('Colpi al minuto', Math.round(60/cd(i)), Math.round(60/cd(j))); }
+  if (st.range) riga('Raggio', st.range[i] + ' m', st.range[j] + ' m');
+  if (st.splash) riga('Esplosione', Math.round(st.splash[i]*(sp.splash || 1)) + ' m', Math.round(st.splash[j]*(sp.splash || 1)) + ' m');
+  if (st.stun) riga('Stordisce', st.stun[i] + ' s', st.stun[j] + ' s');
+  if (st.quanti) riga('Soldati', st.quanti[i], st.quanti[j]);
+  if (st.bonus) riga('Castagne a fine ondata', '+' + st.bonus[i], '+' + st.bonus[j]);
+  if (st.buffD) riga('Rinforzo alle vicine', '+' + Math.round(st.buffD[i]*100) + '%', '+' + Math.round(st.buffD[j]*100) + '%');
+  return out.join(''); }
+function apriPannello(i){ const L = S.luoghi[i]; if (!L) return; chiudiAnello(); S.sel = i; let p = document.getElementById('pannello'); if (!p){ p = document.createElement('div'); p.id = 'pannello'; $('#stage').append(p); }
+  ANELLO = {e:L.e, n:L.n, z:L.z, dy:20, pannello:true}; document.body.classList.add('pann-on'); p.dataset.i = i; disegnaPannello(); try { centraAnello(); } catch(e){} }
+function disegnaPannello(){ const p = document.getElementById('pannello'); if (!p || !S) return; const i = +p.dataset.i, L = S.luoghi[i]; if (!L || !L.lvl){ chiudiPannello(); return; }
+  const mx = maxLv(L), c = costoLivello(L), puo = S.castagne >= c, eroe = L.tipo === 'eroe', sp = SPEC[L.tipo] || [];
+  p.dataset.k = [i, L.lvl, L.spec, Math.floor(S.castagne) >= c, L.mira].join('|');
+  const pips = Array.from({length: mx}, (_, k) => `<i class="${k < L.lvl ? 'on' : ''}"></i>`).join('');
+  let corpo = '';
+  if (eroe) corpo = `<div class="pp-max">${L.lvl >= 5 ? 'Al massimo: livello 5' : `Sale da solo combattendo · ${L.xp || 0}/${ERO_XP[L.lvl]} nemici`}</div>`;
+  else if (L.lvl === 1 && sp.length) corpo = `<div class="pp-strade">${sp.map((q, k) => `<button type="button" class="pp-strada" data-s="${k}" ${puo ? '' : 'data-off="1"'}><b>${q.n}</b><span>${q.d}</span><em>${nutTxt()}${c}</em></button>`).join('')}</div><div class="pp-nota">Livello 2: scegli una delle due strade. L'altra si chiude.</div>`;
+  else if (L.lvl >= mx) corpo = `<div class="pp-max">★ Al massimo ★${mx < 5 ? `<small>Il livello ${mx + 1} si sblocca col livello del profilo</small>` : ''}</div>`;
+  else corpo = `${L.spec !== null && L.spec !== undefined && sp[L.spec] ? `<div class="pp-via"><b>${sp[L.spec].n}</b>${sp[1 - L.spec] ? `<s>${sp[1 - L.spec].n}</s>` : ''}</div>` : ''}<button type="button" class="pp-su" ${puo ? '' : 'data-off="1"'}><span>Potenzia al livello ${L.lvl + 1}</span><em>${nutTxt()}${c}</em></button>${puo ? '' : `<div class="pp-nota">Mancano ${c - Math.floor(S.castagne)} castagne</div>`}`;
+  const mire = ['vedetta','nido','piazza','eroe','mangano'].includes(L.tipo) ? `<div class="pp-mira"><span>Mira</span>${MIRE.slice(0, L.tipo === 'piazza' ? 2 : 3).map(m => `<button type="button" data-m="${m[0]}" class="${L.mira === m[0] ? 'on' : ''}">${m[1].replace('il ', '').replace('chi ', '')}</button>`).join('')}</div>` : '';
+  p.innerHTML = `<div class="pp-testa"><span class="pp-ic"></span><div><b>${L.nome}</b><div class="pp-pips">${pips}<small>Livello ${L.lvl} di ${mx}</small></div></div><button type="button" class="pp-x" aria-label="Chiudi">✕</button></div>
+    <div class="pp-stat">${righeStat(L)}</div>${corpo}${mire}<div class="pp-giu">${L.tipo === 'milizia' ? '<button type="button" class="pp-sp">Sposta soldati</button>' : ''}${eroe ? '' : `<button type="button" class="pp-vendi">Vendi +${nutTxt()}${Math.round(L.speso*.6)}</button>`}</div>`;
+  const ic = p.querySelector('.pp-ic'); try { const cv2 = iconaDifesa(L.tipo); ic.append(cv2); } catch(e){}
+  p.querySelector('.pp-x').onclick = () => { chiudiPannello(); S.sel = null; ui(); };
+  p.querySelectorAll('.pp-strada').forEach(b => b.onclick = () => { if (b.dataset.off){ S.fx.push({k:'txt', e:L.e, n:L.n, z:L.z + 30, t:0, s:'Servono più castagne', col:'#ffd0c0'}); try { SUONI.suona('tocco'); } catch(e){} return; } if (sceltaSpec(L, +b.dataset.s)) disegnaPannello(); });
+  const su = p.querySelector('.pp-su'); if (su) su.onclick = () => { if (su.dataset.off){ S.fx.push({k:'txt', e:L.e, n:L.n, z:L.z + 30, t:0, s:'Servono più castagne', col:'#ffd0c0'}); try { SUONI.suona('tocco'); } catch(e){} return; } compra(L); costruisciTorri(); disegnaPannello(); };
+  p.querySelectorAll('.pp-mira button').forEach(b => b.onclick = () => { L.mira = b.dataset.m; try { SUONI.suona('tocco'); } catch(e){} disegnaPannello(); });
+  const ve = p.querySelector('.pp-vendi'); if (ve) ve.onclick = () => { chiudiPannello(); vendiLuogo(L, i); };
+  const sps = p.querySelector('.pp-sp'); if (sps) sps.onclick = () => { chiudiPannello(); S.modo = {tipo:'raduno', L}; ui(); };
+}
+function nutTxt(){ return '<span class="pp-nut"></span>'; }
+function chiudiPannello(){ const p = document.getElementById('pannello'); if (p) p.remove(); document.body.classList.remove('pann-on'); if (ANELLO && ANELLO.pannello) ANELLO = null; }
+function aggiornaPannello(){ const p = document.getElementById('pannello'); if (!p || !S) return; const i = +p.dataset.i, L = S.luoghi[i]; if (!L) { chiudiPannello(); return; } const k = [i, L.lvl, L.spec, Math.floor(S.castagne) >= costoLivello(L), L.mira].join('|'); if (k !== p.dataset.k) disegnaPannello(); }
+function anelloTorre(i){ if (document.body.classList.contains('rt-kr')){ apriPannello(i); return; } /* sul telefono: il pannello come in Bloons */
+  return anelloTorre0(i); }
+function anelloTorre0(i){ const L = S.luoghi[i]; if (!L) return; const [x, y] = P(L.e, L.n, L.z), sx = ox + x*scale, sy = oy + y*scale - 20, c = costoLivello(L), voci = [];
   if (L.tipo === 'eroe' && L.lvl) voci.push({html: vocePiccola(null, L.lvl >= 5 ? 'Livello 5 · al massimo' : `Livello ${L.lvl} · ${L.xp}/${ERO_XP[L.lvl]}`, null), off:true, perche:'Sale da solo: lascialo combattere'});
   else if (L.lvl >= maxLv(L)) voci.push({html: vocePiccola(null, 'Al massimo', null), off:true, perche:'È già al massimo'});
   else voci.push({html: vocePiccola(null, L.lvl === 0 ? 'Attiva' : L.lvl === 1 ? 'Scegli strada' : 'Potenzia', c), c, off: S.castagne < c, perche:'Servono più castagne', f: () => { compra(L); if ($('#cards').hidden) anelloTorre(i); else chiudiAnello(); }});
@@ -5772,7 +5840,7 @@ function zoneLibere(){ const key = S.luoghi.filter(L => L.lvl || L.libero).map(L
   if (!ZONE || ZONE.key !== key){ const c = document.createElement('canvas'); c.width = buf.width; c.height = buf.height; ZONE = {key, c, g:c.getContext('2d'), i:0, ne:Math.floor((EMAX - EMIN - 12)/3), nn:Math.floor((NMAX - NMIN - 12)/3)}; }
   const t0 = performance.now(), tot = ZONE.ne*ZONE.nn; ZONE.g.fillStyle = '#7cffa6';
   while (ZONE.i < tot && performance.now() - t0 < 5){ const k = ZONE.i++, e = EMIN + 6 + (k % ZONE.ne)*3, n = NMIN + 6 + Math.floor(k/ZONE.ne)*3; let dv = 1e9; for (const v of VIE){ for (let q = 0; q < v.length - 1; q++){ dv = Math.min(dv, distSeg(e, n, v[q][0], v[q][1], v[q+1][0], v[q+1][1])); if (dv < 4) break; } if (dv < 4) break; }
-    if (dv >= 4 && dv <= 28 && !puntoLibero(e, n)){ const [x, y] = P(e, n, altB(e, n)); ZONE.g.beginPath(); ZONE.g.ellipse(x, y, 4.2, 3, 0, 0, 7); ZONE.g.fill(); } } /* pochi millisecondi per fotogramma: il telefono non si blocca */
+    if (dv >= 4 && dv <= 36 && !puntoLibero(e, n)){ const [x, y] = P(e, n, altB(e, n)); ZONE.g.beginPath(); ZONE.g.ellipse(x, y, 4.2, 3, 0, 0, 7); ZONE.g.fill(); } } /* pochi millisecondi per fotogramma: il telefono non si blocca */
   if (ZONE.i >= tot && !ZONE.fin){ const W = ZONE.c.width, H = ZONE.c.height, mk = (col) => { const k = document.createElement('canvas'); k.width = W; k.height = H; const g = k.getContext('2d'); g.drawImage(ZONE.c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, W, H); return k; };
     const f = document.createElement('canvas'); f.width = W; f.height = H; const g = f.getContext('2d'), bianco = mk('#ffffff'), verde = mk('#4cff88');
     g.fillStyle = 'rgba(8,12,32,.42)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(ZONE.c, 0, 0); g.globalCompositeOperation = 'source-over'; /* fuori dalle zone la mappa si scurisce un poco */
