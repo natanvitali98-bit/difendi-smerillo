@@ -5670,23 +5670,30 @@ function luceSale(L, X, Y){ if (!L.popT || riduci) return; const t = (performanc
 /* la difesa che si sta trascinando: mondo dal punto del dito */
 function mondoDa(cx, cy){ const r = cv.getBoundingClientRect(), sx = (cx - r.left - ox)/scale, sy = (cy - r.top - oy)/scale; let z = Z0, e = 0, n = 0; for (let k = 0; k < 8; k++){ n = N0 - ((sy - TOP)/K + z)/KY; e = (sx - E0)/K - z*SK; z = alt(e, n); } return {e, n, z}; }
 let TRAS_NEG = null, TRAS_FINE = 0;
-function ghostDa(t, cx, cy, tocco){ const off = tocco ? 56 : 0, w = mondoDa(cx, cy - off), r = cv.getBoundingClientRect(), dentro = cx > r.left && cx < r.right && cy - off > r.top && cy - off < r.bottom && !sopraNegozio(cx, cy);
+function ghostDa(t, cx, cy, tocco){ const off = tocco ? 44 : 0, w = mondoDa(cx, cy - off), r = cv.getBoundingClientRect(), dentro = cx > r.left && cx < r.right && cy - off > r.top && cy - off < r.bottom && !sopraNegozio(cx, cy);
   const err = !dentro ? 'fuori' : (!sbloccoRT(t) ? 'blocco' : t === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl) ? 'Hai già il tuo eroe in campo' : puntoLibero(w.e, w.n));
   const prima = S.modo && S.modo.ghost; S.modo = {tipo:'costruisci', t, ghost:{e:w.e, n:w.n, z:w.z, err, dentro, tras:true, prima:prima ? prima.err : null}}; if (prima && !!prima.err !== !!err && dentro){ try { SUONI.suona(err ? 'tocco' : 'alza'); } catch(e){} } }
 function sopraNegozio(cx, cy){ const ng = $('#negozio'); if (!ng || ng.hidden) return false; const r = ng.getBoundingClientRect(); return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom; }
-function iniziaTrasNeg(ev, t){ if (!S || S.fine || !sbloccoRT(t)) return; TRAS_NEG = {t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, on:false, tocco: ev.pointerType !== 'mouse'}; }
-addEventListener('pointermove', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id || !S) return; const dx = ev.clientX - T_.x, dy = ev.clientY - T_.y;
-  if (!T_.on){ const d = Math.hypot(dx, dy); if (d < 10) return; const fuori = T_.tocco ? (ORIZ && document.body.classList.contains('rt-oriz') ? (dx < 0 && Math.abs(dx) > Math.abs(dy)) : (dy < 0 && Math.abs(dy) > Math.abs(dx))) : true; if (!fuori){ TRAS_NEG = null; return; }
-    const off = NEGOZIO.find(x => x.tipo === T_.t); if (S.castagne < off.costo){ TRAS_NEG = null; try { toastMenu('Servono ' + off.costo + ' castagne per ' + off.nome + '.'); } catch(e){} return; }
-    T_.on = true; S.sel = null; NEG = false; try { chiudiAnello(); } catch(e){} try { SUONI.suona('alza'); } catch(e){} document.body.classList.add('rt-tras'); }
-  ghostDa(T_.t, ev.clientX, ev.clientY, T_.tocco); }, {passive:true});
-const fineTrasNeg = ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id) return; TRAS_NEG = null; if (!T_.on) return; TRAS_FINE = performance.now(); document.body.classList.remove('rt-tras');
-  const gh = S && S.modo && S.modo.ghost; S.modo = null;
-  if (gh && ev.type === 'pointerup' && gh.dentro && !gh.err){ if (piazzaDifesa(T_.t, gh.e, gh.n)){ S.sel = null; } }
-  else if (gh && gh.dentro && ev.type === 'pointerup'){ scoppio(gh.e, gh.n, gh.z + 8, 12, ['#ff6a5a', '#ffd0c0', '#ffffff'], 12, .4, 10); S.fx.push({k:'txt', e:gh.e, n:gh.n, z:gh.z + 30, t:0, s:gh.err === 'blocco' ? 'Ancora bloccata' : gh.err, col:'#ffd0c0'}); try { SUONI.suona('tocco'); } catch(e){} }
-  costruisciTorri(); ui(); aggiornaHud(); };
-addEventListener('pointerup', fineTrasNeg, true); addEventListener('pointercancel', fineTrasNeg, true);
-function costruisciTorri(){ const box = $('#torri'); box.innerHTML = '';
+function iniziaTrasNeg(ev, t){ if (!S || S.fine || !sbloccoRT(t)) return; TRAS_NEG = {t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, cx:ev.clientX, cy:ev.clientY, on:false, tocco: ev.pointerType !== 'mouse'}; }
+/* il dito muove la difesa: arriva sia dai pointer sia dai touch (Safari a volte interrompe i pointer) */
+function muoviTras(x, y){ const T_ = TRAS_NEG; if (!T_ || !S) return; T_.cx = x; T_.cy = y; const dx = x - T_.x, dy = y - T_.y;
+  if (!T_.on){ const d = Math.hypot(dx, dy); if (d < 8) return; const lato = document.body.classList.contains('rt-oriz'), fuori = !T_.tocco || (lato ? (dx < 0 && -dx > Math.abs(dy)*.6) : (dy < 0 && -dy > Math.abs(dx)*.6)); if (!fuori){ TRAS_NEG = null; return; }
+    const off = NEGOZIO.find(q => q.tipo === T_.t); if (S.castagne < off.costo){ TRAS_NEG = null; try { toastMenu('Servono ' + off.costo + ' castagne per ' + off.nome + '.'); } catch(e){} return; }
+    T_.on = true; S.sel = null; NEG = false; try { chiudiAnello(); } catch(e){} try { SUONI.suona('alza'); SUONI.vibra(10); } catch(e){} document.body.classList.add('rt-tras'); }
+  ghostDa(T_.t, x, y, T_.tocco); }
+function chiudiTras(su){ const T_ = TRAS_NEG; if (!T_) return; TRAS_NEG = null; if (!T_.on) return; TRAS_FINE = performance.now(); document.body.classList.remove('rt-tras');
+  if (S && !S.fine) ghostDa(T_.t, T_.cx, T_.cy, T_.tocco); const gh = S && S.modo && S.modo.ghost; if (S) S.modo = null;
+  if (gh && su && gh.dentro && !gh.err){ if (piazzaDifesa(T_.t, gh.e, gh.n)){ S.sel = null; } }
+  else if (gh && gh.dentro && su){ scoppio(gh.e, gh.n, gh.z + 8, 12, ['#ff6a5a', '#ffd0c0', '#ffffff'], 12, .4, 10); S.fx.push({k:'txt', e:gh.e, n:gh.n, z:gh.z + 30, t:0, s:gh.err === 'blocco' ? 'Ancora bloccata' : gh.err, col:'#ffd0c0'}); try { SUONI.suona('tocco'); } catch(e){} }
+  if (S){ costruisciTorri(); ui(); aggiornaHud(); } }
+const TOUCH_OK = 'ontouchstart' in window;
+addEventListener('pointermove', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id) return; muoviTras(ev.clientX, ev.clientY); }, {passive:true});
+addEventListener('pointerup', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id || (T_.tocco && TOUCH_OK)) return; chiudiTras(true); }, true);
+addEventListener('pointercancel', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id || (T_.tocco && TOUCH_OK)) return; chiudiTras(false); }, true);
+document.addEventListener('touchmove', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; const q = ev.touches[0]; if (q) muoviTras(q.clientX, q.clientY); if (TRAS_NEG && TRAS_NEG.on && ev.cancelable) ev.preventDefault(); }, {passive:false, capture:true}); /* trascinando, la barra non scorre e la pagina non si muove */
+document.addEventListener('touchend', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco || ev.touches.length) return; chiudiTras(true); }, {capture:true});
+document.addEventListener('touchcancel', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; chiudiTras(false); }, {capture:true});
+function costruisciTorri(){ if (TRAS_NEG && TRAS_NEG.on){ aggiornaTorri(); return; } /* non rifare i bottoni mentre il dito ne trascina uno */ const box = $('#torri'); box.innerHTML = '';
   for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo;
     const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : sprIcon(ICONA[off.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
     bt.append(ic, nm, cl); bt.addEventListener('pointerdown', ev => iniziaTrasNeg(ev, off.tipo)); bt.onclick = () => { if (performance.now() - TRAS_FINE < 450) return; if (!sbloccoRT(off.tipo)){ try { toastMenu('🔒 ' + off.nome + ': si sblocca al livello ' + livSblocco(off.tipo) + ' del profilo. Gioca per salire!'); } catch(e){} return; } S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
@@ -11500,6 +11507,7 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
     const af = autoVeloce(dt), m = S.vel * rall * af, pz = Math.max(1, Math.ceil(m / 3)); for (let k = 0; k < pz && S && !S.fine; k++) update(dt * m / pz); } /* niente attesa: finché nessuna difesa può colpire, il gioco va da solo 3 volte più veloce */
   else autoSpia(false);
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
+  if (S && TRAS_NEG && TRAS_NEG.on){ S.zoomT = null; S.camT = null; ULT_TRASC = performance.now(); ghostDa(TRAS_NEG.t, TRAS_NEG.cx, TRAS_NEG.cy, TRAS_NEG.tocco); } /* mentre trascini la camera sta ferma e la difesa resta sotto il dito a ogni fotogramma */
   if (S && S.zoomT){ const cx = SW/2, cy = SH/2, wx = (cx - ox)/scale, wy = (cy - oy)/scale; scale += (S.zoomT - scale)*Math.min(1, dt*1.8); if (Math.abs(S.zoomT - scale) < .01){ scale = S.zoomT; S.zoomT = null; } limita(); if (!S.camT){ camX += wx - (cx - ox)/scale; camY += wy - (cy - oy)/scale; limita(); } }
   if (S && S.camT){ const fz = S.zoomT ? 1.8 : 6; camX += (S.camT.x - camX)*Math.min(1, dt*fz); camY += (S.camT.y - camY)*Math.min(1, dt*fz); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
