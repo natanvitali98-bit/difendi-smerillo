@@ -2548,6 +2548,10 @@ body.novizio #asChip{display:none!important} /* chi è nuovo vede il menu comple
 @keyframes dnVia{to{opacity:0;transform:translateY(60px) rotate(8deg)}}
 @keyframes dnPresa{40%{transform:translateY(-14px) scale(1.12);box-shadow:0 0 0 6px var(--dc),0 10px 0 #141433}100%{transform:translateY(-30px) scale(.9);opacity:0}}
 @media (prefers-reduced-motion: reduce){ .cards.doni .card.dn,.cards.doni .card.dn.presa,.cards.doni.fatto .card.dn{animation:none} }
+.cards.fatto:not(.doni) .card:not(.presa){animation:dnVia .3s ease-in forwards} .cards:not(.doni) .card.presa{animation:dnPresa .4s ease-out forwards;z-index:2}
+#cards.via{animation:cardsSfondo .24s ease-in forwards} #cards.via .dlg{animation:cardsVia .24s ease-in forwards}
+@keyframes cardsVia{to{opacity:0;transform:translateY(18px) scale(.94)}} @keyframes cardsSfondo{to{background-color:transparent;backdrop-filter:none}}
+@media (prefers-reduced-motion: reduce){ #cards.via,#cards.via .dlg,.cards:not(.doni) .card{animation:none!important} }
 img.emo{display:inline-block;height:auto;width:auto;max-height:1.6em;vertical-align:-.25em;image-rendering:pixelated;margin:0 .1em}
 /* ===== regole di stile fisse =====
    1) due caratteri: Lilita One per titoli, numeri ed etichette, Atkinson per le frasi (il carattere pixel non si usa più)
@@ -4552,7 +4556,7 @@ function autoVeloce(dt){ let on = false;
         for (const x of vivi){ const V = VIEZ[x.via], f = V && V[V.length - 1]; if (f && Math.hypot(x.e - f[0], x.n - f[1]) < 40){ on = false; break; }
           if (dif.some(L => Math.hypot(x.e - L.e, x.n - L.n) < STAT[L.tipo].range[Math.max(0, L.lvl - 1)] + 14)){ on = false; break; } }
         if (on && S.soldati.some(q => q.tgt)) on = false; } } } catch(e){ on = false; }
-  S.autoT = on ? (S.autoT || 0) + dt : 0; const att = S.autoT > .4; autoSpia(att); return att ? 3 : 1; }
+  S.autoT = on ? (S.autoT || 0) + dt : 0; const att = S.autoT > .4; autoSpia(att); const obi = att ? 3 : 1; S.afV = S.afV || 1; S.afV += (obi - S.afV)*Math.min(1, dt*(obi > S.afV ? 1.8 : 4)); if (Math.abs(obi - S.afV) < .02) S.afV = obi; return S.afV; } /* la velocità sale piano e scende in fretta: niente scatti */
 function autoSpia(on){ try { on = on && $('#title').hidden && !TB.attivo && !CQ.attivo && !document.querySelector('#rtAnn.on, #rtFesta.on, #rtBoss.on'); } catch(e){} let d = document.getElementById('rtAuto'); if (!on && !d) return; if (!d){ d = document.createElement('div'); d.id = 'rtAuto'; d.textContent = '⏩ Arrivano i nemici…'; document.body.append(d); } if (d.classList.contains('on') !== on) d.classList.toggle('on', on); }
 function update(dt){
   if (!S || S.fine) return;
@@ -4612,7 +4616,8 @@ function update(dt){
     const st = STAT[L.tipo], i = L.lvl-1, sp = specDi(L);
     if (L.tipo === 'eroe' && L.lvl >= 3){ L.grido -= dt; if (L.grido <= 0){ const r = st.range[i], vv = vivi().filter(x => dist3(x, L) < r); if (vv.length >= 3 || vv.some(x => x.d.boss)){ L.grido = ERO_GRIDO[L.lvl]; for (const x of vv){ x.stun = Math.max(x.stun, (x.d.boss ? .5 : 1) * (L.lvl >= 5 ? 2.2 : 1.5)); colpisci(x, L.lvl >= 5 ? 25 : 10); } /* Grido della Rocca: stordisce tutti i vicini */
         S.fx.push({k:'ring', e:L.e, n:L.n, z:L.z + 6, t:0, r, col:'#f8d048'}); S.fx.push({k:'ring', e:L.e, n:L.n, z:L.z + 6, t:-.12, r:r*.7, col:'#ffffff'}); S.fx.push({k:'txt', e:L.e, n:L.n, z:L.z + 30, t:0, s:'Grido della Rocca!', col:'#f8d048', big:true}); S.shake = Math.max(S.shake, 4); L.anim = 1; try { SUONI.suona('allarme'); SUONI.vibra(30); } catch(e){} } else L.grido = .5; } }
-    L.cd -= dt; if (L.cd > 0){ if ((L.tipo === 'vedetta' || L.tipo === 'nido' || L.tipo === 'piazza' || L.tipo === 'eroe' || L.tipo === 'mangano') && Math.floor(T*6) !== Math.floor((T - dt)*6)){ const r = STAT[L.tipo].range[L.lvl-1], v = vivi().filter(x => dist3(x, L) < r); if (v.length){ const t0 = v.reduce((a,c) => c.prog > a.prog ? c : a), [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } } continue; } /* tra un tiro e l'altro continua a seguire il nemico */
+    if (L.aimT !== undefined){ if (L.aimA === undefined) L.aimA = L.aimT; const da = Math.atan2(Math.sin(L.aimT - L.aimA), Math.cos(L.aimT - L.aimA)); L.aimA += da*Math.min(1, dt*12); } /* l'arma ruota piano verso il nemico, non scatta */
+    L.cd -= dt; if (L.cd > 0){ if ((L.tipo === 'vedetta' || L.tipo === 'nido' || L.tipo === 'piazza' || L.tipo === 'eroe' || L.tipo === 'mangano') && Math.floor(T*6) !== Math.floor((T - dt)*6)){ const r = STAT[L.tipo].range[L.lvl-1], v = vivi().filter(x => dist3(x, L) < r); if (v.length){ const t0 = v.reduce((a,c) => c.prog > a.prog ? c : a), [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimT = Math.atan2(by - ay, bx - ax); } } continue; } /* tra un tiro e l'altro continua a seguire il nemico */
     if (L.tipo === 'comune'){
       if (!S.inCorso){ L.cd = .5; continue; }
       L.cd = st.cad[i] * (sp.cad || 1); if (S.vite < S.viteMax){ S.vite++; S.fx.push({k:'txt', e:L.e, n:L.n, z:Z0+16, t:0, s:'+1', col:'#f090b8'}); L.anim = 1; }
@@ -4631,7 +4636,7 @@ function update(dt){
       const primo = (a,c) => c.prog > a.prog ? c : a;
       const ordina = L.mira === 'forte' ? (a,c) => c.hp > a.hp ? c : a : primo;
       let pool = vic; if (L.mira === 'vola' && vic.some(x => x.d.vola)) pool = vic.filter(x => x.d.vola);
-      const bersagli = [pool.reduce(ordina)]; { const t0 = bersagli[0], [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimA = Math.atan2(by - ay, bx - ax); } /* la difesa si gira verso il nemico */
+      const bersagli = [pool.reduce(ordina)]; { const t0 = bersagli[0], [ax, ay] = P(L.e, L.n, L.z), [bx, by] = P(t0.e, t0.n, t0.z); L.aimT = Math.atan2(by - ay, bx - ax); } /* la difesa si gira verso il nemico */
       if (sp.doppio && vic.length > 1) bersagli.push(vic.filter(x => x !== bersagli[0]).reduce(ordina));
       const tipo = L.tipo === 'vedetta' || L.tipo === 'eroe' ? 'dardo' : L.tipo === 'piazza' ? 'castagna' : L.tipo === 'mangano' ? 'masso' : 'falco';
       for (const b of bersagli){
@@ -4779,6 +4784,11 @@ const px = (x,y,col) => { b.fillStyle = col; b.fillRect(Math.round(x),Math.round
 let SW = 1, SH = 1, camX = 0, camY = 0, primo = true, ULT_TRASC = 0;
 // prima partita: se il nemico più avanti esce dallo schermo, la telecamera lo inquadra insieme alla tua torre
 // mappa chiara: velo scuro leggero sul paese, poi la strada dei nemici larga e chiara (quelle dell'ondata in arrivo più forti)
+let SC_STR = null, SC_KEY = '';
+function scenaStrade(){ const base = RTMAP ? RTMAP.scena : scena, att = (S.inCorso ? S.vieAttive : S.prossima && S.prossima.vie) || [], key = (RTMAP ? RTMAP.id || 'm' : 's') + ':' + att.join(',') + ':' + base.width;
+  if (!SC_STR || SC_KEY !== key || SC_STR._base !== base){ SC_STR = SC_STR && SC_STR.width === base.width && SC_STR.height === base.height ? SC_STR : document.createElement('canvas'); SC_STR.width = base.width; SC_STR.height = base.height; SC_STR._base = base; SC_KEY = key;
+    const g = SC_STR.getContext('2d'), b0 = b; g.imageSmoothingEnabled = false; g.drawImage(base, 0, 0); b = g; try { stradaChiara(); } finally { b = b0; } }
+  return SC_STR; }
 function stradaChiara(){ b.save();
   const att = new Set((S.inCorso ? S.vieAttive : S.prossima && S.prossima.vie) || []); b.lineCap = b.lineJoin = 'round';
   for (const pass of [0, 1]) for (let i = 0; i < VIEZ.length; i++){ const on = att.has(i); if (pass && !on) continue; const V = VIEZ[i];
@@ -4791,7 +4801,7 @@ function inquadra(){ if (!S || PCK || MOD || performance.now() - ULT_TRASC < 300
   for (const L of S.luoghi) if (L.lvl) pts.push(P(L.e, L.n, L.z)); if (pts.length < 2) return;
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const oriz = document.body.classList.contains('rt-oriz'), aW = SW - (oriz ? 330 : 40), aH = SH - (oriz ? 120 : 300);
-  const s0 = Math.max(1.25, Math.min(2.0, aW/Math.max(40, x1 - x0), aH/Math.max(40, y1 - y0))); S.zoomT = s0; S.camT = {x: (x0 + x1)/2, y: (y0 + y1)/2 + (oriz ? 0 : 25/s0)}; }
+  const s0 = Math.max(1.25, Math.min(2.0, aW/Math.max(40, x1 - x0), aH/Math.max(40, y1 - y0))), cx = (x0 + x1)/2, cy = (y0 + y1)/2 + (oriz ? 0 : 25/s0); if (Math.abs(s0 - scale) < .15 && Math.hypot(cx - camX, cy - camY)*scale < 60) return; S.zoomT = s0; S.camT = {x: cx, y: cy}; } /* si sposta solo se la battaglia è davvero altrove */
 function seguiBattaglia(){ const x = S.nemici.filter(m => !m.morto).sort((a, b) => (b.seg + (b.prog || 0)) - (a.seg + (a.prog || 0)))[0]; if (!x) return;
   const [a, b] = P(x.e, x.n, x.z || 0), sx = ox + a*scale, sy = oy + b*scale; if (sx > 50 && sx < SW - 50 && sy > 70 && sy < SH - 130) return;
   const L = S.luoghi.find(q => q.lvl); let tx = a, ty = b; if (L){ const [c, d] = P(L.e, L.n, L.z); tx = (a + c)/2; ty = (b + d)/2; } S.camT = {x: tx, y: ty + 30/scale}; }
@@ -4953,7 +4963,7 @@ function disegnaStruttura(L, x, y, T){
     else { R(-7,-10,14,10,NERO); R(-6,-10,12,10,PIETRA); for (let k = -8; k < 0; k += 3) R(-6,k,12,1,PIETRA2); R(-7,-13,3,3,NERO); R(-1,-13,3,3,NERO); R(5,-13,2,3,NERO); R(-1,-5,3,5,LEGNO2); bandiera(6,-23, sp === 0 ? ORO : ROSSO); }
   }
   b.restore();
-  if (L.lvl && !L.costr && (L.tipo === 'vedetta' || L.tipo === 'piazza')){ const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a) * .7, rin = L.anim > .55 ? 2 : 0; /* arma che punta verso il nemico, con rinculo quando spara */
+  if (L.lvl && !L.costr && (L.tipo === 'vedetta' || L.tipo === 'piazza')){ const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a) * .7, rin = L.anim > 0 ? Math.sin(Math.min(1, L.anim)*Math.PI)*2 : 0; /* arma che punta verso il nemico, con rinculo quando spara */
     const hy = L.tipo === 'vedetta' ? (lv === 1 ? -12 : lv === 2 ? -21 : -24) : (lv >= 3 ? -10 : lv === 2 ? -11 : -8), cx = X - ca*rin, cy = Y + hy - sa*rin;
     const seg = (x0, y0, x1, y1, w, col) => { b.strokeStyle = col; b.lineWidth = w; b.beginPath(); b.moveTo(x0, y0); b.lineTo(x1, y1); b.stroke(); }; b.lineCap = 'round';
     if (L.tipo === 'vedetta'){ const L1 = lv >= 3 ? 6 : 5, px1 = cx + ca*L1, py1 = cy + sa*L1, nx = -sa, ny = ca, ar = lv >= 3 ? 3.5 : 3;
@@ -4974,7 +4984,7 @@ function disegnaLuogo(L, T){
     for (let k = 0; k < 6; k++){ const a = k*1.05 + L.e, sx = X + Math.round(Math.cos(a)*(r-4)), sy = Y + Math.round(Math.sin(a)*2.2); b.fillStyle = '#8a7e64'; b.fillRect(sx, sy, 2, 1); }
     if (L.lvl >= 4 && L.tipo !== 'eroe'){ const oro = L.lvl >= 5; for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = oro ? '#f8d048' : '#dfe3ee'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); if (k === -4 || k === 3) b.fillRect(X - w, Y + k, w*2, 1); } /* livello 4: bordo d'argento; livello 5: bordo d'oro e scintille */
       if (oro && !riduci && Math.random() < .25){ b.fillStyle = Math.random() < .5 ? '#fff4c0' : '#f8d048'; b.fillRect(X + Math.round((Math.random() - .5)*r*1.6), Y - 6 - Math.round(Math.random()*30), 1, 1); } }
-    const rin = L.anim > .6 ? 1 + (L.anim - .6)*.25 : 1, sq = L.anim > .6 ? 1 - (L.anim - .6)*.18 : 1; /* quando spara: piccolo rinculo (si allarga e si abbassa un attimo) */ b.save(); b.translate(X, Y); b.scale(1.7*rin, 1.7*sq); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
+    const pu = L.anim > 0 ? Math.sin(Math.min(1, L.anim)*Math.PI) : 0, rin = 1 + pu*.07, sq = 1 - pu*.06; /* quando spara: piccolo rinculo morbido (curva continua, senza scatti) */ b.save(); b.translate(X, Y); b.scale(1.7*rin, 1.7*sq); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
   else if (L.lvl) disegnaStruttura(L, x, y, T);
   // indicatore
   const top = L.libero && L.lvl ? y + 4 : y - (st.h || 0)*K - 6;
@@ -5010,8 +5020,7 @@ function disegnaNemico(x, T){
   if (x.veloce > 0 && !riduci && Math.random() < .5) px(sx - x.dir*img.width, sy - 2 + Math.random()*-6, '#f8f8f0');
   const top = Math.round(sy - alto - img.height*sc - 3);
   if (x.stun > 0){ const a = T*8; px(sx + Math.cos(a)*3, top, '#f8d048'); }
-  if (x.strati > 1){ const n = x.strato, X0 = Math.round(sx - (n*3 - 1)/2); b.fillStyle = '#202028'; b.fillRect(X0 - 1, top - 2, n*3 + 1, 4); for (let k = 0; k < n; k++){ b.fillStyle = COL_STRATO[k]; b.fillRect(X0 + k*3, top - 1, 2, 2); } } /* pallini colorati: quanti strati restano */
-  else if (x.hp < x.max){ const w = x.d.boss ? 22 : 8, p = Math.max(0, x.hp/x.max), X = Math.round(sx - w/2);
+  if (x.hp < x.max){ /* barra della vita semplice (i pallini colorati non si capivano) */ const w = x.d.boss ? 22 : 8, p = Math.max(0, x.hp/x.max), X = Math.round(sx - w/2);
     b.fillStyle = '#202028'; b.fillRect(X-1, top-2, w+2, 3); b.fillStyle = p > .5 ? '#58c838' : p > .25 ? '#f8d048' : '#e04830'; b.fillRect(X, top-1, Math.max(1, Math.round(w*p)), 1); if (x.d.boss){ b.fillStyle = '#202028'; for (let k = 1; k < 4; k++) b.fillRect(X + Math.round(w*k/4), top-2, 1, 3); } } /* capo: barra a 4 tacche, una per ogni pezzo che si rompe */
 }
 // PC largo: la mappa dei borghi (quella di Conquista) intorno al paese del tempo reale, con un buco sfumato dove si gioca
@@ -5025,8 +5034,7 @@ function anelloMondo(){ if (BORGHI_BG) return BORGHI_BG; if (RTMAP || MOD || inn
   g.putImageData(im, M, M); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(10,16,12,.24)'; g.fillRect(0, 0, c.width, c.height); c._m = M; c._t = performance.now(); BORGHI_BG = c; return c; }
 function draw(T){
   if (!scena) scena = creaScena();
-  b.drawImage(RTMAP ? RTMAP.scena : scena, 0, 0);
-  if (S && !MOD) stradaChiara(); /* come in Bloons: il paese resta sullo sfondo, la strada dei nemici si vede subito */
+  b.drawImage(S && !MOD ? scenaStrade() : RTMAP ? RTMAP.scena : scena, 0, 0); /* il paese con la strada chiara già disegnata sopra (si ridisegna solo quando cambiano le strade) */
   if (MOD){
     const contorno = (pts, z, col, w) => { b.fillStyle = col; for (let k=0;k<pts.length;k++){ const a = pts[k], c2 = pts[(k+1)%pts.length], L = Math.hypot(c2[0]-a[0], c2[1]-a[1]); for (let t=0;t<=L;t+=.25){ const [x,y] = P(a[0]+(c2[0]-a[0])*t/L, a[1]+(c2[1]-a[1])*t/L, z); b.fillRect(Math.round(x), Math.round(y), w, w); } } };
     MAPPA.case.forEach((c, i) => c.rimossa || contorno(c.pts, Z0 + c.piani*3 + 1, (modSel && modSel.tipo === 'casa' && modSel.i === i) ? '#f8d048' : 'rgba(255,255,255,.55)', (modSel && modSel.i === i && modSel.tipo === 'casa') ? 2 : 1));
@@ -5310,12 +5318,12 @@ function ui(){
   else txt.textContent = S.inCorso ? 'Premi Falco o tocca un nemico. Usa la Frana sui gruppi. Tocca i fossili che brillano.' : 'Tocca un luogo per potenziarlo, poi avvia la prossima ondata.';
 }
 function scegliSpec(L){
-  const c = $('#cards'), costo = costoLivello(L);
+  const c = $('#cards'), costo = costoLivello(L); c.classList.remove('via'); let scelto = false;
   c.innerHTML = `<div class="dlg box"><span class="kicker">${L.nome} · livello 2</span><h2>Scegli la sua strada</h2><div class="cards"></div><button class="big alt" id="spNo">Non ora</button></div>`;
   const box = c.querySelector('.cards');
   SPEC[L.tipo].forEach((k, i) => { const bt = document.createElement('button'); bt.className = 'card'; bt.innerHTML = `<div class="t">${k.n}</div><div class="d">${k.d}</div>`;
-    bt.onclick = () => { if (S.castagne < costo) return; S.castagne -= costo; L.speso += costo; L.lvl = 2; S.potenziato = true; L.spec = i; L.cd = 0; L.anim = 1; costruisci(L); c.hidden = true; ui(); aggiornaHud(); }; box.append(bt); });
-  c.querySelector('#spNo').onclick = () => { c.hidden = true; };
+    bt.onclick = () => { if (scelto || S.castagne < costo) return; scelto = true; S.castagne -= costo; L.speso += costo; L.lvl = 2; S.potenziato = true; L.spec = i; L.cd = 0; L.anim = 1; costruisci(L); aggiornaHud(); box.classList.add('fatto'); bt.classList.add('presa'); try { SUONI.suona('costruisci'); } catch(e){} setTimeout(() => chiudiCarte(() => { ui(); aggiornaHud(); }), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380); }; box.append(bt); }); /* la strada scelta si alza, le altre cadono, poi il riquadro scivola via */
+  c.querySelector('#spNo').onclick = () => chiudiCarte();
   c.hidden = false;
 }
 /* ================= MODALITÀ MODIFICA ================= */
@@ -5892,8 +5900,10 @@ function disegnaTitolo(T){
     tctx.drawImage(img, x0 + x*sc - img.width*sc*K/2, y0 + y*sc - img.height*sc*K, img.width*sc*K, img.height*sc*K); }
   for (let j = 0; j < 7; j++){ tctx.fillStyle = `rgba(230,236,246,${.06 + .03*Math.sin(T*.4 + j)})`; tctx.beginPath(); tctx.ellipse(((T*12*(j%2 ? 1 : -1) + j*180) % (tcv.width + 400)) - 200, tcv.height*(.25 + j*.1), 260*d, 70*d, 0, 0, 6.283); tctx.fill(); }
 }
+// chiude il riquadro delle carte con una piccola uscita (niente sparizione di colpo)
+function chiudiCarte(dopo){ const c = $('#cards'); const fai = () => { c.hidden = true; c.classList.remove('via'); if (dopo) dopo(); }; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return fai(); c.classList.add('via'); setTimeout(fai, 240); }
 function mostraCarte(premio, interesse){
-  const c = $('#cards'); const scelte = shuffle(CARTE.slice()).slice(0,3);
+  const c = $('#cards'); c.classList.remove('via'); const scelte = shuffle(CARTE.slice()).slice(0,3);
   c.innerHTML = `<div class="dlg box dono"><span class="kicker">+${premio} ${TB.ico('castagna', 2)}${interesse ? ' · +' + interesse + ' di risparmio' : ''}</span><h2>Scegli un dono</h2><div class="cards doni"></div></div>`;
   const box = c.querySelector('.cards'); let scelto = false;
   scelte.forEach((k, i) => { const bt = document.createElement('button'); bt.className = 'card dn'; bt.style.setProperty('--dc', k.c); bt.style.setProperty('--i', i); bt.title = k.t + ': ' + k.d; bt.setAttribute('aria-label', k.t + '. ' + k.d);
@@ -5901,7 +5911,7 @@ function mostraCarte(premio, interesse){
     bt.dataset.tasto = String(box.children.length + 1);
     // tocco: la carta scelta si alza e brilla, le altre cadono; poi si riparte
     bt.onclick = () => { if (scelto) return; scelto = true; try { SUONI.suona('costruisci'); } catch(e){} box.classList.add('fatto'); bt.classList.add('presa');
-      setTimeout(() => { k.f(S.bonus, S); S.attesaCarta = false; c.hidden = true; ui(); aggiornaHud(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 480); }; box.append(bt); });
+      setTimeout(() => { k.f(S.bonus, S); aggiornaHud(); chiudiCarte(() => { S.attesaCarta = false; ui(); aggiornaHud(); }); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420); }; box.append(bt); });
   c.hidden = false;
 }
 // fine partita in tempo reale: icona grande, barra delle 12 ondate, stelle che arrivano una alla volta, una sola frase
@@ -11371,8 +11381,8 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
     const af = autoVeloce(dt), m = S.vel * rall * af, pz = Math.max(1, Math.ceil(m / 3)); for (let k = 0; k < pz && S && !S.fine; k++) update(dt * m / pz); } /* niente attesa: finché nessuna difesa può colpire, il gioco va da solo 3 volte più veloce */
   else autoSpia(false);
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
-  if (S && S.zoomT){ const cx = SW/2, cy = SH/2, wx = (cx - ox)/scale, wy = (cy - oy)/scale; scale += (S.zoomT - scale)*Math.min(1, dt*5); if (Math.abs(S.zoomT - scale) < .01){ scale = S.zoomT; S.zoomT = null; } limita(); if (!S.camT){ camX += wx - (cx - ox)/scale; camY += wy - (cy - oy)/scale; limita(); } }
-  if (S && S.camT){ camX += (S.camT.x - camX)*Math.min(1, dt*6); camY += (S.camT.y - camY)*Math.min(1, dt*6); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
+  if (S && S.zoomT){ const cx = SW/2, cy = SH/2, wx = (cx - ox)/scale, wy = (cy - oy)/scale; scale += (S.zoomT - scale)*Math.min(1, dt*1.8); if (Math.abs(S.zoomT - scale) < .01){ scale = S.zoomT; S.zoomT = null; } limita(); if (!S.camT){ camX += wx - (cx - ox)/scale; camY += wy - (cy - oy)/scale; limita(); } }
+  if (S && S.camT){ const fz = S.zoomT ? 1.8 : 6; camX += (S.camT.x - camX)*Math.min(1, dt*fz); camY += (S.camT.y - camY)*Math.min(1, dt*fz); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
   if (TB.attivo) TB.frame(T, dt); else if (CQ.attivo) CQ.frame(T, dt); else if (!$('#title').hidden){ const vel = document.getElementById('titleVelo'), coperto = vel && vel.style.opacity === '1' && $('#title').classList.contains('cr-on'), LDC = document.getElementById('caricamento'), sottoCaricamento = LDC && !LDC.classList.contains('via') && TIT_ULT > 0; if (!sottoCaricamento && T - TIT_ULT >= (coperto ? .5 : 1/30 - .002)){ TIT_ULT = T; disegnaTitolo(T); } /* sotto la schermata di caricamento il menu non si vede: si disegna una volta sola, così il gioco si apre prima */ } else { draw(T); if (ANELLO) posAnello(); }
   requestAnimationFrame(loop); }
