@@ -1445,7 +1445,8 @@ body.rt-kr.rt-modo #app > #info{display:flex!important} /* sul telefono il riqua
 body.rt-kr #bShop{display:none!important}
 body.rt-kr #negozio[hidden]{display:none!important}
 body.rt-kr #negozio:not([hidden]){display:block!important;position:fixed!important;left:8px!important;right:8px!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;padding:4px!important;border-radius:16px!important;border-width:2px!important;z-index:8;animation:none}
-body.rt-kr.rt-oriz #negozio:not([hidden]){left:calc(152px + env(safe-area-inset-left))!important;right:calc(188px + env(safe-area-inset-right))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+body.rt-kr.rt-oriz #negozio:not([hidden]){left:auto!important;width:168px!important;right:calc(10px + env(safe-area-inset-right))!important;top:calc(108px + env(safe-area-inset-top))!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column} /* in orizzontale: pannello delle difese a destra, come in Bloons */
+body.rt-kr.rt-oriz #torri{grid-auto-flow:row!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-columns:auto!important;grid-auto-rows:64px!important;overflow-x:hidden!important;overflow-y:auto!important;scroll-snap-type:y proximity;flex:1;min-height:0}
 body.rt-kr #negozio .ng-top,body.rt-kr #torri .chip:not(.shop),body.rt-kr #torri .chipsep{display:none!important}
 body.rt-kr #torri{display:grid!important;grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:minmax(54px,1fr)!important;gap:3px!important;padding:0 0 2px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
 body.rt-kr #torri::-webkit-scrollbar{display:none}
@@ -1457,6 +1458,7 @@ body.rt-kr #torri .chip .cl{font-size:11.5px!important;margin:0!important;justif
 body.rt-kr #torri .chip.shop:not(.can){opacity:1!important;background:#e3e5ee!important}
 body.rt-kr #torri .chip.shop:not(.can) canvas{filter:grayscale(1);opacity:.6}
 body.rt-kr #torri .chip.shop:not(.can) .cl{color:#e04848!important}
+#torri .chip.shop.bloccata canvas{filter:grayscale(1) brightness(.5)!important;opacity:.7} #torri .chip.shop.bloccata{background:#d8dae4!important} #torri .chip.shop.bloccata .cl{color:#5a5a6e!important;font-size:10px!important}
 body.rt-kr #torri .chip.sel{background:var(--giallo)!important;transform:translateY(-4px);box-shadow:0 7px 0 var(--linea),0 0 0 3px #fff!important}
 body.rt-kr #stage .zoom{top:calc(50px + env(safe-area-inset-top))!important;right:calc(10px + env(safe-area-inset-right))!important;bottom:auto!important}
 body.rt-kr #guidaCl{top:auto!important;font-size:13px!important;padding:7px 10px!important}
@@ -3440,7 +3442,9 @@ const STAT = {
 const ERO_XP = [0, 10, 25, 45, 70]; /* nemici caduti vicino all'eroe per arrivare ai livelli 2, 3, 4, 5 */
 const ERO_GRIDO = [0, 0, 0, 14, 12, 10]; /* dal livello 3: il Grido della Rocca, ogni tot secondi */
 const costoLivello = L => L.lvl === 0 ? L.costo : Math.round(L.costo * [1, 1, 1.6, 2.4, 3.5][L.lvl]);
-const maxLv = L => L.libero && L.tipo !== 'eroe' ? 5 : 3; /* le difese che costruisci arrivano al livello 5, come in Bloons; le strutture fisse del paese restano a 3 */
+const livProf = () => { try { return PROF.livello().L; } catch(e){ return 99; } };
+const sbloccoRT = k => { const v = SBLOCCHI_RT.find(q => q.k === k); return !v || livProf() >= v.L; }; const livSblocco = k => (SBLOCCHI_RT.find(q => q.k === k) || {}).L;
+const maxLv = L => L.libero && L.tipo !== 'eroe' ? (sbloccoRT('liv5') ? 5 : sbloccoRT('liv4') ? 4 : 3) : 3; /* le difese che costruisci arrivano al livello 5, come in Bloons; le strutture fisse del paese restano a 3 */
 // al primo potenziamento (livello 2) ogni difesa sceglie una delle due strade; il livello 3 la rinforza
 const SPEC = {
   vedetta:  [{n:'Balestra pesante', d:'Tira più piano ma fa molto più male. Passa le armature dei cinghiali.', danno:2.4, cad:1.7, perfora:true},
@@ -4800,8 +4804,8 @@ function inquadra(){ if (!S || PCK || MOD || performance.now() - ULT_TRASC < 300
   for (const i of vie){ const V = VIEZ[i]; if (!V) continue; for (let k = Math.floor(V.length*.45); k < V.length; k++) pts.push(P(V[k][0], V[k][1], V[k][2])); }
   for (const L of S.luoghi) if (L.lvl) pts.push(P(L.e, L.n, L.z)); if (pts.length < 2) return;
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const oriz = document.body.classList.contains('rt-oriz'), aW = SW - (oriz ? 330 : 40), aH = SH - (oriz ? 120 : 300);
-  const s0 = Math.max(1.25, Math.min(2.0, aW/Math.max(40, x1 - x0), aH/Math.max(40, y1 - y0))), cx = (x0 + x1)/2, cy = (y0 + y1)/2 + (oriz ? 0 : 25/s0); if (Math.abs(s0 - scale) < .15 && Math.hypot(cx - camX, cy - camY)*scale < 60) return; S.zoomT = s0; S.camT = {x: cx, y: cy}; } /* si sposta solo se la battaglia è davvero altrove */
+  const oriz = document.body.classList.contains('rt-oriz'), aW = SW - (oriz ? 340 : 40), aH = SH - (oriz ? 120 : 300);
+  const s0 = Math.max(1.25, Math.min(2.0, aW/Math.max(40, x1 - x0), aH/Math.max(40, y1 - y0))), cx = (x0 + x1)/2 + (oriz ? 85/s0 : 0), cy = (y0 + y1)/2 + (oriz ? 0 : 25/s0); /* in orizzontale la battaglia sta a sinistra del pannello */ if (Math.abs(s0 - scale) < .15 && Math.hypot(cx - camX, cy - camY)*scale < 60) return; S.zoomT = s0; S.camT = {x: cx, y: cy}; } /* si sposta solo se la battaglia è davvero altrove */
 function seguiBattaglia(){ const x = S.nemici.filter(m => !m.morto).sort((a, b) => (b.seg + (b.prog || 0)) - (a.seg + (a.prog || 0)))[0]; if (!x) return;
   const [a, b] = P(x.e, x.n, x.z || 0), sx = ox + a*scale, sy = oy + b*scale; if (sx > 50 && sx < SW - 50 && sy > 70 && sy < SH - 130) return;
   const L = S.luoghi.find(q => q.lvl); let tx = a, ty = b; if (L){ const [c, d] = P(L.e, L.n, L.z); tx = (a + c)/2; ty = (b + d)/2; } S.camT = {x: tx, y: ty + 30/scale}; }
@@ -4831,7 +4835,7 @@ function limita(){
     ox = SW/2 - camX*scale; oy = SH/2 - camY*scale; return; }
   scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, Math.max(2.6, SW/W, SH/H)); /* prima 4: troppo vicino, quadrettoni sfocati */
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
-  const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 245) : 0, pL = 0, pR = 0; // ai lati no: si vedrebbe il bordo scuro
+  const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 245) : 0, pL = 0, pR = oriz ? 180 : 0; // ai lati no: si vedrebbe il bordo scuro
   camX = Math.max((SW/2 - pL)/scale, Math.min(W - (SW/2 - pR)/scale, camX)); camY = Math.max((SH/2 - pT)/scale, Math.min(H - (SH/2 - pB)/scale, camY));
   ox = SW/2 - camX*scale; oy = SH/2 - camY*scale;
 }
@@ -5634,7 +5638,7 @@ function calcolaPosti(){ const out = [], scr = [];
   for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const [e0,n0] = v[i], [e1,n1] = v[i+1], L = Math.hypot(e1-e0, n1-n0); if (!L) continue; const ux = (e1-e0)/L, uy = (n1-n0)/L;
     for (let t = 0; t < L; t += 9){ const e = e0 + ux*t, n = n0 + uy*t; for (const d of [7, -7, 12, -12]){ const pe = e - uy*d, pn = n + ux*d; if (puntoLibero(pe, pn)) continue; if (out.some(q => Math.hypot(q[0]-pe, q[1]-pn) < 7)) continue; const [sx, sy] = P(pe, pn, altB(pe, pn)); if (scr.some(q => Math.hypot(q[0]-sx, q[1]-sy) < 8)) continue; scr.push([sx, sy]); out.push([pe, pn]); } } }
   return out; }
-function piazzaDifesa(t, e, n){ const off = NEGOZIO.find(x => x.tipo === t), z = alt(e, n), err = t === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl) ? 'Hai già il tuo eroe in campo' : puntoLibero(e, n);
+function piazzaDifesa(t, e, n){ const off = NEGOZIO.find(x => x.tipo === t), z = alt(e, n), err = !sbloccoRT(t) ? 'Si sblocca al livello ' + livSblocco(t) + ' del profilo' : t === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl) ? 'Hai già il tuo eroe in campo' : puntoLibero(e, n);
   if (err){ S.fx.push({k:'txt', e, n, z:z+8, t:0, s:err, col:'#ffd0c0'}); return false; }
   if (S.castagne < off.costo){ S.fx.push({k:'txt', e, n, z:z+8, t:0, s:'Servono più castagne', col:'#ffd0c0'}); return false; }
   const L = {tipo:t, nome: t === 'eroe' ? eroeAv().n : off.nome, xp:0, grido:6, e, n, z, costo:off.costo, fa:off.fa, storia:'Una difesa costruita da te.', lvl:0, cd:0, anim:0, spec:null, mira:'primo', speso:0, bloccato:0, libero:true}; if (t === 'mangano') L.mira = 'forte';
@@ -5642,13 +5646,13 @@ function piazzaDifesa(t, e, n){ const off = NEGOZIO.find(x => x.tipo === t), z =
 function costruisciTorri(){ const box = $('#torri'); box.innerHTML = '';
   for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo;
     const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : sprIcon(ICONA[off.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
-    bt.append(ic, nm, cl); bt.onclick = () => { S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
+    bt.append(ic, nm, cl); bt.onclick = () => { if (!sbloccoRT(off.tipo)){ try { toastMenu('🔒 ' + off.nome + ': si sblocca al livello ' + livSblocco(off.tipo) + ' del profilo. Gioca per salire!'); } catch(e){} return; } S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
   const sep = document.createElement('span'); sep.className = 'chipsep'; box.append(sep);
   S.luoghi.forEach((L, i) => { if (L.libero && !L.lvl) return; const bt = document.createElement('button'); bt.className = 'chip'; bt.dataset.i = i;
     const ic = L.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : sprIcon(ICONA[L.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = CORTO(L); const cl = document.createElement('span'); cl.className = 'cl';
     bt.append(ic, nm, cl); bt.onclick = () => { S.sel = i; vaiA(L); ui(); aggiornaHud(); }; box.append(bt); });
   aggiornaTorri(); }
-function aggiornaTorri(){ if (!S) return; { const sd = $('#ngSoldi'); if (sd && NEG){ const v = String(Math.floor(S.castagne)); if (sd.dataset.v !== v){ sd.dataset.v = v; sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + v)); } } } document.querySelectorAll('#torri .chip').forEach(bt => { if (bt.dataset.shop){ const off = NEGOZIO.find(x => x.tipo === bt.dataset.shop); bt.classList.toggle('can', S.castagne >= off.costo && !(off.tipo === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl))); return; } const L = S.luoghi[+bt.dataset.i]; if (!L) return; const cl = bt.querySelector('.cl');
+function aggiornaTorri(){ if (!S) return; { const sd = $('#ngSoldi'); if (sd && NEG){ const v = String(Math.floor(S.castagne)); if (sd.dataset.v !== v){ sd.dataset.v = v; sd.innerHTML = ''; sd.append(nutIcon(), document.createTextNode(' ' + v)); } } } document.querySelectorAll('#torri .chip').forEach(bt => { if (bt.dataset.shop){ const off = NEGOZIO.find(x => x.tipo === bt.dataset.shop); const blk = !sbloccoRT(off.tipo); bt.classList.toggle('bloccata', blk); if (blk && !bt.dataset.lk){ bt.dataset.lk = '1'; const cl = bt.querySelector('.cl'); if (cl) cl.textContent = '🔒 Liv. ' + livSblocco(off.tipo); } bt.classList.toggle('can', !blk && S.castagne >= off.costo && !(off.tipo === 'eroe' && S.luoghi.some(L => L.tipo === 'eroe' && L.lvl))); return; } const L = S.luoghi[+bt.dataset.i]; if (!L) return; const cl = bt.querySelector('.cl');
   const mx = maxLv(L), testo = L.lvl >= mx ? '★'.repeat(mx) : L.lvl ? '★'.repeat(L.lvl) + ' · ' + costoLivello(L) : String(L.costo);
   if (cl.dataset.t !== testo){ cl.dataset.t = testo; cl.innerHTML = ''; if (L.lvl < mx) cl.append(nutIcon()); cl.append(document.createTextNode(L.lvl >= mx ? '★'.repeat(mx) : L.lvl ? costoLivello(L) + ' ' + '★'.repeat(L.lvl) : L.costo)); }
   if (bt.dataset.shop) return; bt.classList.toggle('on', !!L.lvl); bt.classList.toggle('can', L.lvl < maxLv(L) && S.castagne >= costoLivello(L)); bt.classList.toggle('sel', S.sel === +bt.dataset.i); bt.classList.toggle('blk', L.bloccato > 0); }); }
@@ -6179,6 +6183,8 @@ const SCRIGNI_N = {legno:'Scrigno di legno', argento:'Scrigno d’argento', oro:
 function giornoOggi(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 // una volta al giorno per ogni chiave (per non regalare scrigni all'infinito)
 function unaVoltaOggi(k){ const kk = 'difendi-smerillo-scr-' + k; try { if (localStorage.getItem(kk) === giornoOggi()) return false; localStorage.setItem(kk, giornoOggi()); } catch(e){} return true; }
+// sblocchi della Difesa in tempo reale: come in Bloons, salendo di livello col profilo si aprono difese nuove e i livelli alti
+const SBLOCCHI_RT = [{L:3, k:'eroe', n:'Difesa: l\'Eroe'}, {L:4, k:'liv4', n:'Difese al livello 4'}, {L:5, k:'fucina', n:'Difesa: la Fucina'}, {L:6, k:'liv5', n:'Difese al livello 5'}, {L:7, k:'mangano', n:'Difesa: il Mangano'}];
 const PROF = (() => {
   const KEY = 'difendi-smerillo-profilo', MAXL = 30;
   const leggi = () => { let p = null; try { p = JSON.parse(localStorage.getItem(KEY)); } catch(e){} if (!p || typeof p !== 'object') p = {};
@@ -6233,7 +6239,7 @@ const PROF = (() => {
     const ic = /Livello/.test(x[0]) ? '⬆' : '★'; el.innerHTML = `<span class="pt-ic">${ic}</span><span class="pt-tx"><b>${x[0].replace(/^⬆️\s*/, '')}</b>${x[1] ? '<small>' + x[1] + '</small>' : ''}</span>`; el.classList.remove('via'); el.classList.add('su');
     try { TB && SUONI.suona('scrigno'); } catch(e){}
     setTimeout(() => { el.classList.remove('su'); el.classList.add('via'); setTimeout(prossimo, 350); }, 3200); }
-  function nuoviPremi(L){ const out = []; for (const v of Object.values(AVATAR)) if (v.liv === L) out.push('Personaggio ' + v.n); for (const v of Object.values(CORNICI)) if (v.liv === L) out.push('Cornice ' + v.n); for (const v of Object.values(TITOLI)) if (v.liv === L) out.push('Titolo «' + v.n + '»'); return out; }
+  function nuoviPremi(L){ const out = []; for (const v of Object.values(AVATAR)) if (v.liv === L) out.push('Personaggio ' + v.n); for (const v of Object.values(CORNICI)) if (v.liv === L) out.push('Cornice ' + v.n); for (const v of Object.values(TITOLI)) if (v.liv === L) out.push('Titolo «' + v.n + '»'); for (const v of SBLOCCHI_RT) if (v.L === L) out.push(v.n); return out; }
   function daiXP(n){ if (!(n > 0)) return; const p = leggi(), a = livello(p.xp).L; p.xp += Math.round(n); scrivi(p); const b = livello(p.xp).L;
     for (let L = a + 1; L <= b; L++){ const pr = nuoviPremi(L); avviso(`⬆️ Livello ${L}!`, pr.length ? 'Nuovo: ' + pr.join(', ') : 'Continua così'); } }
   function leggenda(id){ const p = leggi(); if (p.leg[id]) return; const q = LEGGENDE.find(x => x.id === id); if (!q) return; p.leg[id] = Date.now(); scrivi(p);
