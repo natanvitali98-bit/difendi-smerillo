@@ -4823,7 +4823,7 @@ function festaOndata(premio){ let d = document.getElementById('rtFesta'); if (!d
 function annunciaOndata(n, tot, nome, desc, coda, ultima){ let d = document.getElementById('rtAnn'); if (!d){ d = document.createElement('div'); d.id = 'rtAnn'; document.body.append(d); }
   const conta = {}; for (const q of (coda || [])) conta[q.id] = (conta[q.id] || 0) + 1;
   d.className = 'rta' + (ultima ? ' ultima' : '');
-  d.innerHTML = `<div class="rta-vig"></div><div class="rta-box"><div class="rta-k">${ultima ? 'ULTIMA ONDATA' : 'ONDATA'}</div><div class="rta-n">${n}<small>/${tot}</small></div>${nome ? `<div class="rta-nome"></div>` : ''}<div class="rta-nem"></div>${desc ? `<div class="rta-desc"></div>` : ''}</div>`;
+  d.innerHTML = `<div class="rta-vig"></div><div class="rta-box"><div class="rta-k">${ultima ? 'ULTIMA ONDATA' : 'ONDATA'}</div><div class="rta-n">${n}<small>/${tot}</small></div>${nome ? `<div class="rta-nome"></div>` : ''}<div class="rta-nem"></div></div>`; desc = ''; /* niente frase lunga: bastano numero, nome e nemici */
   if (nome) d.querySelector('.rta-nome').textContent = nome; if (desc) d.querySelector('.rta-desc').textContent = desc;
   const riga = d.querySelector('.rta-nem'); let i = 0;
   for (const [id, k] of Object.entries(conta).slice(0, 6)){ const g = document.createElement('span'); g.className = 'rta-g'; g.style.setProperty('--i', i++); try { g.append(sprIcon(id)); } catch(e){} const b = document.createElement('b'); b.textContent = '×' + k; g.append(b); riga.append(g); }
@@ -5352,7 +5352,7 @@ function draw(T){
     const fw = ctx.measureText(ft).width + 12; ctx.fillStyle = 'rgba(32,32,40,.78)'; ctx.fillRect(4, SH - 46, fw, 20);
     ctx.fillStyle = S.falcoCd > 0 ? '#c8ccd8' : '#f8d048'; ctx.fillText(ft, 10, SH - 31);
     }
-    if (S.trovati){ const t2 = `Fossili trovati: ${S.trovati}`; const w2 = ctx.measureText(t2).width + 12; ctx.fillStyle = 'rgba(32,32,40,.78)'; ctx.fillRect(4, SH - 68, w2, 20); ctx.fillStyle = '#f0e2bc'; ctx.fillText(t2, 10, SH - 53); }
+    if (false && S.trovati){ const t2 = `Fossili trovati: ${S.trovati}`; /* tolta: scritta non essenziale, finiva sotto i tasti */ const w2 = ctx.measureText(t2).width + 12; ctx.fillStyle = 'rgba(32,32,40,.78)'; ctx.fillRect(4, SH - 68, w2, 20); ctx.fillStyle = '#f0e2bc'; ctx.fillText(t2, 10, SH - 53); }
     if (S.banner){ const bt = S.banner.t, a = Math.min(1, bt*5, (3.5 - bt)*2), pop = bt < .25 ? .7 + (bt/.25)*.38 : bt < .38 ? 1.08 - ((bt - .25)/.13)*.08 : 1; ctx.globalAlpha = Math.max(0, a); ctx.textAlign = 'center';
       const fT = Math.min(26, Math.max(18, SW/26)); ctx.font = `400 ${fT}px "Lilita One", sans-serif`; const w3 = Math.min(SW - 16, Math.max(ctx.measureText(S.banner.titolo).width + 40, 220));
       ctx.font = '700 13px "Atkinson Hyperlegible", sans-serif'; const righe = []; let riga = ''; for (const p of (S.banner.testo||'').split(' ')){ if (ctx.measureText(riga + ' ' + p).width > w3 - 28 && riga){ righe.push(riga); riga = p; } else riga = riga ? riga + ' ' + p : p; } if (riga) righe.push(riga);
@@ -5849,9 +5849,9 @@ function zoneLibere(){ const rel = ((S.inCorso ? S.vieAttive : S.prossima && S.p
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.drawImage(bianco, dx, dy); g.globalCompositeOperation = 'destination-out'; g.drawImage(ZONE.c, 0, 0); g.globalCompositeOperation = 'source-over'; /* bordo bianco netto */
     g.globalAlpha = .38; g.drawImage(verde, 0, 0); g.globalAlpha = 1; ZONE.fin = f; } /* dentro: verde chiaro trasparente */
   return ZONE.fin || ZONE.c; }
-function iniziaTrasNeg(ev, t){ if (!S || S.fine || !sbloccoRT(t)) return; TRAS_NEG = {t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, cx:ev.clientX, cy:ev.clientY, on:false, tocco: ev.pointerType !== 'mouse'}; }
+function iniziaTrasNeg(ev, t){ if (!S || S.fine || !sbloccoRT(t)) return; TRAS_NEG = {t, id:ev.pointerId, x:ev.clientX, y:ev.clientY, cx:ev.clientX, cy:ev.clientY, on:false, tocco: ev.pointerType !== 'mouse', t0: performance.now()}; if (ULT_TS && performance.now() - ULT_TS.t < 120) TRAS_NEG.tid = ULT_TS.id; }
 /* il dito muove la difesa: arriva sia dai pointer sia dai touch (Safari a volte interrompe i pointer) */
-function muoviTras(x, y){ const T_ = TRAS_NEG; if (!T_ || !S) return; T_.cx = x; T_.cy = y; const dx = x - T_.x, dy = y - T_.y;
+function muoviTras(x, y){ const T_ = TRAS_NEG; if (!T_ || !S) return; T_.cx = x; T_.cy = y; T_.ult = performance.now(); const dx = x - T_.x, dy = y - T_.y;
   if (!T_.on){ const d = Math.hypot(dx, dy); if (d < 8) return; const lato = document.body.classList.contains('rt-oriz'), fuori = !T_.tocco || (lato ? (dx < 0 && -dx > Math.abs(dy)*.6) : (dy < 0 && -dy > Math.abs(dx)*.6)); if (!fuori){ TRAS_NEG = null; return; }
     const off = NEGOZIO.find(q => q.tipo === T_.t); if (S.castagne < off.costo){ TRAS_NEG = null; try { toastMenu('Servono ' + off.costo + ' castagne per ' + off.nome + '.'); } catch(e){} return; }
     T_.on = true; S.sel = null; NEG = false; try { chiudiAnello(); } catch(e){} try { SUONI.suona('alza'); SUONI.vibra(10); } catch(e){} document.body.classList.add('rt-tras'); }
@@ -5865,8 +5865,10 @@ const TOUCH_OK = 'ontouchstart' in window;
 addEventListener('pointermove', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id) return; muoviTras(ev.clientX, ev.clientY); }, {passive:true});
 addEventListener('pointerup', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id || (T_.tocco && TOUCH_OK)) return; chiudiTras(true); }, true);
 addEventListener('pointercancel', ev => { const T_ = TRAS_NEG; if (!T_ || ev.pointerId !== T_.id || (T_.tocco && TOUCH_OK)) return; chiudiTras(false); }, true);
-document.addEventListener('touchmove', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; const q = ev.touches[0]; if (q) muoviTras(q.clientX, q.clientY); if (TRAS_NEG && TRAS_NEG.on && ev.cancelable) ev.preventDefault(); }, {passive:false, capture:true}); /* trascinando, la barra non scorre e la pagina non si muove */
-document.addEventListener('touchend', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco || ev.touches.length) return; chiudiTras(true); }, {capture:true});
+let ULT_TS = null; document.addEventListener('touchstart', ev => { const ct = ev.changedTouches[0]; if (ct) ULT_TS = {id: ct.identifier, t: performance.now()}; const T_ = TRAS_NEG; if (!T_ || !ct) return; if (T_.tid === undefined && performance.now() - T_.t0 < 120) T_.tid = ct.identifier; else if (T_.on && ct.identifier !== T_.tid) chiudiTras(false); }, {capture:true, passive:true}); /* un dito nuovo mentre il trascinamento è rimasto aperto: si chiude */
+addEventListener('blur', () => { if (TRAS_NEG) chiudiTras(false); }); document.addEventListener('visibilitychange', () => { if (document.hidden && TRAS_NEG) chiudiTras(false); });
+document.addEventListener('touchmove', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; const q = T_.tid !== undefined ? [...ev.touches].find(t => t.identifier === T_.tid) : ev.touches[0]; if (!q) return; muoviTras(q.clientX, q.clientY); if (TRAS_NEG && TRAS_NEG.on && ev.cancelable) ev.preventDefault(); }, {passive:false, capture:true}); /* trascinando, la barra non scorre e la pagina non si muove */
+document.addEventListener('touchend', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; if (T_.tid !== undefined ? [...ev.touches].some(t => t.identifier === T_.tid) : ev.touches.length) return; chiudiTras(true); }, {capture:true});
 document.addEventListener('touchcancel', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; chiudiTras(false); }, {capture:true});
 /* l'icona nella barra è la difesa vera, disegnata come sulla mappa: così si capisce subito cosa costruisci */
 const ICO_DIF = {};
@@ -11690,6 +11692,7 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
   else autoSpia(false);
   if (S && !PCK && S.inizioFacile && S.inCorso && S.ondata <= 3 && !trascina && performance.now() - ULT_TRASC > 3500 && Math.floor(T*2) !== Math.floor((T - dt)*2)) seguiBattaglia();
   if (S && !S.fine && !MOD && (!ZONE || !ZONE.fin)) try { zoneLibere(); } catch(e){} /* le zone libere si preparano in sottofondo, pronte quando servono */
+  if (TRAS_NEG && performance.now() - (TRAS_NEG.ult || TRAS_NEG.t0 || 0) > 6000) chiudiTras(false); /* rete di sicurezza: se il telefono perde la fine del tocco, il trascinamento non resta appeso */
   if (S && TRAS_NEG && TRAS_NEG.on){ S.zoomT = null; S.camT = null; ULT_TRASC = performance.now(); ghostDa(TRAS_NEG.t, TRAS_NEG.cx, TRAS_NEG.cy, TRAS_NEG.tocco); } /* mentre trascini la camera sta ferma e la difesa resta sotto il dito a ogni fotogramma */
   if (S && S.zoomT){ const cx = SW/2, cy = SH/2, wx = (cx - ox)/scale, wy = (cy - oy)/scale; scale += (S.zoomT - scale)*Math.min(1, dt*1.8); if (Math.abs(S.zoomT - scale) < .01){ scale = S.zoomT; S.zoomT = null; } limita(); if (!S.camT){ camX += wx - (cx - ox)/scale; camY += wy - (cy - oy)/scale; limita(); } }
   if (S && S.camT){ const fz = S.zoomT ? 1.8 : 6; camX += (S.camT.x - camX)*Math.min(1, dt*fz); camY += (S.camT.y - camY)*Math.min(1, dt*fz); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
@@ -12286,7 +12289,7 @@ html.pcbig .scr-stage .scr-raggi { width: 2200px; height: 2200px; margin: -1100p
 #rtAnn .rta-desc{font:600 13px/1.3 var(--f-body);max-width:380px;opacity:.95;margin-top:2px}
 #rtAnn:has(.rta-desc) .rta-box{animation:rtaIn .5s cubic-bezier(.2,1.5,.4,1) both, rtaOut .35s ease-in 2.25s forwards}
 @keyframes rtaVig{0%{box-shadow:inset 0 0 0 0 rgba(224,72,48,0)}30%{box-shadow:inset 0 0 90px 24px rgba(224,72,48,.55)}100%{box-shadow:inset 0 0 0 0 rgba(224,72,48,0)}}
-@keyframes rtaIn{0%{transform:translate(-50%,-50%) scale(2.6);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes rtaIn{0%{transform:translate(-50%,-50%) scale(1.5);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
 @keyframes rtaOut{to{transform:translate(-50%,-90%) scale(.9);opacity:0}}
 @keyframes rtaNum{0%{transform:scale(.3) rotate(-12deg)}100%{transform:none}}
 @keyframes rtaPop{0%{transform:scale(0) translateY(10px);opacity:0}100%{transform:none;opacity:1}}
