@@ -1456,7 +1456,7 @@ body.rt-kr.rt-oriz #torri .chip.shop{touch-action:pan-y}
 body.rt-tras #negozio{opacity:.45;transition:opacity .15s}
 body.rt-tras #rtPan,body.rt-tras #cards{pointer-events:none}
 body.rt-kr #torri .chip{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:3px 1px 2px!important;height:60px!important;min-width:0!important;gap:0!important;border-radius:12px!important;border-width:2px!important;box-shadow:0 3px 0 var(--linea)!important;text-align:center}
-body.rt-kr #torri .chip canvas{height:24px!important;flex-shrink:0}
+body.rt-kr #torri .chip canvas{height:30px!important;max-width:46px;object-fit:contain;flex-shrink:0;image-rendering:pixelated}
 body.rt-kr #torri .chip .cn{font-size:10.5px!important;line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 body.rt-kr #torri .chip .cl{font-size:11.5px!important;margin:0!important;justify-content:center;display:flex;align-items:center;gap:1px}
 body.rt-kr #torri .chip.shop:not(.can){opacity:1!important;background:#e3e5ee!important}
@@ -4905,94 +4905,115 @@ function ellisse(e, n, z, r, col){ b.fillStyle = col; const k = Math.max(16, Mat
 // livello 1: legno e poco altro; livello 2: più grande; livello 3: la struttura finale in pietra, diversa per ogni specialità
 
 // ===== nuova grafica delle difese costruite: piccoli edifici in 3/4 come le case del paese (faccia davanti, tetto visto dall'alto, fianco in ombra), pixel interi =====
-const AP = {O:'#1c1a24', PT:'#efe6cf', PF:'#cdbd98', PS:'#9a8968', PL:'#a8977a', LT:'#c99158', LF:'#9e6637', LS:'#6a4020', TT:'#ea8a5e', TF:'#c8603e', TS:'#8e3a28', FE:'#5c5c6a', FE2:'#9a9aaa', OR:'#f8d048', RO:'#d8402c', BI:'#f4f0e4', VE:'#4a8a3a'};
-const AP_PIETRE = ['#d6c7a2', '#cbbb95', '#c1b089', '#d1c29d', '#bfae86'], AP_LEGNO = ['#a86c3a', '#9a6234', '#b07440', '#94602f'];
-/* parti fisse delle difese (muri di pietre, tavole, tetti) disegnate una volta e poi copiate: il telefono resta fluido */
+/* parti fisse delle difese disegnate una volta e poi copiate: il telefono resta fluido */
 const ART_MEMO = new Map();
 function memoArt(key, ox, oy, W, H, fn){ let c = ART_MEMO.get(key); if (!c){ if (ART_MEMO.size > 400) ART_MEMO.clear(); c = document.createElement('canvas'); c.width = W; c.height = H; const cx = c.getContext('2d'), b0 = b; b = cx; try { b.translate(-ox, -oy); fn(); } finally { b = b0; } ART_MEMO.set(key, c); } b.drawImage(c, ox, oy); }
-/* ===== DIFESE PIÙ GRANDI E CURATE: pietre una per una, tavole con le venature, finestre col davanzale, tetti di coppi a file, luce dall'alto a sinistra ===== */
-function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, fz = riduci ? 0 : Math.round(Math.sin(T*14 + L.e)), seme = Math.round(L.e*7 + L.n*13);
+const AP = {O:'#1c1a24', PT:'#efe6cf', PF:'#cdbd98', PS:'#9a8968', PL:'#a8977a', LT:'#c99158', LF:'#9e6637', LS:'#6a4020', TT:'#ea8a5e', TF:'#c8603e', TS:'#8e3a28', FE:'#5c5c6a', FE2:'#9a9aaa', OR:'#f8d048', RO:'#d8402c', BI:'#f4f0e4', VE:'#4a8a3a'};
+const AP_PIETRE = ['#d6c7a2', '#cbbb95', '#c1b089', '#d1c29d', '#bfae86'];
+/* il colore di ogni difesa: lo stesso sulla fascia della base, sui vestiti e nella barra, così si riconosce a colpo d'occhio */
+const COL_DIF = {vedetta:'#3a6ad8', piazza:'#e86a1c', nido:'#3a9a4a', milizia:'#d8402c', campanile:'#e8b020', logge:'#7a4a22', fucina:'#7a52b8', mangano:'#2a8aa0', eroe:'#a878e0'};
+/* omino a pixel: 7x11, contorno scuro. H cappello, S pelle, T vestito, t vestito in ombra, B cintura, L gambe */
+const OMINO = ['..kkk..','.kHHHk.','kHHHHHk','.kSSek.','.kSSSk.','kkTTTkk','kTTTTTk','kTBBBTk','.kTtTk.','.kL.Lk.','.kk.kk.'];
+const OMINO_ELMO = ['..kkk..','.kFFFk.','kFfFFFk','.kSSek.','.kSSSk.','kkTTTkk','kTTTTTk','kTBBBTk','.kTtTk.','.kL.Lk.','.kk.kk.'];
+const sch = (c, k) => { const n = parseInt(c.slice(1), 16); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v*k))).toString(16).padStart(2, '0')).join(''); };
+/* ===== DIFESE COME IN BLOONS: basse e rotonde (non coprono la strada), ognuna col suo colore, la sua sagoma e il suo personaggio che si muove ===== */
+function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, seme = Math.abs(Math.round(L.e*7 + L.n*13)), C = COL_DIF[t] || AP.RO, ani = L.anim > 0 ? Math.min(1, L.anim) : 0, rid = riduci;
   const r = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
   const pl = (x0, y0, x1, y1, c) => { b.fillStyle = c; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) b.fillRect(Math.round(x0 + (x1 - x0)*k/n), Math.round(y0 + (y1 - y0)*k/n), 1, 1); };
-  const h3 = (a, c) => { let v = (a*73856093) ^ (c*19349663) ^ seme; v = (v ^ (v >>> 13))*1274126177; return ((v ^ (v >>> 16)) >>> 0) % 997; };
-  // pietre: file alte 3, blocchi di 4-5 sfalsati, ognuno con la sua tinta e un pixel di luce
-  const pietre = (x0, y0, w, h, scuro) => { for (let fy = 0; fy*3 < h; fy++){ const yb = y0 - fy*3 - 3, hh = Math.min(3, h - fy*3); let x = -((fy % 2) ? 2 : 0);
-      while (x < w){ const bw = 4 + (h3(x, fy) % 2), xa = Math.max(0, x), xb = Math.min(w, x + bw); if (xb > xa){ const c = AP_PIETRE[h3(x + 7, fy) % AP_PIETRE.length]; r(x0 + xa, yb + (3 - hh), xb - xa, hh, scuro ? sh(c) : c); r(x0 + xa, yb + (3 - hh), 1, 1, scuro ? c : '#ece2c4'); r(x0 + xb - 1, yb + (3 - hh), 1, hh, scuro ? '#7c6e52' : AP.PL); } x += bw; }
-      r(x0, yb + 2, w, 1, scuro ? '#76684e' : AP.PL); } };
-  const sh = c => { const n = parseInt(c.slice(1), 16), k = .78; return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(v*k).toString(16).padStart(2, '0')).join(''); };
-  // tavole di legno verticali con le venature
-  const tavole = (x0, y0, w, h, scuro) => { for (let x = 0; x < w; x += 2){ const c = AP_LEGNO[h3(x, 3) % AP_LEGNO.length]; r(x0 + x, y0 - h, Math.min(2, w - x), h, scuro ? sh(c) : c); if (x) r(x0 + x, y0 - h, 1, h, scuro ? '#4e2f17' : AP.LS); for (let y = 2 + h3(x, 5) % 4; y < h - 1; y += 5) r(x0 + x + 1, y0 - h + y, 1, 2, scuro ? '#5a3a1e' : '#87542b'); } };
-  // blocco in 3/4 con materiale: faccia davanti, tetto piatto, fianco in ombra, contorno, ombra a terra
-  const blocco = (x0, y0, w, h, dp, mat) => memoArt('b' + [x0, y0, w, h, dp, mat, seme], x0 - 2, y0 - h - dp - 2, w + dp + 4, h + dp + 4, () => blocco0(x0, y0, w, h, dp, mat));
-  const blocco0 = (x0, y0, w, h, dp, mat) => { const P_ = mat === 'p'; for (let j = 1; j <= dp; j++) r(x0 + w - 1 + j, y0 - h - j + 1, 1, h, P_ ? AP.PS : AP.LS);
-    if (P_) pietre(x0 + w, y0, dp, h, true); for (let k = 1; k <= dp; k++) r(x0 + k, y0 - h - k, w, 1, P_ ? AP.PT : AP.LT); r(x0 + 1, y0 - h - 1, w - 1, 1, P_ ? '#fffaea' : '#e0aa70');
-    if (P_) pietre(x0, y0, w, h); else tavole(x0, y0, w, h); r(x0, y0 - h, w, 1, P_ ? '#f6eedb' : '#d69a5e'); r(x0, y0 - 1, w, 1, P_ ? '#8c7c5c' : AP.LS);
-    for (let j = 1; j <= dp; j++){ const yy = y0 - j + 1; r(x0 + w - 1 + j, yy - h, 1, 1, P_ ? '#c9b994' : '#b07a46'); }
-    r(x0 - 1, y0 - h, 1, h + 1, AP.O); r(x0, y0, w, 1, AP.O); for (let j = 1; j <= dp; j++){ r(x0 + w - 1 + j, y0 - j + 1, 1, 1, AP.O); r(x0 + j - 1, y0 - h - j, 1, 1, AP.O); } r(x0 + dp, y0 - h - dp - 1, w, 1, AP.O); r(x0 + w + dp, y0 - h - dp, 1, h, AP.O); };
-  const finestra = (x, y, w, h) => { r(x - 1, y - 1, w + 2, h + 2, AP.O); r(x, y, w, h, '#3a3046'); r(x, y, w, 1, '#5a4c6a'); r(x - 2, y, 1, h, '#4a7a3a'); r(x + w + 1, y, 1, h, '#4a7a3a'); r(x - 3, y, 1, h, AP.O); r(x + w + 2, y, 1, h, AP.O); if (w >= 3) r(x + Math.floor(w/2), y, 1, h, AP.LF); r(x, y + h, w, 1, '#e2d6b6'); }; /* finestra con le persiane verdi: niente puntini, così non sembra un occhio */
-  const feritoia = (x, y, h) => { r(x - 1, y - 1, 3, h + 2, AP.O); r(x, y, 1, h, '#2a2436'); r(x - 1, y + h + 1, 3, 1, '#f2e8d0'); };
-  const portone = (x, y, w, h) => { r(x - 1, y - h, w + 2, h, AP.O); r(x, y - h + 1, w, h - 1, AP.LF); for (let k = 1; k < w; k += 2) r(x + k, y - h + 1, 1, h - 1, AP.LS); r(x, y - h + 1, 1, 1, AP.O); r(x + w - 1, y - h + 1, 1, 1, AP.O); r(x, y - Math.ceil(h/2), w, 1, AP.FE); r(x + w - 2, y - Math.ceil(h/2) + 1, 1, 1, AP.OR); r(x - 2, y - h - 1, w + 4, 1, '#f2e8d0'); };
-  // tetto a padiglione di coppi a file, con colmo chiaro e gronda che fa ombra sul muro
-  const tetto = (x0, y0, w, dp, hh) => memoArt('t' + [x0, y0, w, dp, hh], x0 - 4, y0 - hh - dp - 3, w + dp + 9, hh + dp + 6, () => tetto0(x0, y0, w, dp, hh));
-  const tetto0 = (x0, y0, w, dp, hh) => { r(x0, y0 + 1, w, 1, 'rgba(40,24,16,.35)'); for (let i = 0; i < hh; i++){ const x = x0 - 1 + i, ww = w + 2 - 2*i, d = Math.max(1, dp - Math.floor(i/2)), y = y0 - i; if (ww <= 0) break;
-      const sp2 = Math.max(1, Math.floor(ww*.62)); for (let k = 1; k <= d; k++){ r(x + k, y - k, sp2, 1, k % 2 ? AP.TT : '#f09a6c'); r(x + k + sp2, y - k, ww - sp2, 1, k % 2 ? '#b8573a' : '#a84c32'); }
-      for (let q = 0; q < ww; q++) r(x + q, y, 1, 1, (q + i) % 3 === 0 ? AP.TS : (hh - i) % 2 ? AP.TF : '#b25234'); r(x - 1, y, 1, 1, AP.O); r(x + ww + d, y - d + 1, 1, 1, AP.O); if (i === hh - 1 || ww <= 2) r(x + 1, y - d, Math.max(1, ww - 2), 1, '#ffd0a8'); }
-    r(x0 - 2, y0 + 1, w + 4, 1, AP.O); };
-  const merli = (x0, y0, w, dp, c) => { for (let x = 0; x < w - 1; x += 5){ r(x0 + x - 1, y0 - 4, 5, 4, AP.O); r(x0 + x, y0 - 3, 3, 3, c); r(x0 + x, y0 - 3, 3, 1, '#fffaea'); r(x0 + x + 2, y0 - 2, 1, 2, AP.PF); } for (let j2 = 2; j2 <= dp; j2 += 3){ const X0 = x0 + w - 1 + j2, Y0 = y0 - j2 + 1; r(X0 - 1, Y0 - 4, 3, 4, AP.O); r(X0, Y0 - 3, 1, 3, AP.PS); } }; /* merli veri sul bordo davanti e sul fianco */
-  const mensole = (x0, y0, w) => { for (let x = 1; x < w; x += 3){ r(x0 + x, y0, 2, 2, AP.O); r(x0 + x, y0, 1, 1, AP.PF); } };
-  const ban = (x, y, c) => { const o = riduci ? 0 : Math.round(Math.sin(T*5 + L.n)), o2 = riduci ? 0 : Math.round(Math.sin(T*5 + L.n - 1.2)); r(x, y, 1, 14, AP.O); r(x, y - 1, 1, 1, AP.OR); r(x + 1, y + 1 + o, 4, 6, AP.O); r(x + 5, y + 1 + o2, 3, 6, AP.O); r(x + 1, y + 2 + o, 3, 4, c); r(x + 4, y + 2 + o2, 3, 4, c); r(x + 1, y + 2 + o, 6, 1, c === AP.OR ? '#fff4c0' : '#f07a5a'); };
-  const ombra = w => { b.fillStyle = 'rgba(20,16,30,.28)'; b.fillRect(-Math.round(w/2) - 1, 0, w + 4, 2); };
-  const oro = lv >= 5, banC = oro ? AP.OR : AP.RO;
-  const finale = (x0, y0, w, h) => { if (oro){ r(x0, y0 - h, w, 1, AP.OR); r(x0 - 1, y0 - h - 1, 1, 1, '#fff4c0'); } };
-  if (t === 'vedetta'){
-    if (lv === 1){ ombra(16); for (const lx of [-7, 6]){ r(lx - 1, -13, 3, 13, AP.O); r(lx, -13, 1, 13, AP.LF); } pl(-6, -1, 5, -11, AP.LS); pl(-6, -11, 5, -1, AP.LS); r(-6, -6, 12, 1, AP.LS); blocco(-8, -12, 16, 2, 4, 'l'); for (let k = -9; k <= 7; k += 4) r(k + 4, -19, 1, 3, AP.LS); r(-5, -19, 16, 1, AP.LF); }
-    else if (lv === 2){ ombra(15); blocco(-7, 0, 14, 16, 4, 'l'); r(-7, -9, 14, 1, AP.LS); finestra(-2, -12, 3, 3); portone(-2, 0, 4, 6); tetto(-7, -17, 14, 4, 5); }
-    else { ombra(17); blocco(-7, 0, 15, 20, 4, 'p'); portone(-2, 0, 4, 7); feritoia(0, -14, 4); mensole(-7, -20, 15); merli(-7, -20, 15, 4, AP.PT); finale(-7, 0, 15, 20); if (lv >= 4) ban(-10, -38, banC); }
-  } else if (t === 'piazza'){
-    const bw = lv >= 3 ? 16 : lv === 2 ? 13 : 10, bx = -Math.round(bw/2); ombra(bw);
-    blocco(bx, 0, bw, lv >= 3 ? 7 : 4, 4, 'p');
-    const top = lv >= 3 ? -8 : -5, cw = bw - 2; r(bx, top - 4, cw + 2, 4, AP.O); r(bx + 1, top - 4, cw, 3, AP.FE); r(bx + 1, top - 4, cw, 1, AP.FE2); for (let k = bx + 3; k < bx + cw; k += 3) r(k, top - 3, 1, 2, '#46465a');
-    r(bx + 2, top - 5, cw - 2, 1, '#6a2a1a'); for (let k = 0; k < cw - 2; k++) r(bx + 2 + k, top - 5, 1, 1, (k + Math.round(T*6)) % 3 ? '#a03018' : '#f06030'); /* braci che pulsano */
-    const fy = top - 7 - fz; r(bx + 3, fy + 1, cw - 4, 2, '#e04820'); r(bx + 4, fy - fz, cw - 6, 2, '#f08838'); r(bx + 5, fy - 2 - (fz > 0 ? 1 : 0), cw - 8, 2, AP.OR); r(bx + Math.round(cw/2), fy - 4, 1, 2, '#fff4c0');
-    if (lv >= 2){ r(bx - 1, top, 1, 3, AP.O); r(bx + cw + 2, top, 1, 3, AP.O); } if (lv >= 3){ for (const sx of [bx - 3, bx + bw + 1]){ r(sx, -4, 3, 4, AP.O); r(sx + 1, -3, 1, 3, '#7a5a3a'); } }
-    if (lv >= 4) ban(bx + bw + 4, -20, banC); finale(bx, 0, bw, lv >= 3 ? 7 : 4);
-  } else if (t === 'nido'){
-    if (lv === 1){ ombra(8); r(-1, -19, 3, 19, AP.O); r(0, -19, 1, 19, AP.LF); pl(-5, -2, 0, -9, AP.LS); r(-5, -16, 11, 1, AP.LS); r(-6, -21, 13, 3, AP.O); r(-5, -21, 11, 2, '#8a6a3a'); for (let k = -5; k < 6; k += 2) r(k, -20, 1, 1, '#b8945a'); }
-    else if (lv === 2){ ombra(12); blocco(-6, 0, 11, 12, 3, 'l'); r(-2, -8, 3, 3, AP.O); r(-1, -7, 1, 2, '#2a2436'); r(-4, -4, 8, 1, AP.LS); r(-3, -5, 6, 1, '#b8945a'); tetto(-6, -13, 11, 3, 5); }
-    else { ombra(14); blocco(-6, 0, 12, 19, 3, 'p'); r(-5, -12, 11, 1, AP.O); r(-5, -11, 11, 1, AP.LF); for (const ox of [-4, -1, 2]){ r(ox, -15, 2, 3, AP.O); r(ox, -15, 2, 1, '#5a4c6a'); } /* colombaia: tre buchetti in fila sopra una mensola di legno */ portone(-2, 0, 4, 6); tetto(-6, -20, 12, 3, 6); if (lv >= 4) ban(-9, -36, banC); finale(-6, 0, 12, 19); }
-    const hy = lv === 1 ? -22 : lv === 2 ? -20 : -27; if (L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, 0, hy, L.aimA !== undefined ? Math.cos(L.aimA) < 0 : L.e > 0, 1);
-    if (sp === 1 && lv >= 2 && L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, 5, hy + 2, true, 1);
-  } else if (t === 'milizia'){
-    if (lv === 1){ ombra(20); for (let i = 0; i < 11; i++){ r(-i, -11 + i, 2*i + 1, 1, i % 2 ? AP.RO : AP.BI); r(i + 1, -11 + i, 3, 1, i % 2 ? '#a02c20' : '#c8c0b0'); r(-i - 1, -11 + i, 1, 1, AP.O); r(i + 4, -11 + i, 1, 1, AP.O); } r(-2, -5, 4, 5, AP.O); r(-1, -4, 2, 4, '#3a2a30'); r(0, -16, 1, 5, AP.LS); r(1, -16, 4, 3, AP.RO); r(-12, 0, 26, 1, AP.O); }
-    else if (lv === 2){ ombra(22); for (let x = -10; x <= 10; x += 2){ r(x, -6, 2, 6, x % 4 ? AP.LF : AP.LT); r(x, -7, 1, 1, AP.O); r(x + 1, -7, 1, 1, AP.LS); } blocco(-6, 0, 12, 8, 3, 'l'); portone(-2, 0, 4, 5); tetto(-6, -9, 12, 3, 4); r(-10, -1, 21, 1, AP.LS); }
-    else { ombra(18); blocco(-8, 0, 16, 11, 4, 'p'); portone(-2, 0, 4, 7); finestra(-5, -8, 2, 3); finestra(4, -8, 2, 3); r(-1, -10, 3, 3, AP.O); r(0, -9, 1, 1, sp === 0 ? AP.OR : AP.RO); /* lo scudo sopra la porta */ tetto(-8, -12, 16, 4, 5); ban(10, -28, banC); finale(-8, 0, 16, 11); }
-  } else if (t === 'campanile'){
-    const bell = (x, y) => { const o = L.anim > .3 && !riduci ? Math.round(Math.sin(T*20)) : 0; r(x - 3 + o, y, 6, 4, AP.O); r(x - 2 + o, y, 4, 3, AP.OR); r(x - 2 + o, y, 1, 2, '#fff0a0'); r(x - 3 + o, y + 3, 6, 1, '#c89a28'); r(x + o, y + 4, 1, 1, AP.O); };
-    if (lv === 1){ ombra(14); pl(-6, 0, -2, -16, AP.O); pl(-5, 0, -1, -16, AP.LF); pl(6, 0, 2, -16, AP.O); pl(5, 0, 1, -16, AP.LF); r(-3, -17, 7, 1, AP.LS); r(-4, -18, 9, 1, AP.O); bell(0, -15); }
-    else if (lv === 2){ ombra(12); blocco(-5, 0, 10, 18, 3, 'p'); r(-3, -16, 6, 7, AP.O); r(-2, -16, 4, 6, '#2a2436'); r(-2, -17, 4, 1, AP.O); bell(0, -15); r(-6, -19, 12, 1, AP.O); r(-5, -20, 10, 1, AP.PF); portone(-1, 0, 3, 5); }
-    else { ombra(14); blocco(-6, 0, 12, 26, 3, 'p'); r(-3, -22, 7, 8, AP.O); r(-2, -22, 5, 7, '#2a2436'); r(-1, -23, 3, 1, AP.O); bell(1, -20); mensole(-6, -26, 12); portone(-1, 0, 4, 6); tetto(-6, -27, 12, 3, 7); if (lv >= 4) ban(8, -44, banC); finale(-6, 0, 12, 26); }
-  } else if (t === 'logge'){
-    const sacco = (x, y, c) => { r(x, y - 5, 5, 5, AP.O); r(x + 1, y - 5, 3, 4, c); r(x + 1, y - 6, 3, 1, AP.O); r(x + 1, y - 4, 1, 1, '#e8d8a8'); };
-    if (lv === 1){ ombra(16); sacco(-8, 0, '#c8a868'); sacco(-3, 0, '#b89858'); sacco(2, 0, '#c8a868'); sacco(-5, -5, '#b89858'); r(6, -4, 5, 4, AP.O); r(7, -4, 3, 3, '#6a3818'); }
-    else if (lv === 2){ ombra(18); for (const lx of [-8, 7]){ r(lx, -13, 2, 13, AP.O); r(lx, -13, 1, 13, AP.LF); } for (let i = 0; i < 5; i++) r(-9 + i, -14 - i, 18, 1, i % 2 ? AP.TF : AP.TT); r(-10, -14, 1, 1, AP.O); blocco(-6, 0, 12, 4, 2, 'l'); for (let x = -5; x < 5; x += 3) r(x, -7, 2, 2, '#6a3818'); }
-    else { ombra(16); blocco(-7, 0, 14, 11, 4, 'p'); portone(-2, 0, 4, 7); finestra(-5, -8, 2, 2); finestra(4, -8, 2, 2); tetto(-7, -12, 14, 4, 5); if (!riduci && Math.random() < .3) r(4 + Math.round(Math.random()*2), -21 - Math.round(Math.random()*4), 1, 1, 'rgba(220,220,220,.8)'); if (lv >= 4) ban(-10, -26, banC); finale(-7, 0, 14, 11); }
-  } else if (t === 'fucina'){
-    const mart = L.anim > .6 ? 1 : 0, anv = (x, y) => { r(x - 4, y - 3, 9, 2, AP.O); r(x - 3, y - 3, 7, 1, AP.FE2); r(x - 1, y - 1, 3, 1, AP.O); r(x - 3, y, 7, 1, AP.O); r(x - 2, y, 5, 1, AP.FE); };
-    if (lv === 1){ ombra(10); blocco(-4, 0, 8, 2, 2, 'l'); anv(0, -3); r(-8, -8 + mart, 1, 6, AP.LS); r(-9, -9 + mart, 3, 2, AP.FE); }
-    else if (lv === 2){ ombra(14); blocco(-8, 0, 9, 7, 3, 'p'); r(-6, -4, 4, 4, AP.O); r(-5, -3, 2, 3, fz > 0 ? AP.OR : '#f08838'); r(-2, -16, 4, 9, AP.O); r(-1, -16, 2, 9, AP.PS); anv(6, -1); }
-    else { ombra(18); blocco(-8, 0, 16, 11, 4, 'p'); r(-3, -6, 6, 6, AP.O); r(-2, -5, 4, 5, fz > 0 ? AP.OR : '#f08838'); r(-1, -3, 2, 3, '#fff0a0'); tetto(-8, -12, 16, 4, 5); r(5, -24, 4, 8, AP.O); r(6, -24, 2, 8, AP.PS); r(5, -25, 4, 1, AP.FE); if (!riduci && Math.random() < .35) r(6 + Math.round(Math.random()*2), -28 - Math.round(Math.random()*4), 1, 1, 'rgba(200,200,200,.8)'); anv(11, -1); if (lv >= 4) ban(-11, -28, banC); finale(-8, 0, 16, 11); }
-  } else if (t === 'mangano'){
-    const su = L.anim > .4, cs = Math.cos(L.aimA ?? -.4) < 0 ? -1 : 1; ombra(18);
-    blocco(-8, 0, 16, lv >= 3 ? 4 : 3, 4, lv >= 3 ? 'p' : 'l'); for (const wx of [-7, 6]){ r(wx - 1, -2, 4, 4, AP.O); r(wx, -1, 2, 2, AP.LF); r(wx, -1, 1, 1, AP.LT); }
-    r(-5, -12, 2, 9, AP.O); r(-5, -12, 1, 9, AP.LF); r(4, -12, 2, 9, AP.O); r(4, -12, 1, 9, AP.LF); r(-5, -13, 11, 1, AP.O); pl(-4, -4, 4, -11, AP.LS);
-    const ang = su ? cs*-.25 : cs*-1.1, ex = Math.round(Math.sin(ang)*-15), ey = Math.round(-Math.cos(ang)*15); pl(0, -12, ex, -12 + ey, AP.O); pl(1, -12, ex + 1, -12 + ey, AP.LF); r(ex - 3, -12 + ey - 3, 5, 4, AP.O); r(ex - 2, -12 + ey - 3, 3, 2, '#8c8478');
-    r(-3, -11, 6, 4, AP.O); r(-2, -10, 4, 2, AP.FE); r(-2, -10, 4, 1, AP.FE2); if (lv >= 4) ban(-12, -26, banC);
+  const fl = L.aimA !== undefined ? Math.cos(L.aimA) < 0 : (L.e > 0); /* guarda verso il nemico */
+  const omino = (x, y, o) => { const M = o.elmo ? OMINO_ELMO : OMINO, pal = {k:AP.O, H:o.cap || sch(C, .8), S:'#f0c098', e:AP.O, T:o.col || C, t:sch(o.col || C, .72), B:'#5a3a1e', L:'#4a3a32', F:lv >= 5 ? AP.OR : '#a8acb8', f:'#e8ecf4'};
+    const by = o.bob || 0; for (let j = 0; j < M.length; j++){ const row = M[j], dy = j < 8 ? by : 0; for (let i = 0; i < 7; i++){ const ch = row[o.flip ? 6 - i : i]; if (ch !== '.') r(x - 3 + i, y - 11 + j + dy, 1, 1, pal[ch]); } } };
+  // la base rotonda vista in 3/4: legno al livello 1, pietra dal 2, merli dal 3, fascia del colore della difesa
+  const base = (rx, h, mat) => memoArt('d' + [rx, h, mat, C, lv >= 5, seme % 5], -rx - 2, -h - Math.ceil(rx/2) - 2, rx*2 + 5, h + rx + 5, () => {
+    const ry = Math.max(2, Math.round(rx*.5)), yr = x => Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))), P_ = mat === 'p';
+    for (let x = -rx; x <= rx; x++){ const y0 = -h + yr(x), lato = x < -rx*.4 ? 1.08 : x > rx*.45 ? .78 : .95; /* fianco: chiaro a sinistra, in ombra a destra */
+      for (let y = y0; y < yr(x); y++){ let c = P_ ? AP_PIETRE[(((((x + 9)/4 | 0) + ((y + 20)/3 | 0)*3 + seme) % 5) + 5) % 5] : ['#a86c3a', '#9a6234'][((x + 20) >> 1) % 2]; c = sch(c, lato);
+        if (P_ && ((y - y0) % 3 === 2 || (x + 9 + (((y - y0)/3 | 0) % 2)*2) % 4 === 0)) c = sch(c, .86); r(x, y, 1, 1, c); }
+      if (h >= 3){ const ym = Math.round(y0 + (yr(x) - y0)*.45); r(x, ym, 1, 1, lv >= 5 ? AP.OR : sch(C, lato)); } /* la fascia colorata */
+      r(x, yr(x), 1, 1, AP.O); }
+    for (let yy = -ry; yy <= ry; yy++){ const w = Math.round((rx + .5)*Math.sqrt(Math.max(0, 1 - (yy/(ry + .5))**2))); for (let x = -w; x <= w; x++){ const c = P_ ? (((x + yy*2 + seme) % 7 === 0) ? '#c8b892' : '#ddd0ae') : (((yy + 20) % 2) ? '#c99158' : '#b88048'); r(x, -h + yy, 1, 1, c); } r(-w - 1, -h + yy, 1, 1, AP.O); r(w + 1, -h + yy, 1, 1, AP.O); }
+    for (let x = -rx; x <= rx; x++) r(x, -h - yr(x) - 1, 1, 1, AP.O);
+    for (let x = -rx + 1; x <= rx - 1; x++) r(x, -h - yr(x), 1, 1, P_ ? '#f6eedb' : '#e0aa70'); /* bordo in luce */
+    for (let y = -h; y <= 0; y++){ r(-rx - 1, y, 1, 1, AP.O); r(rx + 1, y, 1, 1, AP.O); } });
+  const merli = (rx, h) => { const ry = Math.max(2, Math.round(rx*.5)); for (const x of [-rx + 1, -Math.round(rx/2), 0, Math.round(rx/2), rx - 1]){ const yy = -h + Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))); r(x - 1, yy - 2, 3, 2, '#e6dcc0'); r(x - 1, yy - 2, 3, 1, '#fffaea'); r(x + 1, yy - 2, 1, 2, AP.PS); } }; /* merli pieni, chiari, senza contorni scuri attorno */
+  const merliDietro = (rx, h) => { const ry = Math.max(2, Math.round(rx*.5)); for (const x of [-Math.round(rx/2), Math.round(rx/2)]){ const yy = -h - Math.round(ry*Math.sqrt(Math.max(0, 1 - (x/(rx + .5))**2))); r(x - 1, yy - 2, 3, 2, AP.PF); r(x + 1, yy - 2, 1, 2, AP.PS); } };
+  const ban = (x, y) => { const c = lv >= 5 ? AP.OR : C, o = rid ? 0 : Math.round(Math.sin(T*5 + L.n)), o2 = rid ? 0 : Math.round(Math.sin(T*5 + L.n - 1.3)); r(x, y, 1, 13, AP.O); r(x, y - 1, 1, 1, AP.OR); r(x + 1, y + o, 4, 6, AP.O); r(x + 5, y + o2, 3, 6, AP.O); r(x + 1, y + 1 + o, 3, 4, c); r(x + 4, y + 1 + o2, 3, 4, c); r(x + 1, y + 1 + o, 6, 1, sch(c, 1.3)); };
+  const rx = lv >= 3 ? 8 : lv === 2 ? 7 : 6, hb = lv >= 3 ? 5 : lv === 2 ? 3 : 2, mat = lv >= 2 ? 'p' : 'l', top = -hb; /* top: dove poggia la difesa */
+  const bob = rid ? 0 : (Math.sin(T*3 + seme) > .2 ? -1 : 0);
+  if (t !== 'logge'){ if (lv >= 3) merliDietro(rx, hb); base(rx, hb, mat); }
+  if (t === 'vedetta'){ /* BALESTRA: il balestriere in blu che punta il nemico */
+    const pesante = sp === 0 && lv >= 2, rapida = sp === 1 && lv >= 2;
+    if (lv >= 2){ r(-5, top - 5, 3, 4, AP.O); r(-4, top - 4, 1, 3, AP.LF); r(3, top - 5, 3, 4, AP.O); r(4, top - 4, 1, 3, AP.LF); r(-5, top - 3, 11, 2, AP.O); r(-4, top - 3, 9, 1, AP.LT); } /* parapetto di legno */
+    omino(0, top, {flip:fl, bob, elmo:lv >= 3, col:C});
+    const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a)*.7, rc = ani ? Math.round(Math.sin(ani*Math.PI)*1.5) : 0, cx = -ca*rc, cy = top - 6 - sa*rc, l1 = pesante ? 7 : 5, px1 = cx + ca*l1, py1 = cy + sa*l1, nx = -sa, ny = ca, ar = pesante ? 4 : 3;
+    pl(cx - ca*2, cy - sa*2, px1, py1, AP.O); pl(cx - ca, cy - sa, px1 - ca, py1 - sa, AP.LF); pl(px1 - nx*ar, py1 - ny*ar*.8, px1 + nx*ar, py1 + ny*ar*.8, AP.O);
+    const corda = ani > .5 ? .2 : 1; pl(px1 - nx*(ar - 1) - ca*corda, py1 - ny*(ar - 1)*.8 - sa*corda, px1 + nx*(ar - 1) - ca*corda, py1 + ny*(ar - 1)*.8 - sa*corda, pesante ? AP.OR : '#e8dcb8');
+    if (rapida) pl(px1 - nx*2 - ca*2, py1 - ny*1.6 - sa*2, px1 + nx*2 - ca*2, py1 + ny*1.6 - sa*2, '#e8dcb8');
+    if (ani > .6){ r(Math.round(px1 + ca*2), Math.round(py1 + sa*2), 1, 1, '#ffffff'); r(Math.round(px1 + ca*3), Math.round(py1 + sa*3), 1, 1, '#fff4c0'); } /* lampo del tiro */
+    if (rapida && lv >= 3){ r(-8, top - 4, 3, 3, AP.O); r(-7, top - 3, 1, 1, AP.LT); } /* cassetta delle frecce */
+    if (lv >= 4) ban(rx - 1, top - 17);
+  } else if (t === 'piazza'){ /* BRACIERE: la grande conca di ferro col fuoco e le castagne */
+    const bw = lv >= 3 ? 11 : 9, bx = -Math.floor(bw/2), by = top - 3, gr = sp === 0 && lv >= 2, rov = sp === 1 && lv >= 2;
+    pl(bx + 2, by, bx, by + 2, AP.FE); pl(bx + bw - 3, by, bx + bw - 1, by + 2, '#46465a'); r(0, by, 1, 3, AP.FE); /* treppiede sottile di ferro */
+    const bb = bw + (gr ? 2 : 0), bx2 = -Math.floor(bb/2); r(bx2 - 1, by - 4, bb + 2, 4, AP.O); r(bx2, by - 4, bb, 3, AP.FE); r(bx2, by - 4, bb, 1, AP.FE2); r(bx2 + 1, by - 2, bb - 2, 1, '#46465a'); r(bx2 + 1, by - 1, bb - 2, 1, AP.O);
+    for (let k = 0; k < bb - 2; k++) r(bx2 + 1 + k, by - 5, 1, 1, (k + Math.round(T*7)) % 3 ? '#a03018' : '#f06030'); /* braci che pulsano */
+    const fla = ani ? 1 + ani*.8 : 1, f1 = rid ? 0 : Math.sin(T*13 + seme), f2 = rid ? 0 : Math.sin(T*17 + 1); const c1 = rov ? '#f0f0ff' : AP.OR, c2 = rov ? '#88b8ff' : '#f08838', c3 = rov ? '#3a6ad8' : '#e04820';
+    const fh = Math.round((5 + f1)*fla), fw = bb - 3; for (let y = 0; y < fh; y++){ const w = Math.max(1, Math.round(fw*(1 - y/(fh + 1)))), ox = Math.round(Math.sin(T*9 + y*.8)*(y > 2 ? 1 : 0)); r(-Math.floor(w/2) + ox, by - 6 - y, w, 1, y < fh*.35 ? c3 : y < fh*.7 ? c2 : c1); }
+    r(Math.round(f2*2), by - 6 - fh - 1, 1, 1, '#fff4c0'); for (const [kx, kc] of [[-2, '#6a3818'], [1, '#7a4420'], [3, '#5a2c10']]) r(kx, by - 6, 2, 1, kc); /* castagne nel fuoco */
+    if (!rid){ for (let k = 0; k < 3; k++){ const q = ((T*.9 + k/3 + seme*.1) % 1), sx = Math.round(Math.sin(k*2.1 + T)*3), sy = by - 7 - fh - Math.round(q*8); b.globalAlpha = 1 - q; r(sx, sy, 1, 1, k % 2 ? '#ffd03a' : '#ff8a3a'); b.globalAlpha = 1; } } /* scintille che salgono */
+    if (lv >= 4) ban(rx - 1, top - 17);
+  } else if (t === 'nido'){ /* FALCO: il falconiere col guanto e il trespolo del falco */
+    const vola = !(L.cd < STAT.nido.cad[lv-1]*.6); /* quando il falco è in caccia il trespolo resta vuoto */
+    r(3, top - 13, 2, 13, AP.O); r(3, top - 13, 1, 13, AP.LF); r(1, top - 13, 6, 2, AP.O); r(2, top - 13, 4, 1, AP.LT); if (lv >= 2){ r(1, top - 4, 6, 1, AP.LS); } if (lv >= 3){ r(0, top - 15, 8, 1, AP.O); r(1, top - 16, 6, 1, sch(C, 1.1)); } /* tettuccio verde */
+    omino(-3, top, {flip:false, bob, col:C, cap:'#5a3a1e'}); r(0, top - 8 + bob, 2, 1, AP.O); r(1, top - 9 + bob, 1, 1, '#c8a060'); /* il braccio col guanto */
+    if (!vola){ const ali = ani > .2 && !rid ? Math.round(Math.sin(T*30)) : 0; spr(SPR.falco, 4, top - 13 + ali, fl, 1); if (sp === 1 && lv >= 2) spr(SPR.falco, 0, top - 9 + bob, !fl, 1); }
+    else { r(4, top - 15, 1, 1, '#c8a060'); }
+    if (lv >= 4) ban(-rx, top - 17);
+  } else if (t === 'milizia'){ /* SOLDATI: la tenda a strisce e la guardia con la lancia */
+    const tw = lv >= 3 ? 7 : 6, tc = sp === 0 && lv >= 2 ? '#3a6ad8' : C;
+    for (let i = 0; i < tw + 1; i++){ const y = top - 1 - tw + i; r(-2 - i, y, 2*i + 1, 1, i % 2 ? tc : AP.BI); r(-2 + i + 1, y, 2, 1, i % 2 ? sch(tc, .7) : '#c8c0b0'); r(-3 - i, y, 1, 1, AP.O); r(-2 + i + 3, y, 1, 1, AP.O); }
+    r(-3, top - 4, 3, 4, AP.O); r(-2, top - 3, 1, 3, '#3a2a30'); r(-2, top - tw - 5, 1, 4, AP.LS); r(-1, top - tw - 5 + (rid ? 0 : Math.round(Math.sin(T*5))), 3, 2, tc);
+    omino(5, top, {flip:true, bob, elmo:true, col:tc}); const sl = sp === 1 && lv >= 2; r(sl ? 8 : 7, top - 15, 1, 15, AP.O); r(sl ? 8 : 7, top - 16, 1, 1, '#e8ecf4'); if (sl){ r(7, top - 18, 3, 2, '#e8ecf4'); }
+    if (lv >= 3){ r(1, top - 5, 3, 4, AP.O); r(2, top - 4, 1, 2, lv >= 5 ? AP.OR : tc); } /* scudo */
+    if (lv >= 4) ban(-rx, top - 17);
+  } else if (t === 'campanile'){ /* CAMPANA: la campana d'oro nel castello di legno, oscilla quando suona */
+    const alto = lv >= 3 ? 15 : 12, ps = lv >= 3 ? AP.PF : AP.LF; for (const lx of [-6, 5]){ r(lx, top - alto, 2, alto, AP.O); r(lx, top - alto, 1, alto, ps); } r(-7, top - alto - 2, 15, 3, AP.O); r(-6, top - alto - 2, 13, 1, lv >= 3 ? AP.TT : AP.LT); if (lv >= 3){ for (let i = 0; i < 3; i++) r(-5 + i, top - alto - 3 - i, 11 - 2*i, 1, i % 2 ? AP.TF : AP.TT); }
+    const osc = ani && !rid ? Math.sin(T*22)*ani : 0, cx = Math.round(osc*2), big = sp === 0 && lv >= 2 ? 1 : 0, cy = top - alto + 1;
+    r(cx - 3 - big, cy + 1, 7 + big*2, 6 + big, AP.O); r(cx - 2 - big, cy + 1, 5 + big*2, 5 + big, AP.OR); r(cx - 2 - big, cy + 1, 1, 4, '#fff0a0'); r(cx - 3 - big, cy + 6 + big, 7 + big*2, 1, '#c89a28'); r(cx, cy, 1, 1, AP.O); r(cx, cy + 7 + big, 1, 1, AP.O);
+    if (ani > .1 && !rid){ b.globalAlpha = ani; for (const s of [-1, 1]) for (let k = 0; k < 2; k++){ const d = 6 + k*3 + Math.round((1 - ani)*4); r(cx + s*d, cy + 2, 1, 3, k ? '#fff4c0' : AP.OR); r(cx + s*(d - 1), cy + 1, 1, 1, '#fff4c0'); r(cx + s*(d - 1), cy + 5, 1, 1, '#fff4c0'); } b.globalAlpha = 1; } /* le onde del rintocco */
+    if (sp === 1 && lv >= 2){ r(cx - 6, cy + 3, 2, 2, AP.O); r(cx - 5, cy + 3, 1, 1, AP.OR); r(cx + 5, cy + 3, 2, 2, AP.O); r(cx + 5, cy + 3, 1, 1, AP.OR); } /* campanelle a festa */
+    if (lv >= 4) ban(rx, top - 19);
+  } else if (t === 'logge'){ /* CASTAGNETO: il castagno coi ricci, regala castagne */
+    const sz = lv >= 3 ? 1 : lv === 2 ? .8 : .6, sw = rid ? 0 : Math.round(Math.sin(T*1.6 + seme)*.8);
+    b.fillStyle = 'rgba(20,16,30,.28)'; b.beginPath(); b.ellipse(0, 0, 9*sz + 2, 3, 0, 0, 7); b.fill();
+    const th = Math.round(9*sz); r(-2, -th, 4, th, AP.O); r(-1, -th, 2, th, '#7a4a22'); r(-1, -th, 1, th, '#9a6234'); r(-3, -1, 6, 1, AP.O);
+    const cw = Math.round(10*sz), ch = Math.round(7*sz), cy = -th - ch + 2;
+    for (let yy = -ch; yy <= ch; yy++){ const w = Math.round(cw*Math.sqrt(Math.max(0, 1 - (yy/(ch + .5))**2))) + ((yy + seme) % 3 === 0 ? 1 : 0), ox = yy < 0 ? sw : 0;
+      r(-w - 1 + ox, cy + yy, 1, 1, AP.O); r(w + 1 + ox, cy + yy, 1, 1, AP.O); for (let x = -w; x <= w; x++){ const lx = (x + yy*.6)/cw; r(x + ox, cy + yy, 1, 1, lx < -.3 && yy < 0 ? '#6ab84a' : lx > .35 || yy > ch*.5 ? '#2e6a2a' : ((x*3 + yy*5 + seme) % 7 === 0 ? '#58a838' : '#3e8a36')); } }
+    r(-cw + sw, cy - ch - 1, cw*2 + 1, 1, AP.O);
+    const ricci = lv >= 5 ? AP.OR : '#b8d860'; for (const [x, y] of [[-5, -2], [3, -4], [6, 1], [-2, 2], [0, -5], [-7, 1]].slice(0, 2 + lv)){ const X = Math.round(x*sz) + (y < 0 ? sw : 0), Y = cy + Math.round(y*sz); r(X, Y, 2, 2, AP.O); r(X, Y, 1, 1, ricci); }
+    if (lv >= 2){ r(4, -4, 6, 4, AP.O); r(5, -4, 4, 3, '#b07440'); r(5, -5, 4, 1, '#6a3818'); r(6, -5, 1, 1, '#9a5a28'); r(8, -5, 1, 1, '#7a4420'); } /* cesto di castagne */
+    if (!rid && lv >= 2){ const q = (T*.5 + seme*.3) % 1; if (q < .35){ const X = 3 + (seme % 3), Y = cy + 3 + Math.round((q/.35)**2*(-cy - 4)); r(X, Y, 2, 2, AP.O); r(X, Y, 1, 1, '#7a4420'); } } /* ogni tanto cade una castagna */
+    if (lv >= 4) ban(-cw - 3, -th - 6);
+  } else if (t === 'fucina'){ /* FUCINA: il fabbro col martello sull'incudine, scintille a ogni colpo */
+    const ritmo = rid ? 0 : (T*1.4 + seme*.1) % 1, giu = ritmo > .55 && ritmo < .7 || ani > .6, scint = ritmo > .58 && ritmo < .8;
+    if (lv >= 2){ r(-8, top - 9, 6, 9, AP.O); r(-7, top - 8, 4, 8, lv >= 3 ? AP.PF : AP.PS); r(-6, top - 4, 2, 3, AP.O); r(-6, top - 3, 2, 2, Math.sin(T*12) > 0 ? AP.OR : '#f08838'); r(-7, top - 14, 3, 6, AP.O); r(-6, top - 14, 1, 6, AP.PS); if (!rid){ for (let k = 0; k < 2; k++){ const q = (T*.6 + k*.5) % 1; b.globalAlpha = .7*(1 - q); r(-6 + Math.round(Math.sin(T + k*3)*q*2), top - 16 - Math.round(q*7), 2, 1, '#d8d8e0'); b.globalAlpha = 1; } } } /* forgia col camino che fuma */
+    r(1, top - 4, 8, 2, AP.O); r(2, top - 4, 6, 1, AP.FE2); r(4, top - 2, 2, 1, AP.O); r(2, top - 1, 6, 1, AP.O); r(3, top - 1, 4, 1, AP.FE); /* incudine */
+    omino(2, top - 1, {flip:true, bob:0, col:'#7a4a2a', cap:C}); r(0, top - 10, 3, 1, '#5a3a1e'); /* il grembiule */
+    if (giu){ pl(-1, top - 7, 4, top - 5, AP.O); r(4, top - 6, 3, 2, AP.FE); } else { pl(-1, top - 7, -1, top - 12, AP.O); r(-2, top - 14, 3, 2, AP.FE); } /* il martello */
+    if (scint && !rid){ for (const [dx, dy] of [[5, -6], [7, -7], [3, -8], [8, -5]]) r(dx, top + dy - Math.round((ritmo - .58)*12), 1, 1, dx % 2 ? '#fff4c0' : AP.OR); }
+    if (sp === 0 && lv >= 2){ b.globalAlpha = .35; r(-9, top - 2, 2, 1, '#f8a838'); b.globalAlpha = 1; }
+    if (lv >= 4) ban(rx - 1, top - 17);
+  } else if (t === 'mangano'){ /* MANGANO: la catapulta della Rocca, il braccio scatta */
+    const su = ani > .4, cs = Math.cos(L.aimA ?? -.4) < 0 ? -1 : 1;
+    for (const wx of [-6, 5]){ r(wx - 1, top - 3, 4, 4, AP.O); r(wx, top - 2, 2, 2, AP.LF); r(wx, top - 2, 1, 1, AP.LT); }
+    r(-5, top - 3, 11, 2, AP.O); r(-4, top - 3, 9, 1, AP.LT); r(-4, top - 11, 2, 9, AP.O); r(-4, top - 11, 1, 9, AP.LF); r(3, top - 11, 2, 9, AP.O); r(3, top - 11, 1, 9, AP.LF); r(-4, top - 12, 9, 1, AP.O); r(-3, top - 12, 7, 1, sch(C, 1)); /* traversa del colore del mangano */
+    const ang = su ? cs*-.15 : cs*-.85, len = sp === 0 && lv >= 2 ? 13 : 11, ex = Math.round(Math.sin(ang)*-len), ey = Math.round(-Math.cos(ang)*len); pl(0, top - 11, ex, top - 11 + ey, AP.O); pl(1, top - 11, ex + 1, top - 11 + ey, AP.LF);
+    const mz = sp === 0 && lv >= 2 ? 2 : 1; if (!su){ r(ex - 2 - mz, top - 11 + ey - 2 - mz, 4 + mz, 3 + mz, AP.O); r(ex - 1 - mz, top - 11 + ey - 2 - mz, 2 + mz, 2 + mz, '#8c8478'); } else { r(ex - 2, top - 11 + ey - 1, 4, 2, AP.O); }
+    r(-2, top - 10, 4, 4, AP.O); r(-1, top - 9, 2, 2, AP.FE); /* contrappeso */
+    if (lv >= 4) ban(-rx, top - 17);
   }
-  if ((t === 'vedetta' || t === 'piazza') && !(L.costr > 0)){ const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a)*.7, rc = L.anim > 0 ? Math.round(Math.sin(Math.min(1, L.anim)*Math.PI)*1.5) : 0; /* arma che punta il nemico */
-    if (t === 'vedetta'){ const hy = lv === 1 ? -21 : lv === 2 ? -20 : -28, cx = -ca*rc, cy = hy - sa*rc, l1 = lv >= 3 ? 6 : 5, px1 = cx + ca*l1, py1 = cy + sa*l1, nx = -sa, ny = ca, ar = lv >= 3 ? 4 : 3;
-      pl(cx - ca*2, cy - sa*2, px1, py1, AP.O); pl(px1 - nx*ar, py1 - ny*ar*.8, px1 + nx*ar, py1 + ny*ar*.8, AP.O); pl(px1 - nx*(ar - 1), py1 - ny*(ar - 1)*.8, px1 + nx*(ar - 1), py1 + ny*(ar - 1)*.8, sp === 0 && lv >= 2 ? AP.OR : '#e8dcb8'); pl(cx - ca*1, cy - sa*1, px1 - ca, py1 - sa, AP.LF);
-      if (sp === 1 && lv >= 2) pl(px1 - nx*2 - ca*1.5, py1 - ny*1.6 - sa*1.5, px1 + nx*2 - ca*1.5, py1 + ny*1.6 - sa*1.5, '#e8dcb8'); r(Math.round(px1 + ca*1.4), Math.round(py1 + sa*1.4), 1, 1, '#ffffff'); }
-    else { const bw = lv >= 3 ? 16 : lv === 2 ? 13 : 10, top = lv >= 3 ? -8 : -5, cx = 0, cy = top - 3, px1 = cx + ca*(bw/2 + 1), py1 = cy + sa*3; pl(cx, cy, px1, py1, AP.O); r(Math.round(px1), Math.round(py1), 1, 1, L.anim > .5 ? AP.OR : AP.RO); } }
+  if (lv >= 3 && t !== 'logge') merli(rx, hb);
 }
 function disegnaStruttura(L, x, y, T){
   const X = Math.round(x), Y = Math.round(y), lv = L.lvl, sp = L.spec, R = (a, c, w, h, col) => { b.fillStyle = col; b.fillRect(X + a, Y + c, w, h); };
@@ -5077,12 +5098,9 @@ function disegnaStruttura(L, x, y, T){
 function disegnaLuogo(L, T){
   const [x,y] = P(L.e, L.n, L.z), st = STAT[L.tipo];
   if (L.lvl && L.libero){ // basamento di terra battuta e pietre: la difesa poggia sul terreno
-    const X = Math.round(x), Y = Math.round(y), r = 15 + Math.round(L.lvl*1.8), tc = L.cadeT ? (performance.now() - L.cadeT)/1000 : 9; if (tc < .55 && !riduci){ const q = Math.min(1, tc/.16); b.fillStyle = `rgba(20,20,40,${.15 + .25*q})`; b.beginPath(); b.ellipse(X, Y + 1, r*(.4 + .6*q), 4*(.4 + .6*q), 0, 0, 7); b.fill(); b.globalAlpha = tc < .16 ? 0 : 1; }
-    for (let k = -4; k <= 4; k++){ const w = Math.round(r*Math.sqrt(1 - (k/4.6)**2)); b.fillStyle = 'rgba(20,20,40,.35)'; b.fillRect(X - w + 1, Y + k + 2, w*2, 1); }
-    for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = k === -4 ? 'rgba(70,64,48,.55)' : k === 3 ? 'rgba(60,54,40,.6)' : k < 0 ? 'rgba(150,140,112,.85)' : 'rgba(126,116,92,.85)'; b.fillRect(X - w, Y + k, w*2, 1); } /* lastricato smorzato: si appoggia al terreno invece di sembrare un piatto */
-    for (let k = 0; k < 9; k++){ const a = k*.72 + L.e, sx = X + Math.round(Math.cos(a)*(r-3)*.8), sy = Y + Math.round(Math.sin(a)*2.4); b.fillStyle = k % 2 ? 'rgba(90,82,64,.7)' : 'rgba(176,166,138,.7)'; b.fillRect(sx, sy, 2, 1); }
-    if (L.lvl >= 4 && L.tipo !== 'eroe'){ const oro = L.lvl >= 5; for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = oro ? '#f8d048' : '#dfe3ee'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); if (k === -4 || k === 3) b.fillRect(X - w, Y + k, w*2, 1); } /* livello 4: bordo d'argento; livello 5: bordo d'oro e scintille */
-      if (oro && !riduci && Math.random() < .25){ b.fillStyle = Math.random() < .5 ? '#fff4c0' : '#f8d048'; b.fillRect(X + Math.round((Math.random() - .5)*r*1.6), Y - 6 - Math.round(Math.random()*30), 1, 1); } }
+    const X = Math.round(x), Y = Math.round(y), r = 12 + Math.round(L.lvl*.8), tc = L.cadeT ? (performance.now() - L.cadeT)/1000 : 9; if (tc < .55 && !riduci){ const q = Math.min(1, tc/.16); b.fillStyle = `rgba(20,20,40,${.15 + .25*q})`; b.beginPath(); b.ellipse(X, Y + 1, r*(.4 + .6*q), 4*(.4 + .6*q), 0, 0, 7); b.fill(); b.globalAlpha = tc < .16 ? 0 : 1; }
+    if (L.tipo === 'eroe'){ for (let k = -4; k <= 4; k++){ const w = Math.round(r*Math.sqrt(1 - (k/4.6)**2)); b.fillStyle = 'rgba(20,20,40,.35)'; b.fillRect(X - w + 1, Y + k + 2, w*2, 1); } }
+    else { b.fillStyle = 'rgba(20,16,30,.3)'; b.beginPath(); b.ellipse(X + 2, Y + 3, r*1.2, r*.45, 0, 0, 7); b.fill(); } /* solo un'ombra morbida: la base rotonda ora è parte della difesa */
     b.globalAlpha = 1; /* la base appare quando la difesa tocca terra, la difesa si vede sempre */
     if (L.tipo === 'eroe'){ const pu = L.anim > 0 && !L.cadeT ? Math.sin(Math.min(1, L.anim)*Math.PI) : 0, rin = 1 + pu*.07, sq = 1 - pu*.06, an = animaPiazza(L, X, Y); b.save(); b.translate(X, Y + an.dy); b.scale(1.7*rin*an.sx, 1.7*sq*an.sy); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
     else { const cre = L.costr > 0 ? 1 - L.costr : 1, an = animaPiazza(L, X, Y); b.save(); b.translate(X, Y + an.dy); b.scale(2*an.sx, 2*an.sy); if (cre < 1){ b.beginPath(); b.rect(-20, 2 - 40*cre, 40, 40*cre + 1); b.clip(); } artDifesa(L, T); b.restore(); /* nuova grafica a scala intera: i pixel restano tutti uguali */
@@ -5610,8 +5628,8 @@ const NEGOZIO = [
   {tipo:'eroe', nome:'Eroe', costo:110, fa:'Il tuo personaggio del profilo scende in campo: tira frecce, sale di livello da solo combattendo e dal livello 3 lancia il Grido della Rocca, che stordisce tutti i vicini. Uno solo per partita.'},
 ];
 function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) for (let i = 0; i < v.length-1; i++){ const d = distSeg(e, n, v[i][0], v[i][1], v[i+1][0], v[i+1][1]); if (d < dv){ dv = d; const [a,b] = v[i], [c,d2] = v[i+1], L2 = (c-a)**2 + (d2-b)**2 || 1, t = Math.max(0, Math.min(1, ((e-a)*(c-a) + (n-b)*(d2-b))/L2)); re = a + t*(c-a); rn = b + t*(d2-b); } }
-  if (dv < 3) return 'Sulla strada non si può costruire'; if (dv > 28) return 'Troppo lontano dalla strada'; /* prima 14: ora si costruisce quasi dove vuoi, come in Bloons */
-  if (S.luoghi.some(L => (L.lvl || L.libero) && Math.hypot(L.e - e, L.n - n) < 8)) return 'Troppo vicino a un’altra difesa';
+  if (dv < 5) return 'Sulla strada non si può costruire'; if (dv > 28) return 'Troppo lontano dalla strada'; /* prima 14: ora si costruisce quasi dove vuoi, come in Bloons */
+  if (S.luoghi.some(L => (L.lvl || L.libero) && Math.hypot(L.e - e, (L.n - n)*.8) < 16)) return 'Troppo vicino a un’altra difesa';
   if (e < EMIN + 6 || e > EMAX - 6 || n < NMIN + 6 || n > NMAX - 6) return 'Fuori dalla mappa';
   if (VIE.some(v => Math.hypot(v[0][0] - e, v[0][1] - n) < 60)) return 'Troppo vicino all’arrivo dei nemici';
   if (Math.abs(altB(e, n) - altB(re, rn)) > 2.5) return 'Qui è troppo ripido';
@@ -5719,9 +5737,15 @@ addEventListener('pointercancel', ev => { const T_ = TRAS_NEG; if (!T_ || ev.poi
 document.addEventListener('touchmove', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; const q = ev.touches[0]; if (q) muoviTras(q.clientX, q.clientY); if (TRAS_NEG && TRAS_NEG.on && ev.cancelable) ev.preventDefault(); }, {passive:false, capture:true}); /* trascinando, la barra non scorre e la pagina non si muove */
 document.addEventListener('touchend', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco || ev.touches.length) return; chiudiTras(true); }, {capture:true});
 document.addEventListener('touchcancel', ev => { const T_ = TRAS_NEG; if (!T_ || !T_.tocco) return; chiudiTras(false); }, {capture:true});
+/* l'icona nella barra è la difesa vera, disegnata come sulla mappa: così si capisce subito cosa costruisci */
+const ICO_DIF = {};
+function iconaDifesa(t){ if (!ICO_DIF[t]){ const W = 60, H = 64, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const b0 = b; b = g; try { b.translate(W/2, H - 6); b.scale(2, 2); artDifesa({tipo:t, lvl:2, spec:null, e:3, n:5, z:0, libero:true, anim:0, cd:0, aimA:-.4}, 0); } catch(e){} finally { b = b0; }
+    let x0 = W, y0 = H, x1 = 0, y1 = 0; const d = g.getImageData(0, 0, W, H).data; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y*W + x)*4 + 3] > 20){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } /* ritaglio stretto: l'icona riempie il bottone */
+    const k = document.createElement('canvas'); k.width = Math.max(1, x1 - x0 + 1); k.height = Math.max(1, y1 - y0 + 1); k.getContext('2d').drawImage(c, -x0, -y0); ICO_DIF[t] = k; }
+  const c = document.createElement('canvas'), src = ICO_DIF[t]; c.className = 'ic'; c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
 function costruisciTorri(){ if (TRAS_NEG && TRAS_NEG.on){ aggiornaTorri(); return; } /* non rifare i bottoni mentre il dito ne trascina uno */ const box = $('#torri'); box.innerHTML = '';
   for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo;
-    const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : sprIcon(ICONA[off.tipo]); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
+    const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : iconaDifesa(off.tipo); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
     bt.append(ic, nm, cl); bt.addEventListener('pointerdown', ev => iniziaTrasNeg(ev, off.tipo)); bt.onclick = () => { if (performance.now() - TRAS_FINE < 450) return; if (!sbloccoRT(off.tipo)){ try { toastMenu('🔒 ' + off.nome + ': si sblocca al livello ' + livSblocco(off.tipo) + ' del profilo. Gioca per salire!'); } catch(e){} return; } S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
   const sep = document.createElement('span'); sep.className = 'chipsep'; box.append(sep);
   S.luoghi.forEach((L, i) => { if (L.libero && !L.lvl) return; const bt = document.createElement('button'); bt.className = 'chip'; bt.dataset.i = i;
