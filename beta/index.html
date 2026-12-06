@@ -4895,6 +4895,71 @@ function ellisse(e, n, z, r, col){ b.fillStyle = col; const k = Math.max(16, Mat
 
 // ===== LE STRUTTURE CRESCONO A OGNI POTENZIAMENTO =====
 // livello 1: legno e poco altro; livello 2: più grande; livello 3: la struttura finale in pietra, diversa per ogni specialità
+
+// ===== nuova grafica delle difese costruite: piccoli edifici in 3/4 come le case del paese (faccia davanti, tetto visto dall'alto, fianco in ombra), pixel interi =====
+const AP = {O:'#1c1a24', PT:'#ece2c8', PF:'#c9b994', PS:'#9c8b6a', PL:'#a8977a', LT:'#c48a52', LF:'#9a6234', LS:'#6a4020', TT:'#e8845a', TF:'#c8603e', TS:'#8e3a28', FE:'#5c5c6a', FE2:'#8c8c9c', OR:'#f8d048', RO:'#d8402c', BI:'#f4f0e4', VE:'#4a8a3a'};
+function artDifesa(L, T){ const lv = L.lvl, sp = L.spec, t = L.tipo, fz = riduci ? 0 : Math.round(Math.sin(T*14 + L.e));
+  const r = (x, y, w, h, c) => { b.fillStyle = c; b.fillRect(x, y, w, h); };
+  const pl = (x0, y0, x1, y1, c) => { b.fillStyle = c; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) b.fillRect(Math.round(x0 + (x1 - x0)*k/n), Math.round(y0 + (y1 - y0)*k/n), 1, 1); };
+  // blocco in 3/4: faccia davanti w x h, tetto piatto profondo dp verso l'alto a destra, fianco destro in ombra, contorno scuro
+  const iso = (x0, y0, w, h, dp, cT, cF, cS) => { for (let j = 1; j <= dp; j++) r(x0 + w - 1 + j, y0 - h - j + 1, 1, h, cS); for (let k = 1; k <= dp; k++) r(x0 + k, y0 - h - k, w, 1, cT); r(x0, y0 - h, w, h, cF);
+    r(x0 - 1, y0 - h, 1, h + 1, AP.O); r(x0, y0, w, 1, AP.O); for (let j = 1; j <= dp; j++){ r(x0 + w - 1 + j, y0 - j + 1, 1, 1, AP.O); r(x0 + j - 1, y0 - h - j, 1, 1, AP.O); } r(x0 + dp, y0 - h - dp - 1, w, 1, AP.O); r(x0 + w + dp, y0 - h - dp, 1, h, AP.O); };
+  const mattoni = (x0, y0, w, h, c) => { for (let y = 2; y < h; y += 3) r(x0, y0 - y, w, 1, c); for (let y = 0; y < h; y += 3) for (let x = (y/3) % 2 ? 1 : 3; x < w - 1; x += 4) r(x0 + x, y0 - y - 2, 1, 2, c); };
+  // tetto a padiglione di coppi sopra un blocco (stessa base)
+  const tetto = (x0, y0, w, dp, hh) => { for (let i = 0; i < hh; i++){ const x = x0 - 1 + i, ww = w + 2 - 2*i, d = Math.max(1, dp - Math.floor(i/2)), y = y0 - i; if (ww <= 0) break; /* tetto di coppi a strati: ogni strato più stretto, fronte chiaro, fianco in ombra */
+      const sp2 = Math.max(1, Math.floor(ww*.6)); for (let k = 1; k <= d; k++){ r(x + k, y - k, sp2, 1, AP.TT); r(x + k + sp2, y - k, ww - sp2, 1, '#b8573a'); } r(x, y, ww, 1, (hh - i) % 2 ? AP.TF : '#b25234'); r(x - 1, y, 1, 1, AP.O); r(x + ww + d, y - d + 1, 1, 1, AP.O); }
+    r(x0 - 2, y0 + 1, w + 4, 1, AP.O); };
+  const merli = (x0, y0, w, dp, c) => { for (let x = 0; x < w; x += 3){ r(x0 + x + dp, y0 - dp - 2, 2, 2, c); r(x0 + x + dp, y0 - dp - 3, 2, 1, AP.O); } };
+  const ban = (x, y, c) => { const o = riduci ? 0 : Math.round(Math.sin(T*5 + L.n)); r(x, y, 1, 10, AP.LS); r(x + 1, y + o, 5, 4, AP.O); r(x + 1, y + o, 4, 3, c); r(x + 1, y + o, 4, 1, c === AP.OR ? '#fff4c0' : '#f07a5a'); };
+  const oro = lv >= 5, banC = oro ? AP.OR : AP.RO;
+  if (t === 'vedetta'){
+    if (lv === 1){ r(-5, -9, 1, 9, AP.LS); r(4, -9, 1, 9, AP.LS); r(-4, -5, 8, 1, AP.LS); pl(-4, -1, 3, -8, AP.LS); iso(-6, -9, 12, 2, 3, AP.LT, AP.LF, AP.LS); }
+    else if (lv === 2){ iso(-5, 0, 10, 12, 3, AP.LT, AP.LF, AP.LS); for (let y = -3; y > -12; y -= 3) r(-5, y, 10, 1, AP.LS); r(-1, -4, 2, 4, AP.O); r(-2, -10, 4, 2, AP.O); tetto(-5, -13, 10, 3, 4); }
+    else { iso(-5, 0, 11, 17, 4, AP.PT, AP.PF, AP.PS); mattoni(-5, 0, 11, 17, AP.PL); r(-1, -5, 3, 5, AP.O); r(0, -4, 1, 4, AP.LF); r(0, -13, 1, 3, AP.O); merli(-5, -17, 11, 4, AP.PF); if (lv >= 4) ban(-7, -27, banC); if (oro){ r(-5, -17, 11, 1, AP.OR); } }
+  } else if (t === 'piazza'){
+    const bw = lv >= 3 ? 12 : lv === 2 ? 10 : 8, bx = -bw/2;
+    iso(bx, 0, bw, lv >= 3 ? 5 : 3, 3, AP.PT, AP.PF, AP.PS); if (lv >= 3) mattoni(bx, 0, bw, 5, AP.PL);
+    const top = lv >= 3 ? -6 : -4, cw = bw - 2; r(bx + 1, top - 3, cw, 3, AP.O); r(bx + 2, top - 3, cw - 2, 2, AP.FE); r(bx + 2, top - 3, cw - 2, 1, AP.FE2); if (lv >= 2){ r(bx + 1, top, 1, 2, AP.O); r(bx + cw, top, 1, 2, AP.O); }
+    const fy = top - 4 - fz; r(bx + 3, fy, cw - 4, 2, '#f08838'); r(bx + 4, fy - 1 - (fz > 0 ? 1 : 0), cw - 6, 2, AP.OR); r(bx + cw/2, fy - 3, 1, 2, '#fff4c0');
+    if (lv >= 4) ban(bx + bw + 2, -16, banC);
+  } else if (t === 'nido'){
+    if (lv === 1){ r(0, -14, 1, 14, AP.LS); r(-3, -12, 7, 1, AP.LS); r(-3, -15, 7, 2, AP.O); r(-2, -15, 5, 1, AP.LF); }
+    else if (lv === 2){ iso(-4, 0, 8, 9, 3, AP.LT, AP.LF, AP.LS); r(-1, -6, 2, 2, AP.O); r(-3, -3, 6, 1, AP.LS); tetto(-4, -10, 8, 3, 4); }
+    else { iso(-4, 0, 9, 14, 3, AP.PT, AP.PF, AP.PS); mattoni(-4, 0, 9, 14, AP.PL); r(0, -11, 2, 3, AP.O); r(-1, -4, 3, 4, AP.O); tetto(-4, -15, 9, 3, 5); if (lv >= 4) ban(-6, -28, banC); }
+    const hy = lv === 1 ? -16 : lv === 2 ? -15 : -21; if (L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, 0, hy, L.aimA !== undefined ? Math.cos(L.aimA) < 0 : L.e > 0, 1);
+    if (sp === 1 && lv >= 2 && L.cd < STAT.nido.cad[lv-1]*.6) spr(SPR.falco, 4, hy + 2, true, 1);
+  } else if (t === 'milizia'){
+    if (lv === 1){ for (let i = 0; i < 9; i++){ r(-i, -9 + i, 2*i + 1, 1, i % 2 ? AP.RO : AP.BI); r(i + 1, -9 + i, 2, 1, i % 2 ? '#a02c20' : '#c8c0b0'); r(-i - 1, -9 + i, 1, 1, AP.O); r(i + 3, -9 + i, 1, 1, AP.O); } r(-1, -4, 3, 4, AP.O); r(0, -13, 1, 4, AP.LS); r(1, -13, 3, 2, AP.RO); r(-9, 0, 21, 1, AP.O); }
+    else if (lv === 2){ iso(-5, 0, 10, 6, 3, AP.LT, AP.LF, AP.LS); r(-1, -4, 3, 4, AP.O); tetto(-5, -7, 10, 3, 3); for (let x = -7; x <= 7; x += 2){ r(x, -4, 1, 4, AP.LF); r(x, -5, 1, 1, AP.O); } r(-7, -1, 15, 1, AP.LS); }
+    else { iso(-6, 0, 12, 8, 4, AP.PT, AP.PF, AP.PS); mattoni(-6, 0, 12, 8, AP.PL); r(-1, -5, 3, 5, AP.O); r(0, -4, 1, 4, AP.LF); r(-4, -6, 2, 2, AP.O); r(3, -6, 2, 2, AP.O); tetto(-6, -9, 12, 4, 4); ban(7, -22, banC); }
+  } else if (t === 'campanile'){
+    const bell = (x, y) => { const o = L.anim > .3 && !riduci ? Math.round(Math.sin(T*20)) : 0; r(x - 2 + o, y, 4, 3, AP.O); r(x - 1 + o, y, 2, 2, AP.OR); r(x - 2 + o, y + 2, 4, 1, '#c89a28'); r(x + o, y + 3, 1, 1, AP.O); };
+    if (lv === 1){ pl(-5, 0, -1, -12, AP.LS); pl(5, 0, 1, -12, AP.LS); r(-2, -13, 5, 1, AP.LS); r(-3, -14, 7, 1, AP.O); bell(0, -11); }
+    else if (lv === 2){ iso(-4, 0, 8, 14, 2, AP.PT, AP.PF, AP.PS); mattoni(-4, 0, 8, 14, AP.PL); r(-2, -12, 4, 5, AP.O); r(-1, -13, 2, 1, AP.O); bell(0, -11); r(-5, -15, 10, 1, AP.O); r(-4, -16, 8, 1, AP.PF); }
+    else { iso(-4, 0, 9, 20, 3, AP.PT, AP.PF, AP.PS); mattoni(-4, 0, 9, 20, AP.PL); r(-2, -17, 5, 6, AP.O); r(-1, -18, 3, 1, AP.O); bell(0, -16); r(-1, -5, 3, 5, AP.O); tetto(-4, -21, 9, 3, 6); if (lv >= 4) ban(6, -34, banC); }
+  } else if (t === 'logge'){
+    const sacco = (x, y, c) => { r(x, y - 4, 4, 4, AP.O); r(x + 1, y - 4, 2, 3, c); r(x + 1, y - 5, 2, 1, AP.O); r(x + 1, y - 3, 1, 1, '#e8d8a8'); };
+    if (lv === 1){ sacco(-6, 0, '#c8a868'); sacco(-2, 0, '#b89858'); sacco(2, 0, '#c8a868'); sacco(-4, -4, '#b89858'); r(4, -3, 4, 3, AP.O); r(5, -3, 2, 2, '#6a3818'); }
+    else if (lv === 2){ r(-6, -10, 1, 10, AP.LS); r(5, -10, 1, 10, AP.LS); for (let i = 0; i < 4; i++) r(-7 + i, -11 - i, 14, 1, i % 2 ? AP.TF : AP.TT); r(-8, -11, 1, 1, AP.O); iso(-5, 0, 10, 3, 2, AP.LT, AP.LF, AP.LS); for (let x = -4; x < 4; x += 2) r(x, -5, 2, 2, '#6a3818'); }
+    else { iso(-5, 0, 10, 8, 4, AP.PT, AP.PF, AP.PS); mattoni(-5, 0, 10, 8, AP.PL); r(-1, -5, 3, 5, AP.O); tetto(-5, -9, 10, 4, 4); if (!riduci && Math.random() < .3) r(3 + Math.round(Math.random()*2), -16 - Math.round(Math.random()*4), 1, 1, 'rgba(220,220,220,.8)'); if (lv >= 4) ban(-7, -20, banC); }
+  } else if (t === 'fucina'){
+    const mart = L.anim > .6 ? 1 : 0, anv = (x, y) => { r(x - 3, y - 2, 7, 1, AP.O); r(x - 2, y - 2, 5, 1, AP.FE2); r(x - 1, y - 1, 3, 1, AP.O); r(x - 2, y, 5, 1, AP.O); };
+    if (lv === 1){ iso(-3, 0, 6, 2, 2, AP.LT, AP.LF, AP.LS); anv(0, -3); r(-6, -6 + mart, 1, 4, AP.LS); r(-7, -7 + mart, 3, 2, AP.FE); }
+    else if (lv === 2){ iso(-6, 0, 7, 5, 3, AP.PT, AP.PF, AP.PS); r(-4, -3, 3, 3, AP.O); r(-3, -2, 1, 2, fz > 0 ? AP.OR : '#f08838'); r(-1, -12, 3, 7, AP.O); r(0, -12, 1, 7, AP.PS); anv(5, -1); }
+    else { iso(-6, 0, 12, 8, 4, AP.PT, AP.PF, AP.PS); mattoni(-6, 0, 12, 8, AP.PL); r(-2, -5, 4, 5, AP.O); r(-1, -4, 2, 4, fz > 0 ? AP.OR : '#f08838'); tetto(-6, -9, 12, 4, 4); r(4, -18, 3, 6, AP.O); r(5, -18, 1, 6, AP.PS); if (!riduci && Math.random() < .35) r(5 + Math.round(Math.random()*2), -21 - Math.round(Math.random()*4), 1, 1, 'rgba(200,200,200,.8)'); if (lv >= 4) ban(-8, -22, banC); }
+  } else if (t === 'mangano'){
+    const su = L.anim > .4, cs = Math.cos(L.aimA ?? -.4) < 0 ? -1 : 1;
+    iso(-6, 0, 12, lv >= 3 ? 3 : 2, 4, lv >= 3 ? AP.PT : AP.LT, lv >= 3 ? AP.PF : AP.LF, lv >= 3 ? AP.PS : AP.LS);
+    r(-4, -9, 1, 7, AP.LS); r(3, -9, 1, 7, AP.LS); r(-4, -10, 8, 1, AP.O);
+    const ang = su ? cs*-.25 : cs*-1.1, ex = Math.round(Math.sin(ang)*-12), ey = Math.round(-Math.cos(ang)*12); pl(0, -9, ex, -9 + ey, AP.O); pl(1, -9, ex + 1, -9 + ey, AP.LF); r(ex - 2, -9 + ey - 2, 4, 3, AP.O); r(ex - 1, -9 + ey - 2, 2, 2, '#8c8478');
+    r(-2, -8, 4, 3, AP.O); r(-1, -7, 2, 1, AP.FE); if (lv >= 4) ban(-9, -20, banC);
+  }
+  if ((t === 'vedetta' || t === 'piazza') && !(L.costr > 0)){ const a = L.aimA ?? -.5, ca = Math.cos(a), sa = Math.sin(a)*.7, rc = L.anim > 0 ? Math.round(Math.sin(Math.min(1, L.anim)*Math.PI)*1.5) : 0; /* arma che punta il nemico */
+    if (t === 'vedetta'){ const hy = lv === 1 ? -12 : lv === 2 ? -15 : -23, cx = -ca*rc, cy = hy - sa*rc, l1 = lv >= 3 ? 5 : 4, px1 = cx + ca*l1, py1 = cy + sa*l1, nx = -sa, ny = ca, ar = 3;
+      pl(cx - ca*2, cy - sa*2, px1, py1, AP.O); pl(px1 - nx*ar, py1 - ny*ar*.8, px1 + nx*ar, py1 + ny*ar*.8, sp === 0 && lv >= 2 ? AP.OR : '#e8dcb8'); pl(cx - ca*1, cy - sa*1, px1 - ca, py1 - sa, AP.LF);
+      if (sp === 1 && lv >= 2) pl(px1 - nx*2 - ca*1.5, py1 - ny*1.6 - sa*1.5, px1 + nx*2 - ca*1.5, py1 + ny*1.6 - sa*1.5, '#e8dcb8'); r(Math.round(px1 + ca*1.4), Math.round(py1 + sa*1.4), 1, 1, '#ffffff'); }
+    else { const bw = lv >= 3 ? 12 : lv === 2 ? 10 : 8, top = lv >= 3 ? -6 : -4, cx = 0, cy = top - 2, px1 = cx + ca*(bw/2 + 1), py1 = cy + sa*3; pl(cx, cy, px1, py1, AP.O); r(Math.round(px1), Math.round(py1), 1, 1, L.anim > .5 ? AP.OR : AP.RO); } }
+}
 function disegnaStruttura(L, x, y, T){
   const X = Math.round(x), Y = Math.round(y), lv = L.lvl, sp = L.spec, R = (a, c, w, h, col) => { b.fillStyle = col; b.fillRect(X + a, Y + c, w, h); };
   const cresce = L.costr > 0 ? 1 - L.costr : 1;
@@ -4980,11 +5045,13 @@ function disegnaLuogo(L, T){
   if (L.lvl && L.libero){ // basamento di terra battuta e pietre: la difesa poggia sul terreno
     const X = Math.round(x), Y = Math.round(y), r = 12 + Math.round(L.lvl*1.5);
     for (let k = -4; k <= 4; k++){ const w = Math.round(r*Math.sqrt(1 - (k/4.6)**2)); b.fillStyle = 'rgba(20,20,40,.35)'; b.fillRect(X - w + 1, Y + k + 2, w*2, 1); }
-    for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = k === -4 || k === 3 ? '#5e5440' : k < 0 ? '#c4b490' : '#a89a78'; b.fillRect(X - w, Y + k, w*2, 1); b.fillStyle = '#5e5440'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); }
-    for (let k = 0; k < 6; k++){ const a = k*1.05 + L.e, sx = X + Math.round(Math.cos(a)*(r-4)), sy = Y + Math.round(Math.sin(a)*2.2); b.fillStyle = '#8a7e64'; b.fillRect(sx, sy, 2, 1); }
+    for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = k === -4 ? 'rgba(70,64,48,.55)' : k === 3 ? 'rgba(60,54,40,.6)' : k < 0 ? 'rgba(150,140,112,.85)' : 'rgba(126,116,92,.85)'; b.fillRect(X - w, Y + k, w*2, 1); } /* lastricato smorzato: si appoggia al terreno invece di sembrare un piatto */
+    for (let k = 0; k < 9; k++){ const a = k*.72 + L.e, sx = X + Math.round(Math.cos(a)*(r-3)*.8), sy = Y + Math.round(Math.sin(a)*2.4); b.fillStyle = k % 2 ? 'rgba(90,82,64,.7)' : 'rgba(176,166,138,.7)'; b.fillRect(sx, sy, 2, 1); }
     if (L.lvl >= 4 && L.tipo !== 'eroe'){ const oro = L.lvl >= 5; for (let k = -4; k <= 3; k++){ const w = Math.round((r-1)*Math.sqrt(1 - (k/4.2)**2)); b.fillStyle = oro ? '#f8d048' : '#dfe3ee'; b.fillRect(X - w - 1, Y + k, 1, 1); b.fillRect(X + w, Y + k, 1, 1); if (k === -4 || k === 3) b.fillRect(X - w, Y + k, w*2, 1); } /* livello 4: bordo d'argento; livello 5: bordo d'oro e scintille */
       if (oro && !riduci && Math.random() < .25){ b.fillStyle = Math.random() < .5 ? '#fff4c0' : '#f8d048'; b.fillRect(X + Math.round((Math.random() - .5)*r*1.6), Y - 6 - Math.round(Math.random()*30), 1, 1); } }
-    const pu = L.anim > 0 ? Math.sin(Math.min(1, L.anim)*Math.PI) : 0, rin = 1 + pu*.07, sq = 1 - pu*.06; /* quando spara: piccolo rinculo morbido (curva continua, senza scatti) */ b.save(); b.translate(X, Y); b.scale(1.7*rin, 1.7*sq); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
+    if (L.tipo === 'eroe'){ const pu = L.anim > 0 ? Math.sin(Math.min(1, L.anim)*Math.PI) : 0, rin = 1 + pu*.07, sq = 1 - pu*.06; b.save(); b.translate(X, Y); b.scale(1.7*rin, 1.7*sq); b.translate(-X, -Y); disegnaStruttura(L, x, y, T); b.restore(); }
+    else { const cre = L.costr > 0 ? 1 - L.costr : 1; b.save(); b.translate(X, Y); b.scale(2, 2); if (cre < 1){ b.beginPath(); b.rect(-20, 2 - 40*cre, 40, 40*cre + 1); b.clip(); } artDifesa(L, T); b.restore(); /* nuova grafica a scala intera: i pixel restano tutti uguali */
+      if (L.costr > 0){ b.fillStyle = '#9a6234'; for (let k = 0; k < 3; k++) b.fillRect(X - 10 + k*9, Y - 26 + Math.round(26*(1 - cre)), 2, Math.round(26*cre)); } } }
   else if (L.lvl) disegnaStruttura(L, x, y, T);
   // indicatore
   const top = L.libero && L.lvl ? y + 4 : y - (st.h || 0)*K - 6;
