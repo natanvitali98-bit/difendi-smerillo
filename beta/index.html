@@ -59,6 +59,19 @@ body.tb-prova #tbFine,body.tb-prova #tbUndo,body.tb-prova #tbShop,body.tb-prova 
 .cq-stg button{position:relative}.cq-lk{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#e8ecff;box-shadow:0 2px 0 #141433;opacity:1!important}
 .cq-stfoot{position:sticky;bottom:-18px;z-index:3;display:flex;flex-direction:row-reverse;gap:10px;margin:8px -4px -18px;padding:14px 4px 18px;background:linear-gradient(180deg,rgba(20,24,69,0) 0,#141845 16px)}
 .cq-stfoot .big{flex:2;margin:0!important}.cq-stfoot .big.alt{flex:1}
+
+/* ===== PC (mouse): stessa grafica nuova del telefono, impaginata per lo schermo largo ===== */
+body.rt-pc.rt-full.rt-dock #app > #negozio:not([hidden]){left:50%!important;right:auto!important;bottom:12px!important;transform:translateX(-50%)!important;width:auto!important;max-width:calc(100vw - 420px)!important;padding:6px!important;border-radius:20px!important;background:var(--vetro)!important;border:var(--vetro-b)!important;box-shadow:var(--vetro-o)!important}
+body.rt-pc.rt-full.rt-dock #negozio #torri{grid-auto-flow:column!important;grid-template-columns:none!important;grid-auto-columns:96px!important;gap:6px!important;overflow-x:auto!important}
+body.rt-pc.rt-full.rt-dock #negozio #torri .chip{height:78px!important;min-height:0!important;padding:4px 2px!important;cursor:grab}
+body.rt-pc.rt-full.rt-dock #negozio #torri .chip:hover{transform:translateY(-3px)}
+body.rt-pc #torri .chip canvas{height:38px!important;max-width:58px}
+body.rt-pc #torri .chip .cn,body.rt-pc #torri .chip .cl{font-size:13px!important}
+body.rt-pc #torri .chip.shop{touch-action:none}
+body.rt-pc.rt-kr #app #bFalco,body.rt-pc.rt-kr #app #bFrana{width:150px}
+body.rt-pc.rt-kr #app #bGo{width:190px}
+body.rt-pc.rt-oriz #pannello{top:84px;bottom:auto;max-height:calc(100vh - 190px);width:300px;right:14px}
+@media (max-width:1420px){ body.rt-pc.rt-full.rt-dock #negozio #torri{grid-auto-columns:78px!important} body.rt-pc.rt-full.rt-dock #app > #negozio:not([hidden]){max-width:calc(100vw - 400px)!important} }
 </style>
 <style>
 #caricamento{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#0b1240 0%,#1a2f86 45%,#3d6fe0 75%,#f0a060 100%);transition:opacity .45s,transform .45s}
@@ -4880,11 +4893,11 @@ function stradaChiara(){ b.save();
     b.strokeStyle = '#2a1f14'; b.lineWidth = 13; b.stroke(); b.strokeStyle = on ? '#efdcaa' : '#b9a982'; b.lineWidth = 9; b.stroke(); }
   b.restore(); }
 // la telecamera inquadra la zona della battaglia: l'ultima parte delle strade attive, il posto da difendere e le tue difese
-function inquadra(){ if (!S || PCK || MOD || performance.now() - ULT_TRASC < 3000) return; const vie = (S.inCorso ? S.vieAttive : S.prossima && S.prossima.vie) || []; const pts = [];
+function inquadra(){ if (!S || (PCK && !ORIZ) || MOD || performance.now() - ULT_TRASC < 3000) return; const vie = (S.inCorso ? S.vieAttive : S.prossima && S.prossima.vie) || []; const pts = [];
   for (const i of vie){ const V = VIEZ[i]; if (!V) continue; for (let k = Math.floor(V.length*.45); k < V.length; k++) pts.push(P(V[k][0], V[k][1], V[k][2])); }
   for (const L of S.luoghi) if (L.lvl) pts.push(P(L.e, L.n, L.z)); if (pts.length < 2) return;
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const oriz = document.body.classList.contains('rt-oriz'), aW = SW - (oriz ? 340 : 40), aH = SH - (oriz ? 120 : 300);
+  const pc = document.body.classList.contains('rt-pc'), oriz = !pc && document.body.classList.contains('rt-oriz'), aW = SW - (pc ? 160 : oriz ? 340 : 40), aH = SH - (pc ? 260 : oriz ? 120 : 300);
   const s0 = Math.max(1.25, Math.min(2.0, aW/Math.max(40, x1 - x0), aH/Math.max(40, y1 - y0))), cx = (x0 + x1)/2 + (oriz ? 85/s0 : 0), cy = (y0 + y1)/2 + (oriz ? 0 : 25/s0); /* in orizzontale la battaglia sta a sinistra del pannello */ if (Math.abs(s0 - scale) < .15 && Math.hypot(cx - camX, cy - camY)*scale < 60) return; S.zoomT = s0; S.camT = {x: cx, y: cy}; } /* si sposta solo se la battaglia è davvero altrove */
 function seguiBattaglia(){ const x = S.nemici.filter(m => !m.morto).sort((a, b) => (b.seg + (b.prog || 0)) - (a.seg + (a.prog || 0)))[0]; if (!x) return;
   const [a, b] = P(x.e, x.n, x.z || 0), sx = ox + a*scale, sy = oy + b*scale; if (sx > 50 && sx < SW - 50 && sy > 70 && sy < SH - 130) return;
@@ -4909,7 +4922,7 @@ window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode ===
   const tp = Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 50 && dy % 1 !== 0) || (e.deltaMode === 0 && Math.abs(dy) < 16);
   return tp ? {pan: true, dx, dy} : {f: dy < 0 ? 1.15 : 1/1.15}; }
 function limita(){
-  if (document.body.classList.contains('rt-full') && !RTMAP && !ORIZ){ /* PC a tutto schermo: la mappa può stare intera nello schermo, intorno c'è la mappa dei borghi */
+  if (document.body.classList.contains('rt-full') && !RTMAP && (!ORIZ || PCK)){ /* PC a tutto schermo: la mappa può stare intera nello schermo, intorno c'è la mappa dei borghi */
     scale = Math.max(scale, SH/H*1.2); scale = Math.min(scale, 2.6); /* non troppo lontano: il paese resta grande */ const m = 90, hx = SW/2/scale, hy = SH/2/scale, mt = 70/scale, mb = 110/scale;
     camX = W*scale <= SW - 2*m ? W/2 : Math.max(hx - m/scale, Math.min(W - hx + m/scale, camX)); camY = H*scale <= SH - 180 ? H/2 + (mb - mt)/2 : Math.max(hy - mt - m/scale, Math.min(H - hy + mb + m/scale, camY));
     ox = SW/2 - camX*scale; oy = SH/2 - camY*scale; return; }
@@ -4922,7 +4935,7 @@ function limita(){
 function fit(){
   const r = $('#stage').getBoundingClientRect(); dpr = Math.min(ORIZ ? 1.5 : 2, window.devicePixelRatio || 1); SW = r.width; SH = r.height; // a tutto schermo sul telefono: un po' meno pixel, più fluido
   cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); cv.style.width = r.width+'px'; cv.style.height = r.height+'px';
-  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); if (document.body.classList.contains('rt-full') && !RTMAP && !ORIZ) scale = Math.min(2.2, Math.max(SH/H*1.45, 1.6)); /* PC a tutto schermo: si vede quasi tutto il paese */ /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
+  if (primo){ primo = false; scale = SW > SH ? Math.max(SW/272, SH/250) : Math.max(SW/228, SH/297); if (document.body.classList.contains('rt-full') && !RTMAP && (!ORIZ || PCK)) scale = Math.min(2.2, Math.max(SH/H*1.45, 1.6)); /* PC a tutto schermo: si vede quasi tutto il paese */ /* telecamera più vicina: prima soldati e nemici erano minuscoli */ const c0 = RTMAP ? RTMAP.centro : [18, 0], [cx,cy] = P(c0[0], c0[1], RTMAP ? alt(c0[0], c0[1]) : Z0); camX = cx; camY = cy; }
   limita();
 }
 // da dove arrivano i nemici: un cartello rosso grande su ogni ingresso, con quanti ne arrivano.
@@ -5728,7 +5741,7 @@ function puntoLibero(e, n){ let dv = 1e9, re = e, rn = n; for (const v of VIE) f
 // i posti dove puoi costruire: pallini lungo la strada, a 7 e 12 metri dal bordo
 let POSTI = null, ORIZ = false, ANELLO = null; const PCK = matchMedia('(pointer:fine) and (hover:hover)').matches; // PCK: col mouse si costruisce con un clic sul pallino
  // ORIZ: telefono in orizzontale nella Difesa in tempo reale (si costruisce col cerchio, come Kingdom Rush)
-window.impostaOriz = (o2, land) => { const prima = ORIZ; document.body.classList.toggle('rt-oriz', !!(o2 && land)); if (o2 === ORIZ) return; ORIZ = o2; document.body.classList.toggle('rt-kr', o2); chiudiAnello(); if (S){ S.modo = null; NEG = false; POSTI = o2 ? calcolaPosti() : null; ui(); } if (prima !== o2) fit(); };
+window.impostaOriz = (o2, land) => { const prima = ORIZ; document.body.classList.toggle('rt-oriz', !!(o2 && land)); if (o2 === ORIZ) return; ORIZ = o2; document.body.classList.toggle('rt-kr', o2); document.body.classList.toggle('rt-pc', !!(o2 && PCK)); chiudiAnello(); if (S){ S.modo = null; NEG = false; POSTI = o2 ? calcolaPosti() : null; ui(); } if (prima !== o2) fit(); };
 function chiudiAnello(){ const a = document.getElementById('anello'); if (a) a.remove(); if (document.getElementById('pannello')) chiudiPannello(); ANELLO = null; document.body.classList.remove('anello-on'); }
 function apriAnello(sx, sy, voci, centro){ chiudiAnello(); const st = $('#stage'), a = document.createElement('div'); a.id = 'anello';
   const R = 82; a.style.left = sx + 'px'; a.style.top = sy + 'px'; // poi segue sempre il posto sulla mappa (posAnello)
@@ -12168,7 +12181,7 @@ document.addEventListener('visibilitychange', azzeraTocchi);
   const inRT = () => { const t = document.getElementById('title'), b = document.getElementById('tb'), ld = document.getElementById('caricamento'); const q = document.getElementById('cq'); return !!(t && t.hidden && b && b.hidden && !ld && (!q || q.hidden)); };
   let avvisato = false;
   const agg = () => { const oriz = innerWidth > innerHeight, rt = inRT(); document.body.classList.toggle('gira-v', tel() && oriz && !rt);
-    if (window.impostaOriz) window.impostaOriz(rt && tel(), oriz);
+    if (window.impostaOriz) window.impostaOriz(rt && (tel() || !matchMedia('(pointer:coarse)').matches), oriz);
     const g = document.getElementById('rtGira');
     if (false && rt && tel() && !oriz && !avvisato && !(typeof S !== 'undefined' && S && S.inCorso)){ avvisato = true; let ok = false; try { ok = sessionStorage.getItem('ds-gira') === '1'; } catch(e){} if (!ok){
         const d = document.createElement('div'); d.id = 'rtGira'; const lock = !!(screen.orientation && screen.orientation.lock) && !!document.documentElement.requestFullscreen;
