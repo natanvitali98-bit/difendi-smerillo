@@ -19,7 +19,7 @@ TESTA = r'''<script>
 window.CG_BUILD = true; window.GD_BUILD = true;
 (() => {
   // al server vanno solo il multiplayer (stanze) e il conteggio anonimo delle visite; account, classifiche, diario e aggiornamenti restano spenti
-  const permesso = u => /supabase\.co\/rest\/v1\/rpc\/(ds_stanza_[a-z_]+|ds_traccia)$/.test(u);
+  const permesso = u => false;
   const blocca = u => { u = String(u); return permesso(u) ? false : /supabase\.co|version\.json|unpkg\.com|jsdelivr\.net|github\.io/.test(u); };
   const f0 = window.fetch.bind(window);
   window.fetch = (u, o) => blocca(u && u.url || u) ? Promise.resolve(new Response('null', {status: 503, headers: {'Content-Type': 'application/json'}})) : f0(u, o);
@@ -29,7 +29,7 @@ window.CG_BUILD = true; window.GD_BUILD = true;
 </script>
 <style id="cgNascondi">
 /* parti che non servono su Playgama */
-.cr-tab[data-tab="classifica"], #pfAcc, .fd-inv, .st-cond, .cl-card, #hmProf .pf-acc, [onclick*="privacy"], .acc-priv, #amInv { display: none !important; }
+.cr-tab[data-tab="classifica"], .cr-tab[data-tab="amici"], #tAmi, #pfAcc, .fd-inv, .st-cond, .cl-card, #hmProf .pf-acc, [onclick*="privacy"], .acc-priv, #amInv { display: none !important; }
 </style>
 '''
 sost('<meta charset="utf-8">', '<meta charset="utf-8">\n' + TESTA)
@@ -43,9 +43,9 @@ sost("else { try { ACC.cancello(ld, () => { if (uscito) return; uscito = true; c
 sost("function devRegistrarsi(){ try { if (ACC.account) return false; }", "function devRegistrarsi(){ if (window.CG_BUILD) return false; try { if (ACC.account) return false; }")
 sost("  function apri(tab, op = {}){ if (provaAttiva()){", "  function apri(tab, op = {}){ if (window.CG_BUILD) return; if (provaAttiva()){")
 # 3) menu: niente schede Amici e Classifica
-sost("['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]];", "['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]].filter(x => !window.CG_BUILD || x[0] !== 'classifica');")
+sost("['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]];", "['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]].filter(x => !window.CG_BUILD || !['classifica', 'amici'].includes(x[0]));")
 
-sost("pgs = [...c.querySelectorAll('.cr-pg')];", "pgs = [...c.querySelectorAll('.cr-pg')].filter(p => !window.CG_BUILD || p.dataset.tab !== 'classifica' || (p.remove(), false));")
+sost("pgs = [...c.querySelectorAll('.cr-pg')];", "pgs = [...c.querySelectorAll('.cr-pg')].filter(p => !window.CG_BUILD || !['classifica', 'amici'].includes(p.dataset.tab) || (p.remove(), false));")
 
 # 4) conteggio delle visite da CrazyGames (anonimo: un numero a caso per dispositivo, nessun dato personale)
 sost("const DA = (() => { const m = /[?&]da=", "const DA = (() => { if (window.CG_BUILD) return 'playgama'; const m = /[?&]da=")
@@ -54,36 +54,54 @@ sost("vero = /github\\.io$/.test(location.hostname) && !/\\/beta\\//.test(locati
 # 5) pulsante lingua nel pannello "Altro"
 sost('''<button class="big alt" data-p="home">Indietro</button></div>`;
   } else if (pannello === 'profilo')''', '''<button class="big alt" onclick="cgPrivacy()">Privacy</button>
-      ${window.CG_LINGUA === 'it' ? '<button class="big alt" onclick="cambiaLingua()">🌐 English</button>' : '<button class="big alt" onclick="cambiaLingua()">🌐 Italiano</button>'}
+      ${window.CG_LINGUA === 'it' ? '<button class="big alt" onclick="cambiaLingua()">English</button>' : '<button class="big alt" onclick="cambiaLingua()">Italiano</button>'}
       <button class="big alt" data-p="home">Indietro</button></div>`;
   } else if (pannello === 'profilo')''')
 sost('window.CG_BUILD = true;', '''window.CG_BUILD = true; window.CG_LINGUA = '@@LINGUA@@';
-/* SDK di Playgama (Bridge): pubblicità solo tra una partita e l'altra e dopo un tocco, mai all'avvio; durante la pubblicità il gioco tace */
+/* SDK di Playgama (Bridge): inizializzato dalla pagina esterna prima del gioco. Pubblicità solo tra una partita e l'altra e dopo un tocco, mai all'avvio */
 (() => {
-  let prima = null, pronto = false, caricato = false, inviato = false;
+  const ok = () => !!(window.bridge && window.PG_OK);
+  let prima = null, inviato = false;
   const zitto = on => { try { const A = window.SUONI_CG; if (!A) return; if (on){ if (prima === null) prima = A.muto; window.CG_MUTO = true; A.muto = true; } else { window.CG_MUTO = false; if (prima !== null){ A.muto = prima; prima = null; } } } catch(e){} };
   const pausa = () => { try { window.__rtPausa && window.__rtPausa(); } catch(e){} };
-  const avvisa = () => { if (pronto && caricato && !inviato){ inviato = true; try { bridge.platform.sendMessage('game_ready'); } catch(e){} } };
-  const avvia = () => {
-    try {
-      bridge.initialize().then(() => {
-        pronto = true;
-        try { bridge.platform.on(bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => zitto(!on)); } catch(e){}
-        try { bridge.platform.on(bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => { if (p){ zitto(true); pausa(); } else zitto(false); }); } catch(e){}
-        try { bridge.advertisement.on(bridge.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, st => { if (st === 'opened'){ zitto(true); pausa(); } else if (st === 'closed' || st === 'failed') zitto(false); }); } catch(e){}
-        try { if (bridge.platform.isAudioEnabled === false) zitto(true); } catch(e){}
-        avvisa();
-      }).catch(() => {});
-    } catch(e){}
-  };
-  try { const sc = document.createElement('script'); sc.src = 'https://bridge.playgama.com/v1/stable/playgama-bridge.js'; sc.onload = avvia; document.head.appendChild(sc); } catch(e){}
-  window.GD_PRONTO = () => { caricato = true; avvisa(); };
-  window.GD_PUB = () => { try { if (pronto) bridge.advertisement.showInterstitial(); } catch(e){} };
+  if (ok()){
+    try { bridge.platform.on(bridge.EVENT_NAME.AUDIO_STATE_CHANGED, on => zitto(!on)); } catch(e){}
+    try { bridge.platform.on(bridge.EVENT_NAME.PAUSE_STATE_CHANGED, p => { if (p){ zitto(true); pausa(); } else zitto(false); }); } catch(e){}
+    try { bridge.advertisement.on(bridge.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, st => { if (st === 'opened'){ zitto(true); pausa(); } else if (st === 'closed' || st === 'failed') zitto(false); }); } catch(e){}
+    const muto0 = () => { try { if (bridge.platform.isAudioEnabled === false){ if (window.SUONI_CG) zitto(true); else setTimeout(muto0, 100); } } catch(e){} }; muto0();
+  }
+  // game_ready: quando la schermata di caricamento sparisce e si può giocare
+  let visto = false;
+  const guarda = () => { if (inviato) return; const ld = document.getElementById('caricamento'); if (ld) visto = true;
+    if (visto && (!ld || ld.classList.contains('via'))){ inviato = true; setTimeout(() => { try { ok() && bridge.platform.sendMessage('game_ready'); } catch(e){} }, ld ? 500 : 0); return; }
+    setTimeout(guarda, 100); };
+  setTimeout(guarda, 100);
+  window.GD_PRONTO = () => {};
+  window.GD_PUB = () => { try { if (ok()) bridge.advertisement.showInterstitial(); } catch(e){} };
   let giocato = false;
   window.CG_GP = on => { if (on) giocato = true; };
   let tocco = 0; for (const t of ['pointerup','keyup','touchend','click']) addEventListener(t, () => { tocco = Date.now(); }, true);
   window.GD_FRA = () => { if (giocato && Date.now() - tocco < 1500){ giocato = false; window.GD_PUB(); } };   // tra una partita e l'altra, solo subito dopo un tocco
   window.CG_CARICATO = () => {};
+  // niente tasto Esc (sui portali chiude lo schermo intero): resta il tasto M per il menu
+  addEventListener('keydown', e => { if (e.key === 'Escape'){ e.stopImmediatePropagation(); } }, true);
+  // progressi: si salvano nello Storage di Playgama (una sola chiave, solo quando cambiano, al massimo ogni 4 secondi)
+  if (ok()){
+    const PREF = /^(difendi-smerillo|xds)/; let t = null;
+    const salva = () => { t = null; const o = {}; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (PREF.test(k)) o[k] = localStorage.getItem(k); } } catch(e){} const v = JSON.stringify(o); if (v === window.PG_ULT) return; window.PG_ULT = v; try { bridge.storage.set(['ds_save'], [v]); } catch(e){} };
+    const cambia = () => { if (!t) t = setTimeout(salva, 4000); };
+    const s0 = Storage.prototype.setItem, r0 = Storage.prototype.removeItem;
+    Storage.prototype.setItem = function(k, v){ s0.call(this, k, v); try { if (this === localStorage && PREF.test(k)) cambia(); } catch(e){} };
+    Storage.prototype.removeItem = function(k){ r0.call(this, k); try { if (this === localStorage && PREF.test(k)) cambia(); } catch(e){} };
+    addEventListener('pagehide', salva); document.addEventListener('visibilitychange', () => { if (document.hidden) salva(); });
+  }
+  // su computer con il mouse: "Clicca" invece di "Tocca"
+  try { if (matchMedia('(hover: hover) and (pointer: fine)').matches && !('ontouchstart' in window)){
+    const IT = [[/\\bTocca\\b/g, 'Clicca'], [/\\btocca\\b/g, 'clicca']], EN = [[/\\bTap\\b/g, 'Click'], [/\\btap\\b/g, 'click']];
+    const fix = n => { const L = window.CG_LINGUA === 'it' ? IT : EN; let v = n.nodeValue, w = v; for (const [r, x] of L) w = w.replace(r, x); if (w !== v) n.nodeValue = w; };
+    const giro = root => { const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = it.nextNode())) fix(n); };
+    new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(n => n.nodeType === 3 ? fix(n) : n.nodeType === 1 && giro(n)); } }).observe(document.documentElement, {subtree: true, childList: true, characterData: true});
+  } } catch(e){}
 })();
 
 /* privacy dentro il gioco (CrazyGames non permette link esterni) */
@@ -120,7 +138,9 @@ window.cambiaLingua = () => { try { localStorage.setItem('difendi-smerillo-lingu
 sost("localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };\n})();", "localStorage.setItem('difendi-smerillo-audio', v ? 'no' : 'si'); } catch(e){} } };\n})();\nwindow.SUONI_CG = SUONI;")
 
 # 5c) avvisi a CrazyGames: fine caricamento, inizio e fine partita; il loro "muto" vince sul nostro
-sost("tx.textContent = 'Pronto!'; bar.parentElement.style.display = 'none';", "try { window.GD_PRONTO && GD_PRONTO(); } catch(e){} tx.textContent = 'Pronto!'; bar.parentElement.style.display = 'none';")
+sost("const passo = (p, t) => { bar.style.transition", "const passo = (p, t) => { try { window.PG_OK && bridge.setGameLoadingProgress(p); } catch(e){} bar.style.transition")
+# E: no tap-to-enter gate on Playgama: the game enters by itself as soon as it is loaded
+sost("if (navigator.webdriver && !forzaGate) setTimeout(esci, 1200);", "if (window.PG_OK || (navigator.webdriver && !forzaGate)) setTimeout(esci, window.PG_OK ? 200 : 1200);")
 sost("function mostraMenu(", "function mostraMenu(){ try { window.GD_FRA && GD_FRA(); } catch(e){} return mostraMenu0.apply(this, arguments); }\nfunction mostraMenu0(")
 sost("function nuovaPartita(", "function nuovaPartita(){ try { window.CG_GP && CG_GP(true); } catch(e){} return nuovaPartita0.apply(this, arguments); }\nfunction nuovaPartita0(")
 sost("function apri(modo){ provenienza = 'menu';", "function apri(modo){ try { window.CG_GP && CG_GP(true); } catch(e){} provenienza = 'menu';")
@@ -139,22 +159,30 @@ import base64
 b64 = lambda x: base64.b64encode(x.encode('utf-8')).decode('ascii')
 VIEW = re.search(r'<meta name="viewport"[^>]*>', s).group()
 s = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8">{VIEW}<title>Difendi Smerillo</title></head>
+<html lang="en"><head><meta charset="utf-8">
+<script src="https://bridge.playgama.com/v1/stable/playgama-bridge.js"></script>
+{VIEW}<title>Difendi Smerillo</title></head>
 <body style="margin:0;background:#0b0f2e">
 <script type="text/plain" id="v-it">{b64(s_it)}</script>
 <script type="text/plain" id="v-en">{b64(s_en)}</script>
 <script>
 (function(){{
-  apri();
-  function apri(){{
-  var L = null; try {{ L = localStorage.getItem('difendi-smerillo-lingua'); }} catch(e){{}}
-  // lingua: quella che il giocatore ha scelto, se no quella del browser (italiano se è in italiano, se no inglese)
-  if (L !== 'it' && L !== 'en'){{ var n = (navigator.languages && navigator.languages[0]) || navigator.language || ''; L = /^it/i.test(n) ? 'it' : 'en'; }}
-  var b = atob(document.getElementById('v-' + L).textContent), u = new Uint8Array(b.length);
-  for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-  var html = new TextDecoder('utf-8').decode(u);
-  setTimeout(function(){{ document.open(); document.write(html); document.close(); }}, 0);
+  var fatto = false;
+  function avvia(dati){{
+    if (fatto) return; fatto = true;
+    // progressi salvati nello Storage di Playgama: si rimettono a posto prima che il gioco parta
+    if (dati){{ window.PG_ULT = dati; try {{ var o = JSON.parse(dati); for (var k in o) localStorage.setItem(k, o[k]); }} catch(e){{}} }}
+    try {{ window.PG_OK && bridge.setGameLoadingProgress(5); }} catch(e){{}}
+    var L = null; try {{ L = localStorage.getItem('difendi-smerillo-lingua'); }} catch(e){{}}
+    // lingua: quella scelta dal giocatore, se no quella della piattaforma (italiano se è italiano, se no inglese)
+    if (L !== 'it' && L !== 'en'){{ var n = ''; try {{ n = bridge.platform.language || ''; }} catch(e){{}} if (!n) n = (navigator.languages && navigator.languages[0]) || navigator.language || ''; L = /^it/i.test(n) ? 'it' : 'en'; }}
+    var b = atob(document.getElementById('v-' + L).textContent), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    var html = new TextDecoder('utf-8').decode(u);
+    setTimeout(function(){{ document.open(); document.write(html); document.close(); }}, 0);
   }}
+  function leggi(){{ try {{ bridge.storage.get(['ds_save']).then(function(r){{ avvia(r && r[0]); }}).catch(function(){{ avvia(null); }}); }} catch(e){{ avvia(null); }} }}
+  try {{ bridge.initialize().then(function(){{ window.PG_OK = true; leggi(); }}).catch(function(){{ avvia(null); }}); }} catch(e){{ avvia(null); }}
 }})();
 </script>
 </body></html>'''
