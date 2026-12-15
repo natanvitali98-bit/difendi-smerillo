@@ -1,10 +1,9 @@
 {
-  "platforms": {
-    "playgama": { "options": {} }
-  },
   "advertisement": {
-    "interstitial": { "minimumDelay": 60 }
-  },
-  "payments": [],
-  "leaderboards": []
+    "minimumDelayBetweenInterstitial": 60,
+    "interstitial": {
+      "placementFallback": "match_end",
+      "placements": [ { "id": "match_end" } ]
+    }
+  }
 }

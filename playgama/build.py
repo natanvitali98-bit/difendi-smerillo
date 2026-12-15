@@ -77,7 +77,7 @@ sost('window.CG_BUILD = true;', '''window.CG_BUILD = true; window.CG_LINGUA = '@
     setTimeout(guarda, 100); };
   setTimeout(guarda, 100);
   window.GD_PRONTO = () => {};
-  window.GD_PUB = () => { try { if (ok()) bridge.advertisement.showInterstitial(); } catch(e){} };
+  window.GD_PUB = () => { try { if (ok()) bridge.advertisement.showInterstitial('match_end'); } catch(e){} };
   let giocato = false;
   window.CG_GP = on => { if (on) giocato = true; };
   let tocco = 0; for (const t of ['pointerup','keyup','touchend','click']) addEventListener(t, () => { tocco = Date.now(); }, true);
@@ -160,7 +160,7 @@ b64 = lambda x: base64.b64encode(x.encode('utf-8')).decode('ascii')
 VIEW = re.search(r'<meta name="viewport"[^>]*>', s).group()
 s = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<script src="https://bridge.playgama.com/v1/stable/playgama-bridge.js"></script>
+<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
 {VIEW}<title>Difendi Smerillo</title></head>
 <body style="margin:0;background:#0b0f2e">
 <script type="text/plain" id="v-it">{b64(s_it)}</script>
@@ -171,7 +171,7 @@ s = f'''<!doctype html>
   function avvia(dati){{
     if (fatto) return; fatto = true;
     // progressi salvati nello Storage di Playgama: si rimettono a posto prima che il gioco parta
-    if (dati){{ window.PG_ULT = dati; try {{ var o = JSON.parse(dati); for (var k in o) localStorage.setItem(k, o[k]); }} catch(e){{}} }}
+    if (dati){{ try {{ var o = typeof dati === 'string' ? JSON.parse(dati) : dati; window.PG_ULT = JSON.stringify(o); for (var k in o) localStorage.setItem(k, o[k]); }} catch(e){{}} }}
     try {{ window.PG_OK && bridge.setGameLoadingProgress(5); }} catch(e){{}}
     var L = null; try {{ L = localStorage.getItem('difendi-smerillo-lingua'); }} catch(e){{}}
     // lingua: quella scelta dal giocatore, se no quella della piattaforma (italiano se è italiano, se no inglese)
@@ -192,7 +192,7 @@ open(os.path.join(QUI, 'prove', 'it.html'), 'w', encoding='utf-8').write(s_it)
 open(os.path.join(QUI, 'prove', 'en.html'), 'w', encoding='utf-8').write(s_en)
 out = os.path.join(QUI, 'index.html')
 open(out, 'w', encoding='utf-8').write(s)
-CONF = '{\n  "platforms": {\n    "playgama": { "options": {} }\n  },\n  "advertisement": {\n    "interstitial": { "minimumDelay": 60 }\n  },\n  "payments": [],\n  "leaderboards": []\n}\n'
+CONF = '{\n  "advertisement": {\n    "minimumDelayBetweenInterstitial": 60,\n    "interstitial": {\n      "placementFallback": "match_end",\n      "placements": [ { "id": "match_end" } ]\n    }\n  }\n}\n'
 open(os.path.join(QUI, 'playgama-bridge-config.json'), 'w').write(CONF)
 with zipfile.ZipFile(os.path.join(QUI, 'difendi-smerillo-playgama.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
   z.write(out, 'index.html'); z.write(os.path.join(QUI, 'playgama-bridge-config.json'), 'playgama-bridge-config.json')
