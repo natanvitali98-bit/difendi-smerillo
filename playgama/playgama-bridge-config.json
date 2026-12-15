@@ -1,0 +1,10 @@
+{
+  "platforms": {
+    "playgama": { "options": {} }
+  },
+  "advertisement": {
+    "interstitial": { "minimumDelay": 60 }
+  },
+  "payments": [],
+  "leaderboards": []
+}
