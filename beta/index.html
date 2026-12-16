@@ -479,6 +479,10 @@ body,#tb{background:radial-gradient(120% 80% at 50% 0%,#3d86ff 0%,#2457d8 45%,#1
 #tb .tbl{background:rgba(20,20,51,.78);border-radius:14px;padding:5px 12px;min-width:0;flex:1;flex-direction:column-reverse}
 #tb .tbl b{font-family:var(--f-big)!important;font-weight:400;color:#fff;font-size:17px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:unset}
 #tb .tbl span{color:#9fb8ff;font-size:12px;font-weight:700;font-family:var(--f-body)!important}
+@media (min-width:900px) and (min-aspect-ratio:1/1){ /* PC: la barra del titolo grande quanto serve, non una striscia vuota da un lato all'altro */
+  #tb .tbl{flex:0 1 auto;margin-right:auto;min-width:300px;max-width:52vw;padding:7px 18px 7px 14px}
+  #tb .tbl b{font-size:21px}
+  #tb .tbl span{font-size:14px} }
 #tbTurno{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tbTurno.obi,#tbTurno.obi *{color:#ffd23f!important}
 #tb .tbr{gap:6px}
 #tbPorta,#tbNem{background:rgba(20,20,51,.78);border-radius:14px;padding:8px 10px;color:#fff;font-family:var(--f-big)!important;font-weight:400;font-size:17px}
