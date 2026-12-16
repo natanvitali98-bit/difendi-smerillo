@@ -954,6 +954,9 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 
 /* ===== apertura scrigno: palco a tutto schermo ===== */
 .scr-stage{position:fixed;inset:-30px; /* fissata allo schermo: su iPhone lo scrigno finiva in fondo */padding:30px;z-index:80;overflow:hidden;background:radial-gradient(circle at 50% 55%,#2a2f6a 0%,#141433 55%,#08081a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.scr-stage{animation:scrEntra .3s cubic-bezier(.2,.9,.3,1) both} /* lo scrigno entra in dissolvenza, non di colpo */
+@keyframes scrEntra{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){ .scr-stage{animation:none} }
 .scr-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .scr-flash{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:6}
 .scr-raggi{position:absolute;left:50%;top:55%;width:1400px;height:1400px;margin:-700px 0 0 -700px;opacity:0;transition:opacity .4s;pointer-events:none;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc,#ffd03a) 55%,transparent) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,#000 12%,transparent 55%);mask:radial-gradient(circle,#000 0,#000 12%,transparent 55%);animation:fxGira 10s linear infinite}
@@ -7452,7 +7455,7 @@ function dopoAzione(evs){
   for (const e of evs) if (e.k === 'colpo' && e.a !== 'porta') scintille(e.nodo, ['#ffffff','#f8d048','#ffe9a8'], 8);
   for (const e of evs){ if (e.k === 'colpo') testo(e.nodo, '−' + e.danno, '#ff6a4a'); if (e.k === 'cade'){ scintille(e.nodo, e.chi === 'nem' ? ['#9ad0ff','#f8f8f0','#4a4a58'] : ['#e04830','#f8d048']); effettoCaduta(e); } if (e.k === 'urto') testo(e.nodo, 'Urto!', '#f8d048', -14); if (e.k === 'spinta') testo(e.a, 'Spinto!', '#f8f0d0', -14); if (e.k === 'pesante') testo(e.nodo, 'Pesante!', '#f8f0d0', -14); if (e.k === 'balzo') testo(e.nodo, 'BALZO!', '#ffb84a', -18); if (e.k === 'lontano') /* niente scritta: la moneta che vola verso la Bottega dice già +1 */ if (e.k === 'spine') testo(e.nodo, 'Punte! −1', '#f8d048', -30); if (e.k === 'cade' && e.chi === 'nem'){ testo(e.nodo, '+🪙', '#f8d048', -26); scossa = Math.max(scossa, 3); } if (e.k === 'incanto') testo(e.nodo, 'Fermo!', '#e0b8ff', -14); if (e.k === 'rupe'){ testo(e.nodo, 'Giù dalla rupe!', '#ffd27a', -24); } if (e.k === 'speciale') testo(e.nodo, SPECIALI[e.s].nome + '!', '#ffe08a', -30); if (e.k === 'boom') testo(e.nodo, 'BOOM!', '#ff9a4a', -14); }
   ritardoFx = 0;
-  aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); if (S.esito){ festaVittoria(); setTimeout(fine, 650 + imp*1000 + (S.esito === 'vinto' ? 600 : 0)); }
+  aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); if (S.esito){ festaVittoria(); setTimeout(fine, S.esito === 'vinto' ? Math.max(1750, 650 + imp*1000 + 600) : 650 + imp*1000); }
 }
 function tocca(cx, cy){
   if (!S || ev || ovAperto || S.esito) return;
@@ -7524,13 +7527,15 @@ function aggiornaTempo(dt){ const f = el('tbFine'); if (!f || !tempoMax){ if (f)
   const vis = !(S && S.esito) && !V; f.classList.toggle('tempo', vis); f.classList.toggle('poco', vis && tempoT <= 5); f.style.setProperty('--t', tempoT/tempoMax); const s = Math.ceil(tempoT) + ' s'; if (f.dataset.s !== s) f.dataset.s = s; }
 function prossimo(){
   ev = coda.shift() || null; evT = 0;
-  if (!ev){ V = null; nuovoTempo(); aggiornaAnteprima(); render(); if (S.esito){ festaVittoria(); setTimeout(fine, S.esito === 'vinto' ? 1100 : 500); } }
+  if (!ev){ V = null; nuovoTempo(); aggiornaAnteprima(); render(); if (S.esito){ festaVittoria(); setTimeout(fine, S.esito === 'vinto' ? 1750 : 500); } }
 }
 const DUR = {masso:.45, boom:.3, passo:.34, colpo:.34, cade:.32, cura:.25, arriva:.3, aspetta:.12, bloccato:.3};
 // reazioni dei personaggi: evviva (saltella), festa (salta di gioia a fine missione), paura (trema con il punto esclamativo)
 const REAZ = new Map(); let ULT_DA = null;
 function reagisci(id, k, d = .8, ritardo = 0){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; REAZ.set(id, {k, t0:adesso() + ritardo, d}); }
-function festaVittoria(){ if (S && S.esito === 'vinto') S.dif.forEach((d, i) => reagisci(d.id, 'festa', 1.5, i*.07)); }
+function festaVittoria(){ if (S && S.esito === 'vinto'){ S.dif.forEach((d, i) => reagisci(d.id, 'festa', 1.5, i*.07));
+  /* momento della vittoria sul campo, prima dello scrigno: banner che attraversa lo schermo e coriandoli (prima si passava di colpo allo scrigno) */
+  if (!S.festaBan && !S.fase){ S.festaBan = true; try { EPICO.banner('Vittoria!', 'Smerillo è salvo'); EPICO.coriandoli(80); } catch(e){} } } }
 function applica(e){ // aggiorna la copia che si vede durante l'animazione
   const suona = n => SUONI.suona(n);
   if (e.k === 'passo'){ const x = V.nem.find(q => q.id === e.id); if (x) x.nodo = e.a; }
