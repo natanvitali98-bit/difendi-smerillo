@@ -154,46 +154,46 @@ s_en, n = traduci_html(s)
 print('testi tradotti:', n)
 s_it = s.replace('@@LINGUA@@', 'it').replace('@@GDID@@', GDID); s_en = s_en.replace('@@LINGUA@@', 'en').replace('@@GDID@@', GDID)
 
-# 7) un solo file con le due lingue: sceglie la lingua salvata, altrimenti quella del telefono (italiano se è in italiano, se no inglese)
-import base64
-b64 = lambda x: base64.b64encode(x.encode('utf-8')).decode('ascii')
-VIEW = re.search(r'<meta name="viewport"[^>]*>', s).group()
-s = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>
-{VIEW}<title>Difendi Smerillo</title></head>
-<body style="margin:0;background:#0b0f2e">
-<script type="text/plain" id="v-it">{b64(s_it)}</script>
-<script type="text/plain" id="v-en">{b64(s_en)}</script>
-<script>
-(function(){{
-  var fatto = false;
-  function avvia(dati){{
-    if (fatto) return; fatto = true;
-    // progressi salvati nello Storage di Playgama: si rimettono a posto prima che il gioco parta
-    if (dati){{ try {{ var o = typeof dati === 'string' ? JSON.parse(dati) : dati; window.PG_ULT = JSON.stringify(o); for (var k in o) localStorage.setItem(k, o[k]); }} catch(e){{}} }}
-    try {{ window.PG_OK && bridge.setGameLoadingProgress(5); }} catch(e){{}}
-    var L = null; try {{ L = localStorage.getItem('difendi-smerillo-lingua'); }} catch(e){{}}
-    // lingua: quella scelta dal giocatore, se no quella della piattaforma (italiano se è italiano, se no inglese)
-    if (L !== 'it' && L !== 'en'){{ var n = ''; try {{ n = bridge.platform.language || ''; }} catch(e){{}} if (!n) n = (navigator.languages && navigator.languages[0]) || navigator.language || ''; L = /^it/i.test(n) ? 'it' : 'en'; }}
-    var b = atob(document.getElementById('v-' + L).textContent), u = new Uint8Array(b.length);
-    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-    var html = new TextDecoder('utf-8').decode(u);
-    setTimeout(function(){{ document.open(); document.write(html); document.close(); }}, 0);
-  }}
-  function leggi(){{ try {{ bridge.storage.get(['ds_save']).then(function(r){{ avvia(r && r[0]); }}).catch(function(){{ avvia(null); }}); }} catch(e){{ avvia(null); }} }}
-  try {{ bridge.initialize().then(function(){{ window.PG_OK = true; leggi(); }}).catch(function(){{ avvia(null); }}); }} catch(e){{ avvia(null); }}
-}})();
-</script>
-</body></html>'''
+
+# 7) due pagine, una per lingua, senza document.write (che cancellerebbe i collegamenti del Bridge con la piattaforma):
+#    il Bridge si carica per primo, si avvia, rimette a posto i progressi dallo Storage di Playgama,
+#    sceglie la lingua (quella scelta dal giocatore, se no quella della piattaforma) e solo dopo fa partire il gioco
+def pagina(html, mia, altra):
+    assert html.count('<meta charset="utf-8">') >= 1
+    html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>\n<style id="pgNascondi">html{visibility:hidden}</style>', 1)
+    n = html.count('<script>')
+    html = html.replace('<script>', '<script type="text/x-pg">')
+    avvio = """<script>
+(function(){
+  var MIA = '@@MIA@@', ALTRA = '@@ALTRA@@', fatto = false;
+  function lingua(){ var L = null; try { L = localStorage.getItem('difendi-smerillo-lingua'); } catch(e){}
+    if (L !== 'it' && L !== 'en'){ var n = ''; try { n = window.PG_OK ? (bridge.platform.language || '') : ''; } catch(e){} if (!n) n = (navigator.languages && navigator.languages[0]) || navigator.language || ''; L = /^it/i.test(n) ? 'it' : 'en'; }
+    return L; }
+  function parti(){
+    if (lingua() !== MIA){ location.replace(ALTRA + location.search); return; }
+    var ss = [].slice.call(document.querySelectorAll('script[type="text/x-pg"]'));
+    for (var i = 0; i < ss.length; i++){ var o = ss[i], x = document.createElement('script'); x.text = o.text; o.parentNode.replaceChild(x, o); }
+    var st = document.getElementById('pgNascondi'); if (st) st.remove();
+  }
+  function fine(d){ if (fatto) return; fatto = true;
+    if (d){ try { var o = typeof d === 'string' ? JSON.parse(d) : d; window.PG_ULT = JSON.stringify(o); for (var k in o) localStorage.setItem(k, o[k]); } catch(e){} }
+    parti(); }
+  setTimeout(function(){ fine(null); }, 10000);
+  try { bridge.initialize().then(function(){ window.PG_OK = true; try { bridge.setGameLoadingProgress(5); } catch(e){}
+    try { bridge.storage.get(['ds_save']).then(function(r){ fine(r && r[0]); }).catch(function(){ fine(null); }); } catch(e){ fine(null); } }).catch(function(){ fine(null); }); } catch(e){ fine(null); }
+})();
+</script>""".replace('@@MIA@@', mia).replace('@@ALTRA@@', altra)
+    return html + '\n' + avvio + '\n', n
 
 os.makedirs(os.path.join(QUI, 'prove'), exist_ok=True)   # copie separate per i test (non si caricano)
 open(os.path.join(QUI, 'prove', 'it.html'), 'w', encoding='utf-8').write(s_it)
 open(os.path.join(QUI, 'prove', 'en.html'), 'w', encoding='utf-8').write(s_en)
-out = os.path.join(QUI, 'index.html')
-open(out, 'w', encoding='utf-8').write(s)
+p_en, n1 = pagina(s_en, 'en', 'it.html'); p_it, n2 = pagina(s_it, 'it', 'index.html')
+print('script rimandati:', n1, n2)
+out = os.path.join(QUI, 'index.html'); out_it = os.path.join(QUI, 'it.html')
+open(out, 'w', encoding='utf-8').write(p_en); open(out_it, 'w', encoding='utf-8').write(p_it)
 CONF = '{\n  "advertisement": {\n    "minimumDelayBetweenInterstitial": 60,\n    "interstitial": {\n      "placementFallback": "match_end",\n      "placements": [ { "id": "match_end" } ]\n    }\n  }\n}\n'
 open(os.path.join(QUI, 'playgama-bridge-config.json'), 'w').write(CONF)
 with zipfile.ZipFile(os.path.join(QUI, 'difendi-smerillo-playgama.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
-  z.write(out, 'index.html'); z.write(os.path.join(QUI, 'playgama-bridge-config.json'), 'playgama-bridge-config.json')
-print('ok', out, round(len(s.encode()) / 1e6, 2), 'MB')
+  z.write(out, 'index.html'); z.write(out_it, 'it.html'); z.write(os.path.join(QUI, 'playgama-bridge-config.json'), 'playgama-bridge-config.json')
+print('ok', out, round(len(p_en.encode()) / 1e6, 2), 'MB')
