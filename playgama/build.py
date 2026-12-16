@@ -97,7 +97,7 @@ sost('window.CG_BUILD = true;', '''window.CG_BUILD = true; window.CG_LINGUA = '@
   }
   // su computer con il mouse: "Clicca" invece di "Tocca"
   try { if (matchMedia('(hover: hover) and (pointer: fine)').matches && !('ontouchstart' in window)){
-    const IT = [[/\\bTocca\\b/g, 'Clicca'], [/\\btocca\\b/g, 'clicca']], EN = [[/\\bTap\\b/g, 'Click'], [/\\btap\\b/g, 'click']];
+    const NA = "(?!\\\\s+(a|ai|al|alla|allo|agli|all')(?=[\\\\s!.,:]|$))", IT = [[new RegExp('\\\\bTocca\\\\b' + NA, 'g'), 'Clicca'], [new RegExp('\\\\btocca\\\\b' + NA, 'g'), 'clicca'], [/\\bToccala\\b/g, 'Cliccala'], [/\\bToccane\\b/g, 'Cliccane']], EN = [[/\\bTap\\b/g, 'Click'], [/\\btap\\b/g, 'click']];
     const fix = n => { const L = window.CG_LINGUA === 'it' ? IT : EN; let v = n.nodeValue, w = v; for (const [r, x] of L) w = w.replace(r, x); if (w !== v) n.nodeValue = w; };
     const giro = root => { const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = it.nextNode())) fix(n); };
     new MutationObserver(ms => { for (const m of ms){ if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(n => n.nodeType === 3 ? fix(n) : n.nodeType === 1 && giro(n)); } }).observe(document.documentElement, {subtree: true, childList: true, characterData: true});
