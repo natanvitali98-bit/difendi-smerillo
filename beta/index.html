@@ -539,6 +539,14 @@ details.regole summary{font-family:var(--f-big);font-weight:400;font-size:17px;c
 .tbmodo button[aria-pressed="true"]{background:var(--giallo);box-shadow:inset 0 0 0 2px var(--linea)}
 .tbaudio{border-radius:999px;background:var(--carta2);color:var(--testo);border:0;font-weight:700}
 .dlg.pausa{justify-content:center}.dlg.pausa h2{font-size:34px;text-align:center}.dlg.pausa .tbaudio{align-self:center}.dlg.pausa .dlgfoot{margin-top:10px}
+/* pausa: Riprendi è il tasto principale, Ricomincia il secondo, uscire è più discreto, la guida è un link */
+.dlg.pausa .pz-sec{display:flex;gap:10px;margin-top:2px}
+.dlg.pausa .pz-sec .big.pz-q{flex:1;margin:0;min-height:48px;padding:8px 10px;font-size:16px;background:rgba(255,255,255,.06)!important;color:#fff;border:3px solid rgba(255,255,255,.28)!important;box-shadow:none!important;text-shadow:none;transition:background-color .15s ease,transform .1s ease-out}
+@media (hover:hover) and (pointer:fine){ .dlg.pausa .pz-sec .big.pz-q:hover{background:rgba(255,255,255,.14)!important} }
+.dlg.pausa .pz-sec .big.pz-q:active{transform:scale(.97)}
+.dlg.pausa .pz-link{align-self:center;min-height:44px;padding:0 12px;background:none;border:0;color:#b9cbff;font:700 15px var(--f-body,system-ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dlg.pausa .pz-link:focus-visible,.dlg.pausa .pz-q:focus-visible{outline:3px solid #ffd03a;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){ .dlg.pausa .pz-sec .big.pz-q{transition:none} }
 /* schermata missione */
 .mis{gap:14px}
 .mis-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:var(--blu)}
@@ -8545,7 +8553,7 @@ function bottega(){ inBottega = true;
 function menuPausa(){
   if (NET){ const o = overlay(`<div class="dlg box"><h2>Pausa</h2><p>Stai giocando con <b>${NET.amico}</b>.</p><button class="big" id="tbRip">Riprendi</button><button class="big alt" id="tbEsOn">Esci dalla partita</button></div>`); o.querySelector('#tbRip').onclick = chiudiOv; o.querySelector('#tbEsOn').onclick = () => { invia({t:'esci'}); chiudiNet(); chiudiOv(); esci(); }; return; }
   if (RUN){ const o = overlay(`<div class="dlg box"><h2>Pausa</h2><button class="big" id="tbRip">Riprendi</button><button class="big alt" id="tbArr">Arrenditi</button></div>`); o.querySelector('#tbRip').onclick = chiudiOv; o.querySelector('#tbArr').onclick = () => { chiudiOv(); S.esito = 'perso'; fine(); }; return; }
-  const o = overlay(`<div class="dlg box pausa"><h2>Pausa</h2><button class="big" id="tbRip">Riprendi</button>${RUN || !S ? '' : `<div class="mis-obi"><span class="mis-h">Stelle</span>${obiettivi().map(ob => `<span class="mo">${ico(ob.ok() ? 'stella' : 'stellaV')} ${ob.t}</span>`).join('')}</div>`}<button type="button" class="tbaudio" id="tbAudio" aria-pressed="${!SUONI.muto}">${SUONI.muto ? '🔇 Suoni spenti' : '🔊 Suoni accesi'}</button><button class="big alt" id="tbRic">Ricomincia la missione</button>${MI === 0 ? '<button class="big alt" id="tbIst">Rifai la guida</button>' : ''}<button class="big alt" id="tbSc">Le missioni</button><button class="big alt" id="tbEsci2">Torna al menu</button></div>`);
+  const o = overlay(`<div class="dlg box pausa"><h2>Pausa</h2><button class="big" id="tbRip">Riprendi</button>${RUN || !S ? '' : `<div class="mis-obi"><span class="mis-h">Stelle</span>${obiettivi().map(ob => `<span class="mo">${ico(ob.ok() ? 'stella' : 'stellaV')} ${ob.t}</span>`).join('')}</div>`}<button type="button" class="tbaudio" id="tbAudio" aria-pressed="${!SUONI.muto}">${SUONI.muto ? '🔇 Suoni spenti' : '🔊 Suoni accesi'}</button><button class="big alt" id="tbRic">Ricomincia la missione</button><div class="pz-sec"><button class="big pz-q" id="tbSc">Le missioni</button><button class="big pz-q" id="tbEsci2">Torna al menu</button></div>${MI === 0 ? '<button type="button" class="pz-link" id="tbIst">Rifai la guida</button>' : ''}</div>`);
   o.querySelector('#tbRip').onclick = chiudiOv; o.querySelector('#tbRic').onclick = () => { chiudiOv(); avvia(false); };
   o.querySelector('#tbAudio').onclick = (ev) => { SUONI.muto = !SUONI.muto; ev.currentTarget.setAttribute('aria-pressed', !SUONI.muto); ev.currentTarget.textContent = SUONI.muto ? '🔇 Suoni spenti' : '🔊 Suoni accesi'; SUONI.suona('tocco'); };
   const ist = o.querySelector('#tbIst'); if (ist) ist.onclick = () => { chiudiOv(); guida = 0; try { localStorage.removeItem(GUIDAKEY); } catch(e){} avvia(false); };
