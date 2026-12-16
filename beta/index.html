@@ -12165,7 +12165,7 @@ fit(); mostraMenu(); requestAnimationFrame(loop); try { ACC.avvia(); } catch(e){
     let nuovo = false; try { nuovo = RITORNO.subito(); } catch(e){}
     const vai = () => { ld.classList.add('via'); setTimeout(() => ld.remove(), 480); };
     if (!nuovo){ vai(); return; }
-    const t0 = Date.now(), tit = document.getElementById('title'), giro = () => { if (Date.now() - t0 > 6000 || (tit && tit.hidden && !document.querySelector('.tr-velo'))){ vai(); return; } setTimeout(giro, 100); }; giro(); };
+    const t0 = Date.now(), tit = document.getElementById('title'), visto = {v: false}, giro = () => { const tv = document.querySelector('.tr-velo'); if (tv) visto.v = true; if (Date.now() - t0 > 6000 || (tit && tit.hidden && visto.v && !tv)){ vai(); return; } setTimeout(giro, 100); }; giro(); }; /* si scopre solo dopo che la tenda della missione è scesa e risalita (prima si vedeva per un attimo la mappa vecchia) */
   // il telefono fa partire la musica solo dopo un tocco: il tocco per entrare serve anche ad accenderla
   tx.textContent = 'Pronto!'; bar.parentElement.style.display = 'none'; const forzaGate = /[?&]gate=1/.test(location.search);
   if (navigator.webdriver && !forzaGate) setTimeout(esci, 1200);
