@@ -11834,6 +11834,9 @@ const RITORNO = window.RITORNO = (() => {
 
   // ---------- conteggio anonimo: fin dove arriva ognuno (nessun dato personale, solo un numero a caso per telefono)
   const DA = (() => { const m = /[?&]da=([a-z0-9_-]{1,20})/i.exec(location.search); if (m) return m[1].toLowerCase(); try { return window.top !== window ? 'iframe' : null; } catch(e){ return 'iframe'; } })(), INFRAME = (() => { try { return window.top !== window; } catch(e){ return true; } })();
+  // da quale sito arrivi (solo il nome del sito, mai la pagina) e se il link è stato aperto dentro un'app social
+  const RIF = (() => { try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : ''; return h && h !== location.hostname ? h.slice(0, 40) : null; } catch(e){ return null; } })();
+  const APP = (() => { const u = navigator.userAgent || ''; return /Instagram/i.test(u) ? 'instagram' : /FBAN|FBAV|FB_IAB/i.test(u) ? 'facebook' : /musical_ly|TikTok|BytedanceWebview/i.test(u) ? 'tiktok' : /Telegram/i.test(u) ? 'telegram' : null; })();
   const AKEY = 'difendi-smerillo-anon', T0 = Date.now(), vero = /github\.io$/.test(location.hostname) && !/\/beta\//.test(location.pathname);
   let anon = lg(AKEY); if (!anon){ anon = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); sc(AKEY, anon); }
   function traccia(ev, dati, keep){ if (!vero || prova()) return; rpc('ds_traccia', {p_anon: anon, p_ev: ev, p_dati: dati || null, p_token: tok()}, keep).catch(() => {}); }
@@ -12118,7 +12121,7 @@ const RITORNO = window.RITORNO = (() => {
     try { TB.resetGuida(); } catch(e){} scJ(SKEY, {passo:0, nuovo:1, rivedi:1}); traccia('guide', {ev:'rivedi'}); try { history.replaceState(null, '', location.pathname); } catch(e){} mostraMenu('home'); }
   if (/[?&]tutorial=1/.test(location.search)){ setTimeout(rivediGuide, 300); }
   // all'avvio
-  { const s = stato(), g = giorni(); traccia('apri', {da: DA, nuovo: s.nuovo && s.passo === 0 ? 1 : 0, torna: s.torna ? 1 : 0, ass: s.passo, giorni: g.s, acc: acc() ? 1 : 0, w: innerWidth}); invitoSalva(); }
+  { const s = stato(), g = giorni(); traccia('apri', {da: DA, rif: RIF, app: APP, nuovo: s.nuovo && s.passo === 0 ? 1 : 0, torna: s.torna ? 1 : 0, ass: s.passo, giorni: g.s, acc: acc() ? 1 : 0, w: innerWidth}); invitoSalva(); }
   // dove si trovava il giocatore quando ha chiuso: serve a capire in che punto la gente se ne va
   let TAP = 0; document.addEventListener('pointerdown', () => { TAP++; }, {capture: true, passive: true});
   window.__dove = () => dove();
