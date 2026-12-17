@@ -2652,7 +2652,7 @@ body.novizio #asChip{display:none!important} /* chi è nuovo vede il menu comple
 #app .cards.doni .card.dn,.cards.doni .card.dn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;padding:12px 6px;text-align:center;border-radius:16px;border:3px solid #141433;box-shadow:0 5px 0 #141433;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 30%,#fff) 0%,#fff 62%)!important;color:#141433;animation:dnIn .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*90ms);transition:transform .12s}
 .cards.doni .card.dn:active{transform:translateY(3px) scale(.97);box-shadow:0 2px 0 #141433}
 .dn-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--dc);border:3px solid #141433;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)} .dn-ic img{filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
-.dn-v{font:400 30px/1 var(--f-big);color:#141433;-webkit-text-stroke:0;margin-top:4px} .dn-e{font-weight:800;font-size:14px;line-height:1.1;color:#3a3f70}
+.dn-v{font:400 min(30px,7.2vw)/1 var(--f-big);white-space:nowrap;color:#141433;-webkit-text-stroke:0;margin-top:4px} .dn-e{font-weight:800;font-size:14px;line-height:1.1;color:#3a3f70}
 .cards.doni.fatto .card.dn:not(.presa),#app .cards.doni.fatto .card.dn:not(.presa){animation:dnVia .35s cubic-bezier(.23,1,.32,1) forwards!important;pointer-events:none}
 .cards.doni .card.dn.presa,#app .cards.doni .card.dn.presa{animation:dnPresa .95s cubic-bezier(.2,1.4,.4,1) forwards!important;z-index:2;position:relative} /* prima non partiva: la regola di entrata la copriva */
 .cards.doni .card.dn.presa::after{content:'';position:absolute;top:-14px;right:-10px;width:40px;height:40px;border-radius:50%;background:#3ee07a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat;border:3px solid #141433;animation:dnOk .35s .12s cubic-bezier(.3,1.8,.5,1) both}
@@ -3174,7 +3174,11 @@ body:has(#title:not([hidden])) #profToast{top:auto!important;bottom:calc(96px + 
 .mp-tre span{font-size:14px!important}
 .pf-tx,.pf-tx *,.ps-t,.ps-t *,.ps-dx,.ps-dx *,.pr-prob,.pr-prob *,.pr-bh,.pr-bh *,.pr-bar,.pr-bar *,.cr-sub,.cr-sub *,.gp-k,.gp-k *,.gp-st,.gp-st *,.am-rv,.am-nota,.cr-p.am-nota *,.cr-tn,.acc-priv{font-size:14px!important}
 .cr-dif small,.cr-dif .lv{font-size:13px!important}
-#falcoTxt,#franaTxt{font-size:13px!important}
+#falcoTxt,#franaTxt,.skill #falcoTxt.c,.skill #franaTxt.c{font-size:13px!important}
+body.rt-kr #torri .chip .cn{font-size:12px!important}
+#cqStag,#cqStag *{font-size:13.5px!important}
+.cq-ph{font-size:13.5px!important}
+body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 @media (max-width:360px){ #tb .tbl span,#tbTurno,#tbTurno *,.tbobi,.tbst2{font-size:12.5px!important;letter-spacing:-.2px} } /* telefoni piccoli: "Tocca a te" deve restare intero */
 </style>
 
@@ -5378,8 +5382,8 @@ function draw(T){
   if (S && !MOD && !S.fine) ingressiNemici(T);
   if (MOD){ ctx.font = '700 12px "Pixelify Sans", "Lilita One", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,20,30,.9)'; ctx.fillStyle = '#f8e04c';
     MAPPA.case.forEach((c, i) => { if (c.rimossa) return; const p = c.pts, ce = p.reduce((s,q) => [s[0]+q[0]/p.length, s[1]+q[1]/p.length], [0,0]); const [x,y] = P(ce[0], ce[1], Z0 + c.piani*3 + 2); const X = ox + x*scale, Y = oy + y*scale; ctx.strokeText(String(i+1), X, Y); ctx.fillText(String(i+1), X, Y); }); }
-  ctx.font = '500 10px "Atkinson Hyperlegible", sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,.75)';
-  ctx.fillText('© OpenStreetMap contributors', SW - 4, SH - 4);
+  ctx.font = '500 10px "Atkinson Hyperlegible", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,12,30,.55)';
+  ctx.strokeText('© OpenStreetMap contributors', 6, 50); ctx.fillText('© OpenStreetMap contributors', 6, 50); /* in alto a sinistra, sotto la barra: in basso la coprivano i tasti */
   if (S){
     ctx.textAlign = 'center'; ctx.font = '700 15px "Pixelify Sans", "Lilita One", monospace';
     for (const f of S.fx){
@@ -12137,6 +12141,7 @@ const RITORNO = window.RITORNO = (() => {
     d.innerHTML = testa('Carico…');
     let r = FST && Date.now() - FST.t < 60000 ? FST.r : null;
     if (!r){ try { if (a) await inviaFrazione(); r = await rpc('ds_frazioni_stato', {p_token: tok()}); FST = {t: Date.now(), r}; } catch(e){ d.innerHTML = testa('Senza internet non vedo i punti') + (f ? '' : `<p class="fz-p">Scegli la tua frazione:</p>${scegli}`); lega(); return; } }
+    if (!r){ d.innerHTML = testa('Senza internet non vedo i punti') + (f ? '' : `<p class="fz-p">Scegli la tua frazione:</p>${scegli}`); lega(); return; } /* il server può rispondere vuoto: niente errore */
     const tot = r.tot || {}, max = Math.max(1, ...Object.values(tot).map(Number)), ord = Object.keys(FZ).sort((x, y) => (tot[y] || 0) - (tot[x] || 0));
     const ore = (new Date(r.fine + 'T00:00:00') - Date.now())/36e5, fine = ore <= 24 ? 'Finisce stanotte' : ore <= 48 ? 'Finisce domani sera' : 'Finisce domenica sera';
     d.innerHTML = testa(fine) + `<div class="fz-righe">${ord.map((k, i) => `<div class="fz-r ${k === f ? 'mia' : ''}" style="--fc:${FZ[k].c}"><span class="fz-n">${i + 1}. ${FZ[k].n}${k === f ? ' <em>tua</em>' : ''}</span><span class="fz-bar"><i style="width:${Math.round((tot[k] || 0)/max*100)}%"></i></span><b>${tot[k] || 0}</b></div>`).join('')}</div>`
