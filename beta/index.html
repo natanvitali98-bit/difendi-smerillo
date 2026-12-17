@@ -7878,7 +7878,9 @@ function statoTurno(){ if (!S) return null;
   if (!online()) return {k: S.turno + '|io', t: '🟢 Tocca a te!', p: '🟢 Tocca a te', c: 'io'};
   if (mioTurno()) return {k: S.turno + '|' + S.fase, t: NET.modo === 'vs' && NET.ruolo === 'a' ? '🐴 Tocca a te: manda i nemici!' : '🟢 Tocca a te!', p: '🟢 Tocca a te', c: 'io'};
   return {k: S.turno + '|' + S.fase, t: '⏳ Tocca a ' + NET.amico, p: '⏳ ' + NET.amico.slice(0, 10), c: 'lui'}; }
-let annT = 0; function annuncia(t, c){ const b = el('tbBanner'); if (!b) return; b.textContent = t; b.className = 'on ' + c; clearTimeout(annT); annT = setTimeout(() => b.className = c, 1500);
+let annT = 0, annDa = 0, annQ = 0; function annuncia(t, c){ const b = el('tbBanner'); if (!b) return;
+  /* ogni cartello resta almeno 0,8 s: prima "Turno dei nemici" poteva lampeggiare per un fotogramma e subito diventare "Tocca a te!" */
+  clearTimeout(annQ); const resta = annDa + 800 - performance.now(); if (resta > 0 && b.classList.contains('on')){ annQ = setTimeout(() => annuncia(t, c), resta); return; } annDa = performance.now(); b.textContent = t; b.className = 'on ' + c; clearTimeout(annT); annT = setTimeout(() => b.className = c, 1500);
   if (c === 'io' && online()){ SUONI.suona('arriva'); try { navigator.vibrate && navigator.vibrate(120); } catch(e){} } }
 function info(){
   const box = el('tbInfo'); if (!S) return; box.classList.remove('zitto');
