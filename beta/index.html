@@ -3196,9 +3196,13 @@ body.rt-kr #torri .chip .cn{font-size:12px!important}
 #tbInfo .tbn{color:#fff!important}
 #tbInfo b,#tbInfo .tbtip{color:#e8ecff}
 #tbInfo .tbtip b{color:#ffd03a}
-#tbInfo .tbspec{background:#ffd03a!important;color:#141433!important;border:2px solid #141433!important;box-shadow:0 3px 0 #141433!important}
+#tbInfo .tbspec{background:rgba(255,208,58,.14)!important;color:#ffe58a!important;border:2px solid #ffd03a!important;box-shadow:none!important}
 #tbInfo .tbst,#tbInfo .tbtip{color:#c3cbff!important}
 #tbUndo:disabled{color:rgba(255,255,255,.62)!important}
+/* giallo pieno solo per "Fine turno": quando puoi comprare, le monete hanno un bordo d'oro e un pallino, non tutto il tasto giallo */
+#tbBar #tbShop.pronto{background:linear-gradient(180deg,#3a4196 0,#2a2f74 100%)!important;color:#fff!important;box-shadow:0 5px 0 #141433,inset 0 0 0 3px #ffd03a!important;position:relative;overflow:visible}
+#tbBar #tbShop.pronto::after{content:'';position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#ff5a3c;border:3px solid #141433}
+#tbBar #tbShop.pronto:active{box-shadow:0 2px 0 #141433,inset 0 0 0 3px #ffd03a!important}
 @media (prefers-reduced-motion: reduce){ #tbBar .big{transition:none} #tbBar .big:active{transform:none} }
 #cqStag,#cqStag *{font-size:13.5px!important}
 .cq-ph{font-size:13.5px!important}
