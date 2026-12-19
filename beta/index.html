@@ -3203,6 +3203,10 @@ body.rt-kr #torri .chip .cn{font-size:12px!important}
 #tbBar #tbShop.pronto{background:linear-gradient(180deg,#3a4196 0,#2a2f74 100%)!important;color:#fff!important;box-shadow:0 5px 0 #141433,inset 0 0 0 3px #ffd03a!important;position:relative;overflow:visible}
 #tbBar #tbShop.pronto::after{content:'';position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#ff5a3c;border:3px solid #141433}
 #tbBar #tbShop.pronto:active{box-shadow:0 2px 0 #141433,inset 0 0 0 3px #ffd03a!important}
+/* ogni tasto risponde al tocco: le icone (pausa, mappa, zoom, i, ✕) e le schede si stringono un attimo; i tasti grandi già si abbassano */
+button:not(.big):not(:disabled),.cr-tab,.hm-modo,.cr-dif{transition:scale .09s cubic-bezier(.23,1,.32,1)}
+button:not(.big):not(:disabled):active,.cr-tab:active{scale:.92}
+@media (prefers-reduced-motion: reduce){ button:not(.big):not(:disabled),.cr-tab{transition:none} button:not(.big):not(:disabled):active,.cr-tab:active{scale:1} }
 @media (prefers-reduced-motion: reduce){ #tbBar .big{transition:none} #tbBar .big:active{transform:none} }
 #cqStag,#cqStag *{font-size:13.5px!important}
 .cq-ph{font-size:13.5px!important}
