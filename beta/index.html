@@ -12160,6 +12160,8 @@ const RITORNO = window.RITORNO = (() => {
     try { TB.resetGuida(); } catch(e){} scJ(SKEY, {passo:0, nuovo:1, rivedi:1}); traccia('guide', {ev:'rivedi'}); try { history.replaceState(null, '', location.pathname); } catch(e){} mostraMenu('home'); }
   if (/[?&]tutorial=1/.test(location.search)){ setTimeout(rivediGuide, 300); }
   // all'avvio
+  /* ha ricaricato la pagina (o chiuso e riaperto) a metà della prima missione, senza averla mai vinta: "Gioca subito" la riprende invece di portarlo nel menu completo */
+  { const s = stato(); if (s.in === 'turni' && s.passo === 0 && !Object.keys(lgJ('difendi-smerillo-missioni') || {}).length){ s.in = null; s.ripresa = (s.ripresa || 0) + 1; salvaS(s); } }
   { const s = stato(), g = giorni(); traccia('apri', {da: DA, rif: RIF, app: APP, nuovo: s.nuovo && s.passo === 0 ? 1 : 0, torna: s.torna ? 1 : 0, ass: s.passo, giorni: g.s, acc: acc() ? 1 : 0, w: innerWidth}); invitoSalva(); }
   // dove si trovava il giocatore quando ha chiuso: serve a capire in che punto la gente se ne va
   let TAP = 0; document.addEventListener('pointerdown', () => { TAP++; }, {capture: true, passive: true});
