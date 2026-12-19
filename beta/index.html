@@ -3176,6 +3176,16 @@ body:has(#title:not([hidden])) #profToast{top:auto!important;bottom:calc(96px + 
 .cr-dif small,.cr-dif .lv{font-size:13px!important}
 #falcoTxt,#franaTxt,.skill #falcoTxt.c,.skill #franaTxt.c{font-size:13px!important}
 body.rt-kr #torri .chip .cn{font-size:12px!important}
+/* barra in alto: con il testo del telefono ingrandito le scritte (già almeno 14 px) restano intere invece di diventare "1. La Por…" */
+#tb .tbhud{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (max-width:360px){ /* schermi stretti o testo ingrandito: "Tocca a te" e il nome della missione restano leggibili, si toglie solo "Turno 1 ·" e lo spazio in più */
+  #tb .tbtn{display:none}
+  #tb .tbhud{gap:5px;padding-left:8px}
+  #tbPorta small{display:none} }
+@media (max-width:300px){ /* molto stretto (zoom 150% o più): il nome della missione può andare su due righe */
+  #tb .tbl b{white-space:normal!important;font-size:13.5px!important;line-height:1.1!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #tb .tbhud{gap:3px;padding:3px 4px 3px 6px}
+  #tbPorta,#tbNem{padding-left:6px!important;padding-right:6px!important;gap:2px} }
 #cqStag,#cqStag *{font-size:13.5px!important}
 .cq-ph{font-size:13.5px!important}
 body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
@@ -7889,7 +7899,7 @@ function info(){
     /* riga fissa con l'obiettivo: quando tocca a te (da solo) il giocatore vede sempre cosa deve fare */
     const obi = !online() && !S.vs && S.prova == null && !S.esito && st && st.c === 'io' && nR > 0 && M.metaNome;
     el('tbTurno').classList.toggle('obi', !!obi);
-    el('tbTurno').innerHTML = obi ? '<span class="tbobi">🎯 ' + 'Difendi ' + (M.metaNome.length > 18 && M.corto ? M.corto : M.metaNome) + '</span>' : 'Turno ' + Math.min(S.turno, 99) + (st && !S.esito ? ` · <span class="tbst2 ${st.c}">${st.p}</span>` : '');
+    el('tbTurno').innerHTML = obi ? '<span class="tbobi">🎯 ' + 'Difendi ' + (M.metaNome.length > 18 && M.corto ? M.corto : M.metaNome) + '</span>' : '<span class="tbtn">Turno ' + Math.min(S.turno, 99) + (st && !S.esito ? ' · ' : '') + '</span>' + (st && !S.esito ? `<span class="tbst2 ${st.c}">${st.p}</span>` : '');
     if (online()){ const vs = NET.modo === 'vs', mio = !V && mioTurno(), lui = !V && !mio, am = (ULTIMO.amico || 'Amico').slice(0, 9);
       const h = `<span class="olt ${mio ? 'att' : ''}">${vs ? (NET.ruolo === 'd' ? '🛡️' : '🐴') : '🟡'} Tu</span><span class="olv">vs</span><span class="olt ${lui ? 'att' : ''}">${vs ? (NET.ruolo === 'd' ? '🐴' : '🛡️') : '🔵'} ${am}</span>`;
       const t = el('tbTit'); if (t._h !== h){ t._h = h; t.innerHTML = h; } }
