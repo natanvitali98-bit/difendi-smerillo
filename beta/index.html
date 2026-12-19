@@ -11552,10 +11552,11 @@ const ACC = window.ACC = (() => {
   function apri(tab, op = {}){ if (provaAttiva()){ const b = finestra(`<h2>Il tuo account</h2><p>Adesso è attivo il pass di prova: i progressi non sono i tuoi veri. Esci dal pass di prova, poi torna qui.</p><button class="big" data-x>Ok</button>`); b.querySelector('[data-x]').onclick = chiudi; return; }
     if (A) return pagina(); tab = tab || 'crea';
     const ob = !!op.obbligo;
-    const b = finestra(`<div class="acc-ic"></div><h2>${ob ? 'Crea il tuo giocatore' : 'Il tuo account'}</h2><p class="acc-sub">${ob ? 'Hai già fatto 5 partite! Per continuare a giocare e <b>salire in classifica</b> crea il tuo giocatore: ci vogliono 10 secondi e i progressi restano salvati.' : 'Salva i progressi online: li ritrovi su ogni telefono o computer, anche se cancelli i dati del browser.'}</p>
-      ${campi(tab)}<p class="acc-pl">Creando l’account accetti come trattiamo i dati: <a href="https://natanvitali98-bit.github.io/difendi-smerillo/privacy.html" target="_blank" rel="noopener">Privacy e cookie</a></p><button class="big" id="accOk">${tab === 'crea' ? (ob ? 'Crea e continua' : 'Crea e salva i progressi') : tab === 'recupera' ? 'Cambia la parola segreta' : 'Entra'}</button>${ob ? '' : '<button class="big alt" data-x>Più tardi</button>'}`);
+    const b = finestra(`<div class="acc-ic"></div><h2>${ob ? 'Crea il tuo giocatore' : 'Il tuo account'}</h2><p class="acc-sub">${ob ? 'Hai già fatto 5 partite! Crea il tuo giocatore per <b>salire in classifica</b> e non perdere i progressi: ci vogliono 10 secondi.' : 'Salva i progressi online: li ritrovi su ogni telefono o computer, anche se cancelli i dati del browser.'}</p>
+      ${campi(tab)}<p class="acc-pl">Creando l’account accetti come trattiamo i dati: <a href="https://natanvitali98-bit.github.io/difendi-smerillo/privacy.html" target="_blank" rel="noopener">Privacy e cookie</a></p><button class="big" id="accOk">${tab === 'crea' ? (ob ? 'Crea e continua' : 'Crea e salva i progressi') : tab === 'recupera' ? 'Cambia la parola segreta' : 'Entra'}</button><button class="big alt" data-x>Più tardi</button>`);
     if (ob) OBBLIGO = true;
-    const bx = b.querySelector('[data-x]'); if (bx) bx.onclick = chiudi; form(b, tab, t => apri(t, op)); setTimeout(() => b.querySelector('#accN').focus(), 80); }
+    /* "Più tardi" anche dopo 5 partite: si continua a giocare, lo richiediamo dopo altre 3 partite */
+    const bx = b.querySelector('[data-x]'); if (bx) bx.onclick = () => { if (ob){ try { const n = +localStorage.getItem('difendi-smerillo-partite') || 0; localStorage.setItem('difendi-smerillo-ospite-dopo', String(n + 3)); } catch(e){} try { traccia('obbligo_dopo', {}); } catch(e){} } chiudi(); }; form(b, tab, t => apri(t, op)); setTimeout(() => b.querySelector('#accN').focus(), 80); }
   // ---------- il cancello: la schermata d'ingresso prima del menu
   let CANC = null;
   function cancello(ld, entra){ const giu = ld.querySelector('.ld-giu'); if (!giu){ entra(); return; } CANC = {ld, giu, entra}; ld.classList.add('acc-gate-on'); disegnaCancello(A ? 'dentro' : 'inizio'); }
@@ -11939,7 +11940,7 @@ const RITORNO = window.RITORNO = (() => {
       else if (modo === 'sfida') C('sfide_g', 1, 'giorno'); } } catch(e){} sc('difendi-smerillo-partite', String((+lg('difendi-smerillo-partite') || 0) + 1)); traccia('partita', Object.assign({modo, v: vinto ? 1 : 0, sec: Math.round((Date.now() - T0)/1000)}, x)); puntiFrazione(puntiDi(modo, vinto, x)); invitoSalva(); try { STORIA.dopo(modo, vinto, x); } catch(e){} }
   // chi gioca da itch: dopo 5 partite deve creare il giocatore (senza account non entra in classifica)
   const MAX_OSPITE = 5;
-  function devRegistrarsi(){ try { if (ACC.account) return false; } catch(e){ return false; } return (+lg('difendi-smerillo-partite') || 0) >= MAX_OSPITE; }
+  function devRegistrarsi(){ try { if (ACC.account) return false; } catch(e){ return false; } const n = +lg('difendi-smerillo-partite') || 0; return n >= MAX_OSPITE && n >= (+lg('difendi-smerillo-ospite-dopo') || 0); }
   function invitoSalva(){ if (!devRegistrarsi()) return; traccia('obbligo_account', {}); quandoPronto(() => { if (devRegistrarsi()) try { ACC.apri('crea', {obbligo: true}); } catch(e){} }); }
 
   // ---------- voto e schermata Home: lo chiedo una volta sola, dopo qualche partita
