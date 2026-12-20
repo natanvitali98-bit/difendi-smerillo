@@ -3193,23 +3193,9 @@ body.rt-kr #torri .chip .cn{font-size:12px!important}
   #tb .tbl b{white-space:normal!important;font-size:13.5px!important;line-height:1.1!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   #tb .tbhud{gap:3px;padding:3px 4px 3px 6px}
   #tbPorta,#tbNem{padding-left:6px!important;padding-right:6px!important;gap:2px} }
-/* stile unico (come il menu): interfaccia di gioco nello stesso stile del menu (pannelli blu notte, bordo scuro, tasti "a blocco" con ombra) */
-#tbBar .big{font-family:var(--f-big)!important;font-weight:400!important;letter-spacing:.2px;border:3px solid #141433!important;border-radius:16px!important;box-shadow:0 5px 0 #141433!important;text-shadow:none;transition:transform .08s ease-out,box-shadow .08s ease-out}
-#tbBar .big:active{transform:translateY(3px);box-shadow:0 2px 0 #141433!important}
-#tbFine{background:linear-gradient(180deg,#ffe36b 0,#ffc727 100%)!important;color:#141433!important;font-size:21px!important}
-#tbUndo,#tbShop{background:linear-gradient(180deg,#3a4196 0,#2a2f74 100%)!important;color:#fff!important}
-#tbUndo:disabled{background:#2a2e5e!important;color:rgba(255,255,255,.45)!important}
-#tbInfo.box{background:linear-gradient(180deg,#252a6e 0,#1b1f55 100%)!important;color:#fff!important;border:3px solid #141433!important;border-radius:18px!important;box-shadow:0 5px 0 #141433,inset 0 0 0 2px rgba(255,255,255,.07)!important}
-#tbInfo .tbn{color:#fff!important}
-#tbInfo b,#tbInfo .tbtip{color:#e8ecff}
-#tbInfo .tbtip b{color:#ffd03a}
-#tbInfo .tbspec{background:rgba(255,208,58,.14)!important;color:#ffe58a!important;border:2px solid #ffd03a!important;box-shadow:none!important}
-#tbInfo .tbst,#tbInfo .tbtip{color:#c3cbff!important}
-#tbUndo:disabled{color:rgba(255,255,255,.62)!important}
-/* giallo pieno solo per "Fine turno": quando puoi comprare, le monete hanno un bordo d'oro e un pallino, non tutto il tasto giallo */
-#tbBar #tbShop.pronto{background:linear-gradient(180deg,#3a4196 0,#2a2f74 100%)!important;color:#fff!important;box-shadow:0 5px 0 #141433,inset 0 0 0 3px #ffd03a!important;position:relative;overflow:visible}
-#tbBar #tbShop.pronto::after{content:'';position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#ff5a3c;border:3px solid #141433}
-#tbBar #tbShop.pronto:active{box-shadow:0 2px 0 #141433,inset 0 0 0 3px #ffd03a!important}
+/* tasti grandi della partita: si abbassano un attimo quando li tocchi (lo stile nuovo "Legno" arriverà dopo) */
+#tbBar .big{transition:transform .08s ease-out}
+#tbBar .big:active{transform:translateY(2px)}
 /* ogni tasto risponde al tocco: le icone (pausa, mappa, zoom, i, ✕) e le schede si stringono un attimo; i tasti grandi già si abbassano */
 button:not(.big):not(:disabled),.cr-tab,.hm-modo,.cr-dif{transition:scale .09s cubic-bezier(.23,1,.32,1)}
 button:not(.big):not(:disabled):active,.cr-tab:active{scale:.92}
