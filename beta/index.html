@@ -3195,6 +3195,12 @@ body.rt-kr #torri .chip .cn{font-size:12px!important}
   #tbPorta,#tbNem{padding-left:6px!important;padding-right:6px!important;gap:2px} }
 /* tasti grandi della partita: si abbassano un attimo quando li tocchi (lo stile nuovo "Legno" arriverà dopo) */
 #tbBar .big{transition:transform .08s ease-out;font-weight:700!important}
+/* tempo reale: i nomi lunghi delle torri (Castagneto, Campana 2) entrano interi invece di finire con "…" */
+body.rt-kr #torri .chip .cn.cn-l{font-size:10.5px!important;letter-spacing:-.2px}
+body.rt-kr #torri .chip .cn.cn-xl{font-size:9.5px!important;letter-spacing:-.3px}
+/* Conquista: "Diplomazia", "Costruisci" e gli altri tasti non toccano più il bordo */
+.cq-bar .big{font-size:min(19px,4.3vw);white-space:nowrap}
+.cq-az .big{font-size:min(17px,3.9vw);white-space:nowrap}
 /* monete pronte: tasto giallo con il suo bordo giallo scuro (prima aveva sotto una striscia blu) */
 #tbShop.pronto{box-shadow:0 5px 0 var(--linea),inset 0 -6px 0 var(--giallo2),inset 0 3px 0 rgba(255,255,255,.6)!important}
 /* scritte dei tasti grandi senza "doppia scritta": un'ombra piena e netta, non sfumata */
@@ -5969,7 +5975,7 @@ function iconaDifesa(t){ if (!ICO_DIF[t]){ const W = 60, H = 64, c = document.cr
   const c = document.createElement('canvas'), src = ICO_DIF[t]; c.className = 'ic'; c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); return c; }
 function costruisciTorri(){ if (TRAS_NEG && TRAS_NEG.on){ aggiornaTorri(); return; } /* non rifare i bottoni mentre il dito ne trascina uno */ const box = $('#torri'); box.innerHTML = '';
   for (const off of NEGOZIO){ const bt = document.createElement('button'); bt.className = 'chip shop' + (S.modo && S.modo.tipo === 'costruisci' && S.modo.t === off.tipo ? ' sel' : ''); bt.dataset.shop = off.tipo; bt.style.setProperty('--c', COL_DIF[off.tipo] || '#a878e0');
-    const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : iconaDifesa(off.tipo); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
+    const ic = off.tipo === 'eroe' ? (() => { const c = document.createElement('canvas'), im = eroeSpr(); c.className = 'ic'; c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); return c; })() : iconaDifesa(off.tipo); const nm = document.createElement('span'); nm.className = 'cn'; nm.textContent = off.nome + (livTorre(off.tipo) > 1 ? ' ' + livTorre(off.tipo) : ''); if (nm.textContent.length > 8) nm.classList.add(nm.textContent.length > 10 ? 'cn-xl' : 'cn-l'); const cl = document.createElement('span'); cl.className = 'cl'; cl.append(nutIcon(), document.createTextNode(off.costo));
     bt.append(ic, nm, cl); bt.addEventListener('pointerdown', ev => iniziaTrasNeg(ev, off.tipo)); bt.onclick = () => { if (performance.now() - TRAS_FINE < 450) return; if (!sbloccoRT(off.tipo)){ try { toastMenu('🔒 ' + off.nome + ': profilo livello ' + livSblocco(off.tipo)); } catch(e){} return; } S.sel = null; S.modo = S.modo && S.modo.t === off.tipo ? null : {tipo:'costruisci', t:off.tipo}; if (S.modo){ POSTI = calcolaPosti(); NEG = false; } costruisciTorri(); ui(); aggiornaHud(); }; box.append(bt); }
   const sep = document.createElement('span'); sep.className = 'chipsep'; box.append(sep);
   S.luoghi.forEach((L, i) => { if (L.libero && !L.lvl) return; const bt = document.createElement('button'); bt.className = 'chip'; bt.dataset.i = i;
