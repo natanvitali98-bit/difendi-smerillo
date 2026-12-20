@@ -3194,7 +3194,12 @@ body.rt-kr #torri .chip .cn{font-size:12px!important}
   #tb .tbhud{gap:3px;padding:3px 4px 3px 6px}
   #tbPorta,#tbNem{padding-left:6px!important;padding-right:6px!important;gap:2px} }
 /* tasti grandi della partita: si abbassano un attimo quando li tocchi (lo stile nuovo "Legno" arriverà dopo) */
-#tbBar .big{transition:transform .08s ease-out}
+#tbBar .big{transition:transform .08s ease-out;font-weight:700!important}
+/* monete pronte: tasto giallo con il suo bordo giallo scuro (prima aveva sotto una striscia blu) */
+#tbShop.pronto{box-shadow:0 5px 0 var(--linea),inset 0 -6px 0 var(--giallo2),inset 0 3px 0 rgba(255,255,255,.6)!important}
+/* scritte dei tasti grandi senza "doppia scritta": un'ombra piena e netta, non sfumata */
+body.rt-kr #app #bGo{text-shadow:0 2px 0 rgba(10,40,20,.55)!important}
+.big.alt{text-shadow:0 2px 0 var(--linea)}
 #tbBar .big:active{transform:translateY(2px)}
 /* ogni tasto risponde al tocco: le icone (pausa, mappa, zoom, i, ✕) e le schede si stringono un attimo; i tasti grandi già si abbassano */
 button:not(.big):not(:disabled),.cr-tab,.hm-modo,.cr-dif{transition:scale .09s cubic-bezier(.23,1,.32,1)}
@@ -5408,7 +5413,9 @@ function draw(T){
   if (MOD){ ctx.font = '700 12px "Pixelify Sans", "Lilita One", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,20,30,.9)'; ctx.fillStyle = '#f8e04c';
     MAPPA.case.forEach((c, i) => { if (c.rimossa) return; const p = c.pts, ce = p.reduce((s,q) => [s[0]+q[0]/p.length, s[1]+q[1]/p.length], [0,0]); const [x,y] = P(ce[0], ce[1], Z0 + c.piani*3 + 2); const X = ox + x*scale, Y = oy + y*scale; ctx.strokeText(String(i+1), X, Y); ctx.fillText(String(i+1), X, Y); }); }
   ctx.font = '500 10px "Atkinson Hyperlegible", sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(10,12,30,.55)';
-  ctx.strokeText('© OpenStreetMap contributors', 6, 50); ctx.fillText('© OpenStreetMap contributors', 6, 50); /* in alto a sinistra, sotto la barra: in basso la coprivano i tasti */
+  { const ora = performance.now(); if (!window.__osmY || ora - window.__osmY.t > 1000){ let yc = 50; try { const hr = document.querySelector('header.hud').getBoundingClientRect(), cr = ctx.canvas.getBoundingClientRect(); if (hr.height) yc = Math.max(14, Math.round(hr.bottom - cr.top + 16)); } catch(e){} window.__osmY = {t:ora, y:yc}; }
+    /* in alto a sinistra, subito SOTTO la barra (prima finiva sotto il riquadro dell'ondata) */
+    ctx.strokeText('© OpenStreetMap contributors', 6, window.__osmY.y); ctx.fillText('© OpenStreetMap contributors', 6, window.__osmY.y); }
   if (S){
     ctx.textAlign = 'center'; ctx.font = '700 15px "Pixelify Sans", "Lilita One", monospace';
     for (const f of S.fx){
@@ -6985,7 +6992,7 @@ const ICONE = {
   cuore:['.kk...kk.','krrk.krrk','krwrkrrRk','krrrrrrRk','.krrrrRk.','..krrRk..','...kRk...','....k....'],
   teschio:['..kkkk..','.kwwwwk.','kwwwwwwk','kwkwwkwk','kwwwwwwk','.kwkkwk.','..kwwk..','..kkkk..'],
   lucchetto:['..kkk..','.kn.nk.','.kn.nk.','kkkkkkk','kyyyyyk','kyykyyk','kyykyyk','kyyyyyk','kkkkkkk'],
-  centra:['kkk..kkk','kwk..kwk','kk....kk','........','........','kk....kk','kwk..kwk','kkk..kkk'],
+  centra:['www...www','w.......w','w.......w','.........','.........','.........','w.......w','w.......w','www...www'],
   annulla:['...kk...','..kwk...','.kwwkkk.','kwwwwwwk','.kwwkkwk','..kwk.kw','...kk.kw','......kk'],
   bandiera:['kk.....','kRrrk..','kRrrrrk','kRrrk..','kk.....','kk.....','kk.....','kk.....'],
   ok:['......kk','.....kgk','kk..kgk.','kgkkgk..','.kggk...','..kk....'],
@@ -7813,15 +7820,15 @@ const PROVE = [
   {tipo:'lanciere', da:'piazzale', nem:'fessa', hp:2,
    sel:['<b>Tocca qui</b>', ''],
    az:['<b>Colpisci!</b>', ''],
-   ok:['💥 Abbattuto!', '']},
+   ok:['Abbattuto!', '']},
   {tipo:'arciere', da:'porta', nem:'fessa', hp:1,
    sel:['<b>Tocca qui</b>', ''],
    az:['<b>Colpisci!</b>', ''],
-   ok:['🏹 Colpito da lontano!', '']},
+   ok:['Colpito da lontano!', '']},
   {tipo:'carpentiere', da:'porta', nem:'fessa', hp:2,
    sel:['<b>Tocca qui</b>', ''],
    az:['<b>Costruisci!</b>', ''],
-   ok:['🔨 Strada chiusa!', '']},
+   ok:['Strada chiusa!', '']},
 ];
 function provaVia(k){ const P = PROVE[k]; PROVA = {k, vis:'', turno:false}; document.body.classList.add('tb-prova');
   S = nuovo(); S.prova = k; S.coda = []; S.bar = []; S.nem = []; const mx = vitaDi(P.tipo);
