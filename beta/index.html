@@ -7576,7 +7576,7 @@ function perche(d, nodo){ const T = TIPI[d.tipo], st = stat(d.tipo), nome = T.no
 function annulla(){ if (ev || !storia.length || !mioTurno()) return; POS.clear(); COLP.clear(); FANT = []; S = storia.pop(); sel = null; aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); }
 function fineTurno(){
   if (!S || ev || S.esito || ovAperto) return; piazza = null;
-  if (MI === 0 && !RUN && !SFIDA && !M.evento && !online() && S.prova == null && S.avvisoFine !== S.turno && S.dif.some(d => !d.agito && !TIPI[d.tipo].costruisce && bersagli(S, d).length)){ S.avvisoFine = S.turno; try { toastMenu('Aspetta! Puoi ancora colpire un nemico.'); aiuto(); } catch(e){} return; }
+  if (MI === 0 && !RUN && !SFIDA && !M.evento && !online() && S.prova == null && S.avvisoFine !== S.turno && S.dif.some(d => !d.agito && !TIPI[d.tipo].costruisce && bersagli(S, d).length)){ S.avvisoFine = S.turno; try { aiuto(); toastMenu('Aspetta! Puoi ancora colpire un nemico.'); } catch(e){} return; }
   if (online() && fineTurnoOnline()) return; annotaTurno(S);
   uccisiT = 0; V = clona(S); sel = null; storia = []; coda = faseNemici(S); ev = null; evT = 0; prossimo(); render();
 }
@@ -7621,7 +7621,7 @@ const PIX = '"Pixelify Sans","Lilita One","Courier New",monospace';
 function effettoCaduta(e){ if (!e.tipo || e.chi === 'bar') return; const N = NODI[e.nodo]; if (!N) return; fx.push({k:'g', e:N.e, n:N.n, z:N.z, tipo:e.tipo, nem:e.chi === 'nem', t:-ritardoFx}); for (let i = 0; i < 6; i++){ const a = Math.random()*6.28, v = 18 + Math.random()*22; fx.push({k:'f', e:N.e, n:N.n, z:N.z, dx:Math.cos(a)*v, dy:-Math.abs(Math.sin(a))*v*.6 - 10, t:-ritardoFx, x:0, y:0, r:2 + Math.random()*2.5}); } if (e.chi === 'nem' && !riduci){ const q = e.mon || 1; MON_VOLO += q; try { info(); } catch(e2){} const rit = ritardoFx; if (rit) setTimeout(() => monetaVola(e.nodo, q), rit*1000); else monetaVola(e.nodo, q); } }
 // la moneta vola dal nemico abbattuto al bottone della bottega
 let MON_VOLO = 0; // monete ancora in volo: il numero sul tasto sale solo quando arrivano
-function monetaVola(nodo, q = 1){ const N = NODI[nodo]; if (!N || !cvt.isConnected){ MON_VOLO = Math.max(0, MON_VOLO - q); try { info(); } catch(e){} return; } const [x, y] = scr(N.e, N.n, N.z), r = cvt.getBoundingClientRect(), b = el('tbShop').getBoundingClientRect();
+function monetaVola(nodo, q = 1){ const N = NODI[nodo]; if (!N || !cvt.isConnected || (() => { const t = el('tbShop'); if (!t) return true; const cs = getComputedStyle(t), rb = t.getBoundingClientRect(); return cs.visibility === 'hidden' || cs.display === 'none' || rb.width < 2; })()){ /* se il tasto delle monete non si vede (es. nella prova dei soldati) la moneta non vola verso il nulla */ MON_VOLO = Math.max(0, MON_VOLO - q); try { info(); } catch(e){} return; } const [x, y] = scr(N.e, N.n, N.z), r = cvt.getBoundingClientRect(), b = el('tbShop').getBoundingClientRect();
   const m = document.createElement('div'); m.className = 'moneta-vola'; m.innerHTML = ico('moneta', 2); /* più piccola: non copre più le scritte */ document.body.append(m);
   const x0 = r.left + x - 12, y0 = r.top + y - 40, x1 = b.left + b.width/2 - 12, y1 = b.top + b.height/2 - 12;
   /* volo fluido: la moneta salta su, poi segue una curva morbida fino al tasto (prima erano 3 tratti dritti con scatti agli angoli) */
@@ -11790,7 +11790,7 @@ const ACC = window.ACC = (() => {
   window.TH_CONTRASTO = sistema;
 })();
 // un avviso piccolo nel menu (per spiegare stelle e talismani)
-function toastMenu(t){ let d = document.getElementById('mnToast'); if (!d){ d = document.createElement('div'); d.id = 'mnToast'; document.body.append(d); } d.textContent = t; { let lim = innerHeight - 96; /* sopra la scheda del soldato e i tasti in basso, non sopra le scritte */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #cqPan, .cq-bar, #negozio, #pannello, #coach:not([hidden])')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 10); } d.style.bottom = (innerHeight - lim) + 'px'; } d.classList.add('on'); clearTimeout(toastMenu.tm); toastMenu.tm = setTimeout(() => d.classList.remove('on'), 3200); }
+function toastMenu(t){ { const co = document.getElementById('coach'); if (co && !co.hidden && co.getBoundingClientRect().height > 4) return; } /* un messaggio alla volta: se c'è già la guida, niente avviso sopra */ let d = document.getElementById('mnToast'); if (!d){ d = document.createElement('div'); d.id = 'mnToast'; document.body.append(d); } d.textContent = t; { let lim = innerHeight - 96; /* sopra la scheda del soldato e i tasti in basso, non sopra le scritte */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #cqPan, .cq-bar, #negozio, #pannello, #coach:not([hidden])')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 10); } d.style.bottom = (innerHeight - lim) + 'px'; } d.classList.add('on'); clearTimeout(toastMenu.tm); toastMenu.tm = setTimeout(() => d.classList.remove('on'), 3200); }
 window.toastMenu = toastMenu;
 
 // (il controllo delle versioni nuove ora è in RITORNO: legge version.json, che pubblica.py aggiorna a ogni pubblicazione)
