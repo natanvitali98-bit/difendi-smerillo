@@ -3208,6 +3208,9 @@ body.rt-kr #torri .chip .cn{font-size:12px!important}
   #tbPorta,#tbNem{padding-left:6px!important;padding-right:6px!important;gap:2px} }
 /* tasti grandi della partita: si abbassano un attimo quando li tocchi (lo stile nuovo "Legno" arriverà dopo) */
 #tbBar .big{transition:transform .08s ease-out;font-weight:700!important}
+/* sotto GIOCA: le altre modalità, come link (la strada principale è la missione) */
+.gp-altri{display:block;width:100%;margin-top:10px;min-height:40px;background:none;border:0;color:#e8ecff;font:700 15px/1.2 var(--f-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gp-altri:active{opacity:.7}
 /* tempo reale: i nomi lunghi delle torri (Castagneto, Campana 2) entrano interi invece di finire con "…" */
 body.rt-kr #torri .chip .cn.cn-l{font-size:10.5px!important;letter-spacing:-.2px}
 body.rt-kr #torri .chip .cn.cn-xl{font-size:9.5px!important;letter-spacing:-.3px}
@@ -6095,6 +6098,7 @@ function mostraMenu(pannello){
             <div class="gp-t">${pm.titolo}</div>
             <div class="gp-strada" aria-label="Le missioni: ${tot} stelle su ${R.missioni.length*3}">${(() => { const N = R.missioni.length, a = Math.max(0, Math.min(N - 5, pm.num - 3)); const L5 = R.missioni.slice(a, a + 5); return L5.map((m, i) => (i ? `<i class="gp-r${L5[i-1].stelle ? ' fatto' : ''}" style="--i:${i}"></i>` : '') + `<span class="gp-n ${m.stelle ? 'ok' : m.num === pm.num ? 'ora' : ''}" style="--i:${i}">${m.stelle ? `<span class="gp-ns">${'★'.repeat(m.stelle)}${'☆'.repeat(3 - m.stelle)}</span>` : ''}<b>${m.num}</b></span>`).join(''); })()}</div>
             <button class="big gioca gp-go" id="tGioca">${TB.ico('play', 3)} GIOCA</button>
+            <button type="button" class="gp-altri" id="tModi">Tempo reale e Conquista ▸</button>
           </section>
           <div class="gp-row">
             <button class="gp-tile" id="tMis">${TB.ico('mappa', 3)}<span><b>Mappa</b><small>tutte le missioni</small></span></button>
@@ -6253,7 +6257,8 @@ function mostraMenu(pannello){
   c.querySelectorAll('[data-d]').forEach(bt => bt.onclick = (ev) => transizione(ev, () => { t.hidden = true; S = null; nuovaPartita(bt.dataset.d); }));
   const ed = c.querySelector('#tEdit'); if (ed) ed.onclick = () => { t.hidden = true; entraModifica(); };
   const tgu = c.querySelector('#tGuide'); if (tgu) tgu.onclick = () => { try { RITORNO.rivediGuide(); } catch(e){} };
-  const tg = c.querySelector('#tGioca'); if (tg) tg.onclick = (ev) => { let nv = false; try { nv = RITORNO.novizio(); } catch(e){} if (nv) transizione(ev, () => { t.hidden = true; TB.apri('gioca'); }); else mostraMenu('modo'); };
+  const tg = c.querySelector('#tGioca'); if (tg) tg.onclick = (ev) => { try { traccia('gioca', {da:'card'}); } catch(e){} transizione(ev, () => { t.hidden = true; TB.apri('gioca'); }); }; // il tasto sotto "Missione N" porta dritto a quella missione (prima apriva la scelta delle modalità e la gente si perdeva)
+  const tmodi = c.querySelector('#tModi'); if (tmodi) tmodi.onclick = () => { try { traccia('gioca', {da:'modi'}); } catch(e){} mostraMenu('modo'); };
   try { document.body.classList.toggle('novizio', RITORNO.novizio()); } catch(e){} // menu vuoto finché non vinci la prima partita
   const tmo = c.querySelector('#tMod'); if (tmo) tmo.onclick = () => mostraMenu('modalita');
   const tpr = c.querySelector('#tPremi'); if (tpr) tpr.onclick = () => mostraMenu('premi');
