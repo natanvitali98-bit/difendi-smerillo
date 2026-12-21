@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<style>html{background:#141f52}</style>
 <title>Difendi Smerillo</title>
 <meta name="description" content="Difendi Smerillo: il gioco di strategia ambientato a Smerillo, San Martino al Faggio e Ceresola. Difendi il tuo paese, sfida le altre frazioni. Si gioca dal telefono o dal PC, senza scaricare niente.">
 <link rel="canonical" href="https://natanvitali98-bit.github.io/difendi-smerillo/">
@@ -1639,7 +1640,7 @@ button,a,.cr-tab,.hm-modo,.cr-dif{touch-action:manipulation} /* niente attesa de
 #caricamento .ld-luogo{margin:0!important;display:inline-flex;align-items:center;background:rgba(20,20,51,.82);color:#fff!important;font:400 17px "Lilita One","Arial Black",sans-serif!important;letter-spacing:.5px!important;text-transform:none!important;padding:6px 16px;border-radius:999px;animation:ldsu .6s .25s both}
 #caricamento .ld-giu{position:absolute;left:0;right:0;bottom:calc(5vh + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 22px}
 #caricamento .ld-giu .ld-bar{position:relative;width:min(100%,380px);height:30px;border-radius:16px;background:#0c1238;border:4px solid #141433;box-shadow:0 5px 0 #141433;overflow:visible}
-#caricamento .ld-giu .ld-bar i{border-radius:11px;width:4%}
+#caricamento .ld-giu .ld-bar i{border-radius:11px;width:4%} /* mentre il telefono scarica e prepara il gioco la barra si muove già da sola (prima restava ferma a 0% per qualche secondo e sembrava bloccato) */ #caricamento .ld-giu .ld-bar i.ld-parte{animation:ldParte 7s cubic-bezier(.2,.8,.3,1) forwards} @keyframes ldParte{from{width:4%}to{width:40%}} @media (prefers-reduced-motion: reduce){ #caricamento .ld-giu .ld-bar i.ld-parte{animation:none;width:20%} }
 #caricamento .ld-giu .ld-bar b{position:absolute;inset:0;display:grid;place-items:center;font:400 17px "Lilita One","Arial Black",sans-serif;color:#fff;-webkit-text-stroke:1px #141433;text-shadow:0 2px 0 #141433}
 #caricamento .ld-corre{position:absolute;bottom:22px;left:4%;margin-left:-14px;animation:ldCorsa .32s steps(2) infinite}
 #caricamento .ld-corre canvas{display:block;filter:drop-shadow(0 2px 0 #141433)}
@@ -3253,7 +3254,7 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
   </div>
   <div class="ld-giu">
     <p class="ld-tip" id="ldTip"></p>
-    <div class="ld-bar"><i id="ldBar"></i><span class="ld-corre" id="ldCorre" aria-hidden="true"></span><b id="ldPerc">0%</b></div>
+    <div class="ld-bar"><i id="ldBar" class="ld-parte"></i><span class="ld-corre" id="ldCorre" aria-hidden="true"></span><b id="ldPerc"></b></div>
     <p id="ldTxt">Apro le porte del paese…</p>
     <button type="button" id="ldVia" class="ld-via" hidden>Tocca per entrare</button>
   </div>
@@ -12266,13 +12267,13 @@ fit(); mostraMenu(); requestAnimationFrame(loop); try { ACC.avvia(); } catch(e){
 (async () => { const ld = document.getElementById('caricamento'); if (!ld) return; const bar = document.getElementById('ldBar'), tx = document.getElementById('ldTxt');
   const perc = document.getElementById('ldPerc'), corre = document.getElementById('ldCorre'); try { corre.append(TB.icona('lanciere', 3)); } catch(e){}
   { const tick = () => { if (!document.getElementById('caricamento')) return; const w = bar.parentElement.clientWidth || 1, v = Math.round(bar.offsetWidth / w * 100); if (perc) perc.textContent = Math.min(100, v) + '%'; if (corre) corre.style.left = Math.max(4, v) + '%'; requestAnimationFrame(tick); }; requestAnimationFrame(tick); } // numero e omino seguono la barra vera
-  const passo = (p, t) => { bar.style.transition = 'width .18s ease-out'; bar.style.width = p + '%'; tx.textContent = t; return new Promise(r => requestAnimationFrame(() => r())); }; // niente pause finte: la barra avanza appena il lavoro è fatto
+  const passo = (p, t) => { if (bar.classList.contains('ld-parte')){ const cw = bar.getBoundingClientRect().width; bar.style.transition = 'none'; bar.style.width = cw + 'px'; bar.classList.remove('ld-parte'); void bar.offsetWidth; } bar.style.transition = 'width .18s ease-out'; bar.style.width = Math.max(p, Math.round(bar.getBoundingClientRect().width / (bar.parentElement.clientWidth || 1) * 100)) + '%'; tx.textContent = t; return new Promise(r => requestAnimationFrame(() => r())); }; // niente pause finte: la barra avanza appena il lavoro è fatto
   const TIPS = ['Dalla rupe i Lancieri buttano giù i nemici.', 'Le barricate hanno le punte: chi le colpisce perde 1 vita.', 'Abbatti i nemici lontano: vale 1 moneta in più.', 'Il Gatto Mammone salta un turno sì e uno no.', 'Sfida un amico: chi fa più punti vince!', 'Lo smeriglio è il falchetto che dà il nome a Smerillo.'];
   const tip = document.getElementById('ldTip'); let ti = Math.floor(Math.random()*TIPS.length); const metti = () => { if (tip){ tip.style.opacity = 0; setTimeout(() => { tip.textContent = TIPS[ti++ % TIPS.length]; tip.style.opacity = 1; }, 250); } }; metti(); const tiT = setInterval(metti, 2600);
   try { await passo(45, 'Disegno le case e la Rocca…'); if (!scena) scena = creaScena();
     try { if (TB.prossima().luogo === 'sm'){ await passo(62, 'Disegno San Martino al Faggio…'); TB.preparaSM(); } else if (TB.prossima().luogo === 'ce'){ await passo(62, 'Disegno Ceresola…'); TB.preparaCE(); } } catch(e){}
     await passo(75, 'Preparo i difensori…'); await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]);
-    await passo(100, 'Pronto!'); } catch(e){}
+    await passo(100, 'Pronto!'); try { traccia('pronto', {ms: Math.round(performance.now())}); } catch(e){} } catch(e){}
   try { const h = location.hash.match(/sfida=([^&]+)/); if (h){ const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h[1]))))); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => { const tt = document.getElementById('title'); if (tt) tt.hidden = true; TB.apri({amico:d}); }, 400); } } catch(e){}
   const via = document.getElementById('ldVia'); let uscito = false;
   const esci = () => { if (uscito) return; uscito = true; clearInterval(tiT); try { SUONI.suona('banner'); } catch(e){}
