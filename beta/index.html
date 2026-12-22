@@ -3273,7 +3273,7 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 #tb#tb.carte #tbBar #tbFine:not(.tempo){background:var(--oro)!important}
 #tb#tb.carte #tbBar #tbFine>*{display:none}
 #tb#tb.carte #tbBar #tbFine:disabled{filter:grayscale(.9) brightness(.8)}
-#tb#tb.carte #tbBar #tbFine.tempo::after{top:-14px;right:-6px}
+#tb#tb.carte #tbBar #tbFine.tempo::after{top:-14px!important;right:-6px!important;left:auto!important;bottom:auto!important;width:auto!important;transform:none!important}
 #tb#tb.carte #tbBar #tbUndo,#tb#tb.carte #tbBar #tbShop{position:absolute;top:-55px;min-height:0;height:44px;border:3px solid var(--k)!important;text-shadow:none!important}
 #tb#tb.carte #tbBar #tbUndo{left:10px;width:46px;min-width:0;padding:0!important;border-radius:12px!important;font-size:0!important;background:linear-gradient(var(--s1),var(--s2))!important;box-shadow:inset 0 2px 0 var(--sh),0 3px 0 var(--k)!important}
 #tb#tb.carte #tbBar #tbUndo>*{display:none}#tb#tb.carte #tbBar #tbUndo::before{content:'';position:absolute;inset:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23121632' stroke-width='8'%3E%3Cpath d='M8 4 3.5 8.5 8 13'/%3E%3Cpath d='M4 8.5h9.5a5.7 5.7 0 0 1 0 11.4H9'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='3.6'%3E%3Cpath d='M8 4 3.5 8.5 8 13'/%3E%3Cpath d='M4 8.5h9.5a5.7 5.7 0 0 1 0 11.4H9'/%3E%3C/g%3E%3C/svg%3E") center/27px no-repeat}#tb#tb.carte #tbBar #tbUndo:disabled{filter:grayscale(.7);opacity:.6}
@@ -3281,7 +3281,7 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 #tb#tb.carte #tbBar #tbShop::before{content:'+';order:9;width:26px;height:26px;border-radius:8px;border:2.5px solid var(--k);background:#7d869f;display:grid;place-items:center;font-size:20px;line-height:1}#tb#tb.carte #tbBar #tbShop.pronto::before{background:#58b947}
 /* scheda sopra la fascia: per i tuoi soldati solo i tasti che servono; le regole escono col secondo tocco sulla carta */
 #tb#tb.carte #tbInfo{bottom:calc(var(--fh) + 66px + var(--sa))!important}
-#tb#tb.carte #tbInfo.mini{bottom:calc(var(--fh) + 14px + var(--sa))!important;left:64px!important;right:114px!important;width:auto!important;max-width:none!important;transform:none!important;border-radius:14px!important}
+#tb#tb.carte #tbInfo.mini{bottom:calc(var(--fh) + 14px + var(--sa))!important;left:64px!important;right:128px!important;width:auto!important;max-width:none!important;transform:none!important;border-radius:14px!important}
 #tb.carte~* #coach.solo,body:has(#tb.carte:not([hidden])) #coach.solo:not(.mini){padding-right:36px}
 #tb#tb.carte #tbInfo:not(.mini){background:#f6f1e4!important;border-color:var(--k)!important;color:#1d2446}
 #tb#tb.carte #tbInfo.dif:not(.mini):not(.dett){bottom:calc(var(--fh) + 7px + var(--sa))!important;left:62px;right:112px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible;max-height:none;pointer-events:none}
@@ -3291,13 +3291,19 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 #tb#tb.carte #tbInfo .tbspec,#tb#tb.carte #tbInfo.dif:not(.dett) .tbscb,#tb#tb.carte #tbInfo.dif .tbmodo button{pointer-events:auto;min-height:44px!important;border:3px solid var(--k)!important;border-radius:12px!important;background:linear-gradient(var(--s1),var(--s2))!important;color:#fff!important;font:400 16px/1 var(--f-big)!important;box-shadow:inset 0 2px 0 var(--sh),0 3px 0 var(--k)!important;padding:0 11px!important;margin:0!important;white-space:nowrap}
 #tb#tb.carte #tbInfo .tbspec{box-shadow:inset 0 0 0 2.5px var(--oro),0 3px 0 var(--k)!important}#tb#tb.carte #tbInfo .tbspec small{display:none}
 #tb#tb.carte #tbInfo.dif .tbmodo{display:flex;gap:6px;flex-basis:auto!important;margin:0}#tb#tb.carte #tbInfo.dif .tbmodo button[aria-pressed=true],#tb#tb.carte #tbInfo.dif .tbscb[aria-pressed=true]{background:var(--oro)!important;color:#2a1c05!important;box-shadow:inset 0 2px 0 #ffe58a,0 3px 0 var(--k)!important}
-@media (max-width:360px){ #tb#tb.carte #tbCarte{right:112px;gap:4px;padding-left:6px} .crtsold{flex-basis:62px} .crtsold-n{font-size:11px} .crtsold-m{gap:3px} .crtsold-m i{width:25px} #tb#tb.carte #tbMosse,#tb#tb.carte #tbBar #tbFine{width:98px;right:7px} #tb#tb.carte #tbBar #tbFine{font-size:17px!important} #tb#tb.carte #tbMosse{font-size:14px} #tbCarte[data-n="4"] .crtsold{flex-basis:47px} #tbCarte[data-n="4"] .crtsold-m i{width:19px} #tb#tb.carte:has(#tbCarte[data-n="4"]) #tbCarte{right:108px} }
+/* 5 o più soldati: carte piccole su due righe, così si vedono tutte */
+#tb#tb.carte #tbCarte:is([data-n="5"],[data-n="6"]){display:grid;grid-template-rows:62px 62px;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/3);gap:8px 5px;align-content:start;padding:10px 3px 0 8px;right:140px}
+#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold{display:flex;height:62px;min-width:0;border-radius:11px}
+#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-a{flex:1;min-width:0;height:100%;border-bottom:0;border-right:3px solid var(--k);border-radius:8px 0 0 8px}#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-a canvas{height:36px;margin-top:-12px}
+#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-m{flex-direction:column;justify-content:center;align-items:center;gap:3px;margin:0;width:29px;flex:none}#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-m i{width:24px;height:23px}
+#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold.sel{transform:scale(1.03)}#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-ok{transform-origin:100% 0;width:22px;height:22px;right:-4px;top:-6px}#tb.nemici #tbCarte:is([data-n="5"],[data-n="6"]) .crtsold{transform:translateY(4px)}
+@media (max-width:360px){ #tb#tb.carte #tbCarte{right:112px;gap:4px;padding-left:6px} .crtsold{flex-basis:62px} .crtsold-n{font-size:11px} .crtsold-m{gap:3px} .crtsold-m i{width:25px} #tb#tb.carte #tbMosse,#tb#tb.carte #tbBar #tbFine{width:98px;right:7px} #tb#tb.carte #tbBar #tbFine{font-size:17px!important} #tb#tb.carte #tbMosse{font-size:14px} #tbCarte[data-n="4"] .crtsold{flex-basis:47px} #tbCarte[data-n="4"] .crtsold-m i{width:19px} #tb#tb.carte:has(#tbCarte[data-n="4"]) #tbCarte{right:108px} #tb#tb.carte #tbCarte:is([data-n="5"],[data-n="6"]){right:108px;padding-left:5px;grid-auto-columns:calc((100% - 6px)/3);column-gap:3px}#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-m{width:23px}#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-m i{width:20px;height:21px}#tbCarte:is([data-n="5"],[data-n="6"]) .crtsold-a canvas{height:32px} .crtsold-v{gap:0}.crtsold-v svg{width:9px} }
 @media (min-width:700px),(min-aspect-ratio:1/1){
   #tb#tb.carte #tbBar{left:auto!important;right:16px!important;bottom:16px!important;width:430px!important;height:var(--fh);border:3px solid var(--k);border-radius:18px;--sa:0px}
   #tb#tb.carte #tbInfo{left:auto!important;right:16px!important;width:430px!important;bottom:calc(var(--fh) + 82px)!important}
-  #tb#tb.carte #tbInfo.dif:not(.mini):not(.dett){width:290px!important;right:124px!important;bottom:calc(var(--fh) + 23px)!important}
+  #tb#tb.carte #tbInfo.dif:not(.mini):not(.dett){width:430px!important;right:16px!important;bottom:calc(var(--fh) + 80px)!important}
   #tb#tb.carte #tbInfo.dif:not(.mini):not(.dett):has(.tbmodo){width:430px!important;right:16px!important;bottom:calc(var(--fh) + 80px)!important}
-  #tb#tb.carte #tbInfo.mini{width:max-content!important;left:auto!important;right:130px!important;bottom:calc(var(--fh) + 30px)!important} }
+  #tb#tb.carte #tbInfo.mini{width:max-content!important;left:auto!important;right:152px!important;max-width:215px!important;bottom:calc(var(--fh) + 26px)!important} }
 @media (prefers-reduced-motion:reduce){ .crtsold,.crtsold *,#tbMosse b{animation:none!important;transition:none!important} }
 /* fine carte */
 </style>
@@ -8020,10 +8026,11 @@ const CARTE = new Map(), C_IC = {passo:'<svg class="ic" width="16" height="12" v
 const carteOn = () => !!S && !online() && !S.vs && S.prova == null && !PROVA && innerHeight > 480;
 /* cosa può fare ADESSO: 1 passo e 1 azione per turno; l'azione può anche diventare un secondo passo (scatto) */
 function mosseDi(d){ const m = mossePer(S, d), passo = !d.mosso && m.some(x => x.k === 'passo'), colpo = !d.agito && (bersagli(S, d).length > 0 || !!specialeDi(S, d)), scatto = !d.agito && !colpo && m.some(x => x.k === 'scatto'); return {passo, azione: colpo || scatto, scatto}; }
+function carteVia(){ for (const c of CARTE.values()) c.remove(); CARTE.clear(); carteK = ''; }
 function carte(){ const tb = el('tb'), on = carteOn(); if (tb.classList.contains('carte') !== on){ tb.classList.toggle('carte', on); carteK = ''; if (on) requestAnimationFrame(() => { try { fitCam(); render(); } catch(e){} }); }
   if (!on) return; const fermo = !!V || !!S.esito, R = V || S; el('tbInfo').classList.toggle('dif', !!sel && sel.k === 'dif');
   const k = [S.turno, fermo, sel && sel.k + sel.id, S.legname, Object.keys(S.usati || {}).length, ...R.dif.map(d => d.id + d.nodo + d.hp + !!d.mosso + !!d.agito), '|', ...R.nem.map(x => x.nodo + x.hp)].join(); if (k === carteK) return; carteK = k;
-  const box = el('tbCarte'), vivi = new Set(); let tot = 0; tb.classList.toggle('nemici', fermo); box.dataset.n = Math.min(6, R.dif.length);
+  const box = el('tbCarte'), vivi = new Set(); let tot = 0, pos = 0; tb.classList.toggle('nemici', fermo); box.dataset.n = Math.min(6, R.dif.length);
   for (const d of R.dif){ vivi.add(d.id); const T = TIPI[d.tipo]; let c = CARTE.get(d.id);
     if (!c || !c.isConnected || c._t !== d.tipo){ if (c) c.remove(); c = document.createElement('button'); c.type = 'button'; c.className = 'crtsold'; c._t = d.tipo;
       c.innerHTML = `<span class="crtsold-a"><canvas></canvas><span class="crtsold-v"></span></span><span class="crtsold-n"></span><span class="crtsold-m"><i data-k="p">${C_IC.passo}<em>${C_IC.ok}</em></i><i data-k="a"><s></s><em>${C_IC.ok}</em></i></span><span class="crtsold-ok">${C_IC.ok}</span>`;
@@ -8032,6 +8039,7 @@ function carte(){ const tb = el('tb'), on = carteOn(); if (tb.classList.contains
         if (sel && sel.k === 'dif' && sel.id === u.id){ infoDett = !infoDett; render(); return; } /* secondo tocco: le regole del soldato */
         infoDett = false; modoC = !!T.costruisce && u.mosso && !u.agito; modoS = false; sel = {k:'dif', id:u.id}; render(); };
       box.append(c); CARTE.set(d.id, c); }
+    if (box.children[pos] !== c) box.insertBefore(c, box.children[pos] || null); pos++; /* stesso ordine dei soldati anche cambiando missione */
     const mx = d.max || T.hp, q = fermo ? {passo:!d.mosso, azione:!d.agito} : mosseDi(d), fin = !fermo && !q.passo && !q.azione && (d.mosso || d.agito); if (!fermo) tot += (q.passo ? 1 : 0) + (q.azione ? 1 : 0);
     const v = c.querySelector('.crtsold-v'), vk = d.hp + '/' + mx + (mx > (R.dif.length > 3 ? 2 : 4) ? 'n' : ''); if (v._k !== vk){ const giu = v._k && d.hp < +v._k.split('/')[0]; v._k = vk; v.innerHTML = vk.endsWith('n') ? C_IC.cuore + `<b>${d.hp}</b>` : Array.from({length: mx}, (_, i) => i < d.hp ? C_IC.cuore : C_IC.cuore.replace('<svg', '<svg style="opacity:.28"')).join(''); if (giu){ c.classList.remove('colp'); void c.offsetWidth; c.classList.add('colp'); } }
     const [p, a] = c.querySelectorAll('.crtsold-m i'), ic = q.scatto ? 'passo' : T.costruisce ? 'costruisci' : 'azione', si = a.querySelector('s'); if (si._k !== ic){ si._k = ic; si.innerHTML = C_IC[ic]; }
@@ -8718,7 +8726,7 @@ function bottega(){ inBottega = true;
   const box = o.querySelector('#tbOff');
   for (const f of OFFERTE){ const b = document.createElement('button'); b.type = 'button'; b.className = 'tboff'; const puoi = (S.monete || 0) >= f.costo && f.ok(S); b.disabled = !puoi;
     b.innerHTML = `<span><b>${f.nome}</b><small>${f.id === 'rinforzo' ? 'Arriva un Lanciere vicino ' + String(M.metaNome).replace(/^(il |lo |la |le |gli |i |l[’'])/i, x => ({'il ':'al ','lo ':'allo ','la ':'alla ','le ':'alle ','gli ':'agli ','i ':'ai '})[x.toLowerCase()] || 'all’').replace(/^(?!al|ai|agli)/, 'a ') : f.desc}</small></span><em>${ico('moneta', 2)} ${f.costo}</em>`;
-    b.onclick = () => { if (!mioTurno()) return; salvaStoria(); S.monete -= f.costo; f.fa(S); if (online()) S.dif.forEach(d => { if (!d.own) d.own = NET.io; }); SUONI.suona('costruisci'); chiudiOv(); aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); }; box.append(b); }
+    b.onclick = () => { if (!S || !inBottega || !mioTurno() || (S.monete || 0) < f.costo || !f.ok(S)) return; salvaStoria(); S.monete -= f.costo; f.fa(S); if (online()) S.dif.forEach(d => { if (!d.own) d.own = NET.io; }); SUONI.suona('costruisci'); chiudiOv(); aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); }; box.append(b); }
   o.querySelector('#tbOffNo').onclick = chiudiOv;
 }
 function menuPausa(){
@@ -8735,7 +8743,7 @@ function giocaSfida(){ CARICA(giocaSfida_, 'Preparo la sfida…'); }
 function giocaSfida_(){ const sf = sfidaDiOggi(); SFIDA = sf; SEME_FISSO = sf.giorno * 7919 + sf.mi; SQUADRA = squadraDi(sf.mi); caricaMissione(sf.mi); el('tbTit').textContent = `Sfida: ${M.titolo}`; fitCam(); avvia(true); }
 function prepara(i){ SFIDA = null; SEME_FISSO = null; if (i === 0 && !leggiRec().m1){ SQUADRA = null; gioca(0); } else { SQUADRA = squadraDi(i); gioca(i); } } // si gioca subito con l'ultima squadra: la cambi dall'intro
 function gioca(i){ CARICA(() => gioca_(i), 'Preparo la missione…'); }
-function gioca_(i){ caricaMissione(i); el('tbTit')._h = null; el('tbTit').textContent = `${M.num}. ${M.titolo}`; fitCam(); avvia(true); }
+function gioca_(i){ caricaMissione(i); carteVia(); el('tbTit')._h = null; el('tbTit').textContent = `${M.num}. ${M.titolo}`; fitCam(); avvia(true); }
 let provenienza = 'menu';
 function apri(modo){ provenienza = 'menu'; root.hidden = false; root.classList.toggle('tb-pan', !modo || modo === 'missioni' || modo === 'collezione' || modo === 'amici' || modo === 'incarichi' || modo === 'ruota'); attivo = true; requestAnimationFrame(() => { const r = leggiRec(); let i = 0; while (i + 1 < MISSIONI.length && r['m' + (i + 1)]) i++; caricaMissione(i); el('tbTit').textContent = `${M.num}. ${M.titolo}`; fitCam(); S = nuovo(); aggiornaAnteprima(); render(); RUN = null; SFIDA = null; SEME_FISSO = null; if (modo === 'gioca') prepara(i); else if (modo === 'prima'){ SQUADRA = null; gioca(0); } else if (modo === 'sfida') giocaSfida(); else if (modo === 'collezione') collezione(); else if (modo === 'incarichi') incarichi(); else if (modo === 'amici') amici(); else if (modo === 'assedio') assedio(); else if (modo === 'evento') giocaEvento(); else if (modo === 'ruota') ruota(); else if (modo && modo.amico) sfidaAmico(modo.amico); else scelta(); }); }
 function premiaSopra(tipo, poi){ root.classList.add('sopra'); root.hidden = false; attivo = false; RUN = null; mostraScrigno(tipo, () => { esci(); if (poi) setTimeout(poi, 450); }); }
@@ -8780,7 +8788,7 @@ const sollevato = e => { punti.delete(e.pointerId); dP = 0; mP = null;
 cvt.addEventListener('pointerup', e => { const tap = punti.size === 1 && tr && !tr.m; sollevato(e);
   if (tap){ const r = cvt.getBoundingClientRect(); tocca(e.clientX - r.left, e.clientY - r.top); } });
 cvt.addEventListener('pointercancel', sollevato); cvt.addEventListener('lostpointercapture', e => { if (punti.has(e.pointerId)) sollevato(e); });
-addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); tr = null; dP = 0; mP = null; });
+addEventListener('resize', () => { punti.clear(); tr = null; dP = 0; mP = null; }); addEventListener('resize', () => { if (attivo && S && el('tb').classList.contains('carte') !== carteOn()) info(); }); addEventListener('ds-azzera-tocchi', () => { punti.clear(); tr = null; dP = 0; mP = null; });
 el('tbZp').onclick = () => zoomA(1.4, SW/2, SH/2); el('tbZm').onclick = () => zoomA(1/1.4, SW/2, SH/2);
 let hintT = 0; function suggerisci(t){ const h = el('tbHint'); h.textContent = t; h.classList.add('on'); try { evitaCoach(h); } catch(e){} clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove('on'), Math.max(1600, t.length*60)); }
 cvt.addEventListener('wheel', e => { e.preventDefault(); const [x,y] = rel([e.clientX, e.clientY]), g = rotella(e); if (g.pan){ camX += g.dx/sc; camY += g.dy/sc; limitaCam(); return; } zoomA(g.f, x, y); }, {passive:false}); /* come nel tempo reale: touchpad sposta, pizzico e rotella ingrandiscono */
