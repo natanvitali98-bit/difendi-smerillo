@@ -3233,6 +3233,65 @@ button:not(.big):not(:disabled):active,.cr-tab:active{scale:.92}
 .cq-ph{font-size:13.5px!important}
 body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 @media (max-width:360px){ #tb .tbl span,#tbTurno,#tbTurno *,.tbobi,.tbst2{font-size:12.5px!important;letter-spacing:-.2px} } /* telefoni piccoli: "Tocca a te" deve restare intero */
+/* ===== STILE LEGNO (scelta A): missioni a turni. Legno = barre e tasti, pietra = schede e fumetti, oro pieno = solo l'azione principale.
+   Angoli a gradini: bordo fatto con 4 ombre piene, niente raggi e niente sfumature ===== */
+:root{--lg-k:#1a1424;--lg-legno:#5b3b26;--lg-legno-hi:#7a5236;--lg-legno-lo:#45291a;--lg-pietra:#e8d9b5;--lg-pietra-hi:#f6ecd2;--lg-pietra-lo:#cdb98f;--lg-oro:#f2c14e;--lg-oro-hi:#ffe08a;--lg-oro-lo:#c9952a;--lg-rosso:#c43a2c;
+  --f-lg:'Atkinson Hyperlegible',system-ui,sans-serif;--f-lgp:'Pixelify Sans','Atkinson Hyperlegible',system-ui,sans-serif; /* il carattere pixel solo su Annulla e Fine turno: la sua C sembra una G e nelle altre scritte si leggeva male */
+  --lg-bordo:0 -3px 0 0 var(--lg-k),0 3px 0 0 var(--lg-k),-3px 0 0 0 var(--lg-k),3px 0 0 0 var(--lg-k)}
+/* barra in alto */
+#tb#tb .tbhud.box{left:11px;right:11px;top:11px;gap:12px;align-items:stretch}
+#tb#tb .tbl,#tb#tb #tbPorta,#tb#tb #tbNem,#tb#tb #tbMenu,#tb#tb #tbCentra,#tb#tb .tbzoom{background:var(--lg-legno)!important;border:0!important;border-radius:0!important;color:#fbf0d6!important;box-shadow:var(--lg-bordo),0 7px 0 -1px rgba(26,20,36,.5),inset 0 3px 0 var(--lg-legno-hi),inset 0 -3px 0 var(--lg-legno-lo)!important}
+#tb#tb .tbr{display:flex;align-items:stretch;gap:12px}
+#tb#tb .tbl{justify-content:center;padding:7px 9px}
+#tb#tb #tbPorta,#tb#tb #tbNem{padding-left:8px!important;padding-right:8px!important}
+#tb#tb .tbl b{font-family:var(--f-lg)!important;font-weight:700;color:#fbf0d6;letter-spacing:.2px}
+#tb#tb .tbl span{color:#f0dfb4}
+#tb#tb #tbPorta,#tb#tb #tbNem{font-family:'Atkinson Hyperlegible',system-ui,sans-serif!important;font-weight:700}
+#tb#tb #tbMenu{height:auto;min-height:44px;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-weight:700}
+#tb#tb #tbCentra,#tb#tb .tbzoom{right:11px}
+#tb#tb #tbCentra{top:74px}
+/* tasti in basso */
+#tb#tb #tbBar{left:12px;right:12px;gap:13px}
+#tb#tb #tbBar .big{font-family:var(--f-lgp)!important;font-weight:700!important;border:0!important;border-radius:0!important;text-shadow:none!important;background:var(--lg-legno)!important;color:#fbf0d6!important;box-shadow:var(--lg-bordo),0 8px 0 0 var(--lg-k),inset 0 3px 0 var(--lg-legno-hi),inset 0 -4px 0 var(--lg-legno-lo)!important;transition:transform .08s ease-out,box-shadow .08s ease-out}
+#tb#tb #tbBar .big:active:not(:disabled){transform:translateY(4px);box-shadow:var(--lg-bordo),0 4px 0 0 var(--lg-k),inset 0 3px 0 var(--lg-legno-hi),inset 0 -4px 0 var(--lg-legno-lo)!important}
+#tb#tb #tbBar .big:disabled{color:#d8c6a4!important;background:#4a3324!important;box-shadow:var(--lg-bordo),inset 0 3px 0 #5b4332!important}
+#tb#tb #tbBar #tbShop{font-family:'Atkinson Hyperlegible',system-ui,sans-serif!important}
+#tb#tb #tbBar #tbShop.pronto{color:var(--lg-oro-hi)!important;box-shadow:var(--lg-bordo),0 8px 0 0 var(--lg-k),inset 0 0 0 3px var(--lg-oro)!important}
+#tb#tb #tbBar #tbFine{color:var(--lg-k)!important;font-size:21px!important;box-shadow:var(--lg-bordo),0 8px 0 0 var(--lg-k),inset 0 3px 0 var(--lg-oro-hi),inset 0 -4px 0 var(--lg-oro-lo)!important}
+#tb#tb #tbBar #tbFine:not(.tempo){background:var(--lg-oro)!important}
+#tb#tb #tbBar #tbFine.tempo:not(.poco){background:linear-gradient(90deg,var(--lg-oro) calc(var(--t,1)*100%),#a87f2e calc(var(--t,1)*100%))!important}
+#tb#tb #tbBar #tbFine.tempo.poco{background:linear-gradient(90deg,#ff7a5a calc(var(--t,1)*100%),#9c2f1e calc(var(--t,1)*100%))!important}
+#tb#tb #tbBar #tbFine:active:not(:disabled){box-shadow:var(--lg-bordo),0 4px 0 0 var(--lg-k),inset 0 3px 0 var(--lg-oro-hi),inset 0 -4px 0 var(--lg-oro-lo)!important}
+#tb#tb #tbFine.tempo::after{border-radius:0;border:0;background:var(--lg-k);font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-weight:700}
+/* scheda del soldato: pietra */
+#tb#tb #tbInfo:not(.mini){left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));background:var(--lg-pietra)!important;color:var(--lg-k)!important;border:0!important;border-radius:0!important;box-shadow:var(--lg-bordo),0 7px 0 -1px rgba(26,20,36,.5),inset 0 3px 0 var(--lg-pietra-hi),inset 0 -3px 0 var(--lg-pietra-lo)!important}
+#tb#tb #tbInfo:not(.mini) .tbn{font-family:var(--f-lg)!important;font-weight:700;font-size:19px!important;color:var(--lg-k)}
+#tb#tb #tbInfo:not(.mini) .tbd,#tb#tb #tbInfo:not(.mini) .tbst,#tb#tb #tbInfo:not(.mini) .tbtip{color:#463729}
+#tb#tb #tbInfo:not(.mini) b{color:var(--lg-k)}
+#tb#tb #tbInfo .tbspec{font-family:var(--f-lg)!important;font-weight:700;background:var(--lg-legno)!important;color:var(--lg-oro)!important;border:0!important;border-radius:0!important;box-shadow:var(--lg-bordo),inset 0 3px 0 var(--lg-legno-hi)!important;margin:4px 3px!important}
+#tb#tb #tbInfo .tbspec b,#tb#tb #tbInfo .tbspec small{color:inherit}
+#tb#tb #tbInfo .tbi{border:0;border-radius:0;background:var(--lg-legno);color:#fbf0d6;box-shadow:var(--lg-bordo);top:9px;right:9px;width:28px;height:28px}
+#tb#tb #tbInfo .tbi::before{content:'';position:absolute;inset:-9px}
+#tb#tb #tbInfo.mini{border-radius:0!important;background:rgba(26,20,36,.82)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* cartello del turno */
+#tb#tb #tbBanner{font-family:var(--f-lg)!important;font-weight:700!important;border:0!important;border-radius:0!important;box-shadow:var(--lg-bordo),0 8px 0 0 var(--lg-k)!important;background:var(--lg-pietra);color:var(--lg-k)}
+#tb#tb #tbBanner.io{background:var(--lg-oro)}
+#tb#tb #tbBanner.nem{background:var(--lg-rosso);color:#fff}
+/* fumetto della guida e avviso, solo durante una missione */
+body:has(#tb:not([hidden])) #coach{background:var(--lg-pietra);color:var(--lg-k);border:0;border-radius:0!important;box-shadow:var(--lg-bordo),0 7px 0 -1px rgba(26,20,36,.5),inset 0 3px 0 var(--lg-pietra-hi)}
+body:has(#tb:not([hidden])) #coach .co-t{font-family:var(--f-lg)!important;font-weight:700;color:var(--lg-k)}
+body:has(#tb:not([hidden])) #coach .co-s{color:#463729}
+body:has(#tb:not([hidden])) #coach.solo .co-salta{background:var(--lg-legno);color:#fbf0d6;border:0;border-radius:0;box-shadow:var(--lg-bordo);line-height:28px}
+@media (min-width:900px) and (min-aspect-ratio:1/1){
+  #tb#tb #tbBar,#tb#tb #tbInfo:not(.mini){left:auto!important;right:18px!important}
+  #tb#tb #tbInfo:not(.mini){bottom:102px!important}
+  #tb#tb #tbBar{bottom:20px!important} }
+body:has(#tb:not([hidden])) #coach.solo:not(.mini){padding:11px 38px 13px 18px}
+body:has(#tb:not([hidden])) #coach.solo.mini{padding:10px 36px 12px 16px}
+@media (max-width:430px){ #tb#tb .tbtn{display:none} #tb#tb .tbl b{font-size:15.5px;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.05} #tb#tb .tbhud.box,#tb#tb .tbr{gap:10px} }
+@media (max-width:360px){ #tb#tb .tbhud.box{left:8px;right:8px} #tb#tb .tbl{padding:6px} #tb#tb .tbl b{font-size:14px!important} #tb#tb #tbPorta,#tb#tb #tbNem{padding-left:5px!important;padding-right:5px!important;font-size:15px} #tb#tb #tbMenu{width:36px} #tb#tb .tbhud.box,#tb#tb .tbr{gap:8px} #tb#tb #tbBar{gap:10px} #tb#tb #tbBar #tbFine{font-size:16.5px!important} #tb#tb #tbBar #tbUndo{font-size:14px!important;padding:0 5px!important} #tb#tb #tbBar #tbShop{min-width:62px;padding:0 5px!important} }
+@media (prefers-reduced-motion: reduce){ #tb#tb #tbBar .big{transition:none} #tb#tb #tbBar .big:active:not(:disabled){transform:none} }
+/* fine stile legno */
 </style>
 
 <section id="title" hidden><canvas id="titleCv"></canvas><div id="titleVelo" aria-hidden="true"></div><div class="velo"></div><div class="tc" id="titleC"></div></section>
@@ -7636,7 +7695,7 @@ function testo(nodo, s, col, dy = 0, big = false){ const N = NODI[nodo]; const l
 function scintille(nodo, cols, quante = 16){ const N = NODI[nodo]; for (let i = 0; i < quante; i++){ const a = Math.random()*6.28, v = 20 + Math.random()*40; fx.push({k:'p', e:N.e, n:N.n, z:N.z, dx:Math.cos(a)*v*1.25, dy:-Math.abs(Math.sin(a))*v*1.25 - 24, col:cols[i % cols.length], t:-ritardoFx, x:0, y:0, s:i % 3 ? 4 : 6}); } }
 
 /* ---------- disegno ---------- */
-const PIX = '"Pixelify Sans","Lilita One","Courier New",monospace';
+const PIX = '"Atkinson Hyperlegible","Lilita One",system-ui,sans-serif';
 function effettoCaduta(e){ if (!e.tipo || e.chi === 'bar') return; const N = NODI[e.nodo]; if (!N) return; fx.push({k:'g', e:N.e, n:N.n, z:N.z, tipo:e.tipo, nem:e.chi === 'nem', t:-ritardoFx}); for (let i = 0; i < 6; i++){ const a = Math.random()*6.28, v = 18 + Math.random()*22; fx.push({k:'f', e:N.e, n:N.n, z:N.z, dx:Math.cos(a)*v, dy:-Math.abs(Math.sin(a))*v*.6 - 10, t:-ritardoFx, x:0, y:0, r:2 + Math.random()*2.5}); } if (e.chi === 'nem' && !riduci){ const q = e.mon || 1; MON_VOLO += q; try { info(); } catch(e2){} const rit = ritardoFx; if (rit) setTimeout(() => monetaVola(e.nodo, q), rit*1000); else monetaVola(e.nodo, q); } }
 // la moneta vola dal nemico abbattuto al bottone della bottega
 let MON_VOLO = 0; // monete ancora in volo: il numero sul tasto sale solo quando arrivano
@@ -8625,7 +8684,7 @@ function bottega(){ inBottega = true;
   const o = overlay(`<div class="dlg box"><h2>Bottega</h2><p>Hai <b>${ico('moneta', 2)} ${S.monete || 0} monete</b>. Ne guadagni abbattendo i nemici.</p><div class="tbcol" id="tbOff"></div><button class="big alt" id="tbOffNo">Indietro</button></div>`);
   const box = o.querySelector('#tbOff');
   for (const f of OFFERTE){ const b = document.createElement('button'); b.type = 'button'; b.className = 'tboff'; const puoi = (S.monete || 0) >= f.costo && f.ok(S); b.disabled = !puoi;
-    b.innerHTML = `<span><b>${f.nome}</b><small>${f.id === 'rinforzo' ? 'Arriva un Lanciere vicino a ' + M.metaNome : f.desc}</small></span><em>${ico('moneta', 2)} ${f.costo}</em>`;
+    b.innerHTML = `<span><b>${f.nome}</b><small>${f.id === 'rinforzo' ? 'Arriva un Lanciere vicino ' + String(M.metaNome).replace(/^(il |lo |la |le |gli |i |l[’'])/i, x => ({'il ':'al ','lo ':'allo ','la ':'alla ','le ':'alle ','gli ':'agli ','i ':'ai '})[x.toLowerCase()] || 'all’').replace(/^(?!al|ai|agli)/, 'a ') : f.desc}</small></span><em>${ico('moneta', 2)} ${f.costo}</em>`;
     b.onclick = () => { if (!mioTurno()) return; salvaStoria(); S.monete -= f.costo; f.fa(S); if (online()) S.dif.forEach(d => { if (!d.own) d.own = NET.io; }); SUONI.suona('costruisci'); chiudiOv(); aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); }; box.append(b); }
   o.querySelector('#tbOffNo').onclick = chiudiOv;
 }
@@ -8878,7 +8937,7 @@ function fineOnline(){ const vs = !!S.vs, vinto = S.esito === 'vinto'; const iov
   const vincitore = vs ? (vinto ? 'i difensori 🛡️' : 'i cavalieri 🐴') : '';
   const chi = vs ? (iovinco ? 'Tu' : ULTIMO.amico) : '';
   const big = vs ? (iovinco ? '🏆 HAI VINTO!' : '💀 HAI PERSO') : (vinto ? '🏆 AVETE VINTO!' : '💀 AVETE PERSO');
-  const sotto = vs ? `${iovinco ? 'Hai vinto <b>tu</b>' : 'Ha vinto <b>' + chi + '</b>'} con ${vincitore}. ${vinto ? 'I difensori hanno resistito ' + S.vs.turni + ' turni.' : M.metaNome + ' è caduta al turno ' + Math.min(S.turno, S.vs.turni) + '.'}` : (vinto ? 'Tu e <b>' + ULTIMO.amico + '</b> avete salvato Smerillo. Bel lavoro di squadra!' : M.metaNome + ' è caduta. Riprovate: parlatevi prima di muovere!');
+  const sotto = vs ? `${iovinco ? 'Hai vinto <b>tu</b>' : 'Ha vinto <b>' + chi + '</b>'} con ${vincitore}. ${vinto ? 'I difensori hanno resistito ' + S.vs.turni + ' turni.' : (M.caduta || M.metaNome + ' è caduta') + ' al turno ' + Math.min(S.turno, S.vs.turni) + '.'}` : (vinto ? 'Tu e <b>' + ULTIMO.amico + '</b> avete salvato Smerillo. Bel lavoro di squadra!' : (M.caduta || M.metaNome + ' è caduta') + '. Riprovate: parlatevi prima di muovere!');
   const o = overlay(`<div class="dlg box"><span class="kicker">${vs ? 'Sfida a due' : 'Insieme'} · ${M.titolo}</span><div class="olris ${iovinco ? 'si' : 'no'}">${big}</div><p class="olsotto">${sotto}</p>${NET && NET.io === 'h' ? '<button class="big" id="olAgain">Rivincita</button>' : '<p class="fz">Per la rivincita aspetta il tuo amico.</p>'}<button class="big alt" id="olEx">Esci</button></div>`);
   const ag = o.querySelector('#olAgain'); if (ag) ag.onclick = () => { chiudiOv(); iniziaOnline(); };
   o.querySelector('#olEx').onclick = () => { invia({t:'esci'}); chiudiNet(); chiudiOv(); esci(); }; }
