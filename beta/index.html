@@ -3291,6 +3291,16 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 #tb#tb.carte #tbInfo .tbspec,#tb#tb.carte #tbInfo.dif:not(.dett) .tbscb,#tb#tb.carte #tbInfo.dif .tbmodo button{pointer-events:auto;min-height:44px!important;border:3px solid var(--k)!important;border-radius:12px!important;background:linear-gradient(var(--s1),var(--s2))!important;color:#fff!important;font:400 16px/1 var(--f-big)!important;box-shadow:inset 0 2px 0 var(--sh),0 3px 0 var(--k)!important;padding:0 11px!important;margin:0!important;white-space:nowrap}
 #tb#tb.carte #tbInfo .tbspec{box-shadow:inset 0 0 0 2.5px var(--oro),0 3px 0 var(--k)!important}#tb#tb.carte #tbInfo .tbspec small{display:none}
 #tb#tb.carte #tbInfo.dif .tbmodo{display:flex;gap:6px;flex-basis:auto!important;margin:0}#tb#tb.carte #tbInfo.dif .tbmodo button[aria-pressed=true],#tb#tb.carte #tbInfo.dif .tbscb[aria-pressed=true]{background:var(--oro)!important;color:#2a1c05!important;box-shadow:inset 0 2px 0 #ffe58a,0 3px 0 var(--k)!important}
+/* scheda delle regole */
+#tb#tb.carte #tbInfo.dif.dett:not(.mini){padding:12px!important;border-radius:18px!important;max-height:none;overflow:visible}
+.rgs{display:flex;gap:12px;align-items:center;padding-right:34px}
+.rgs-a{flex:none;width:76px;height:84px;border:3px solid var(--k);border-radius:12px;background:radial-gradient(circle at 50% 38%,#8fa3d8,#4d5f9c);display:grid;place-items:center}.rgs-a canvas{height:62px;width:auto;max-width:88%;object-fit:contain;image-rendering:pixelated}
+.rgs-b{min-width:0;flex:1}.rgs-n{font:400 22px/1 var(--f-big);color:#1d2446;margin-right:8px}.rgs-v{display:inline-flex;gap:2px;vertical-align:2px}.rgs-v svg{width:15px;height:15px}
+#tb#tb.carte #tbInfo .rgs-b p{margin:6px 0 0;font-size:15.5px;line-height:1.3;color:#1d2446}
+.rgs-f{display:flex;gap:7px;margin-top:11px}.rgs-f span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 6px;border-radius:11px;background:#e4dfd0;color:#1d2446}.rgs-f i{flex:none;width:28px;height:26px;display:grid;place-items:center;border:2px solid var(--k);border-radius:7px;background:#58b947}.rgs-f span:nth-child(3) i{background:#fff}.rgs-f b{font:400 15px/1.05 var(--f-big)}
+#tb#tb.carte #tbInfo .rgs-s{margin:10px 2px 0;font-size:14.5px;line-height:1.3;color:#3d4566}
+#tb#tb.carte #tbInfo .tbi{top:-10px;right:-8px;width:36px;height:36px;border:3px solid var(--k);background:#fff;color:#1d2446}#tb#tb.carte #tbInfo .tbi::after{content:'';position:absolute;inset:-6px}
+@media (max-width:360px){.rgs{gap:9px;padding-right:20px}.rgs-a{width:64px;height:76px}.rgs-n{font-size:19px}.rgs-f span{gap:5px;padding:0 3px}.rgs-f b{font-size:13px}}
 /* 5 o più soldati: carte piccole su due righe, così si vedono tutte */
 #tb#tb.carte #tbCarte:is([data-n="5"],[data-n="6"]){display:grid;grid-template-rows:62px 62px;grid-auto-flow:column;grid-auto-columns:calc((100% - 10px)/3);gap:8px 5px;align-content:start;padding:10px 3px 0 8px;right:140px}
 #tbCarte:is([data-n="5"],[data-n="6"]) .crtsold{display:flex;height:62px;min-width:0;border-radius:11px}
@@ -7977,13 +7987,13 @@ const nemiciTot = () => Object.values(M.arrivi || {}).flat().length + (RUN ? 0 :
 // se resti fermo nel tuo turno (prime missioni), la mossa buona te la indico io
 let ULT_INPUT = Date.now();
 for (const t of ['pointerdown','keydown']) addEventListener(t, () => { ULT_INPUT = Date.now(); }, true);
-setInterval(() => { try { if (!S || !el('tb') || el('tb').hidden || ev || coda.length || ovAperto || AIUTO || !aiutoOk() || COACH.attivo) return;
+setInterval(() => { try { if (!S || !el('tb') || el('tb').hidden || ev || coda.length || ovAperto || AIUTO || (infoDett && sel) || !aiutoOk() || COACH.attivo) return;
   if (Date.now() - ULT_INPUT > (MI === 0 ? 6000 : 10000)){ /* dopo la prova dei soldati la mano non ripete subito le stesse cose */ ULT_INPUT = Date.now(); aiuto(); } } catch(e){} }, 1000);
 function aiutoStop(){ if (!AIUTO) return; clearInterval(AIUTO.t); AIUTO = null; try { COACH.nascondi(); } catch(e){} }
 function aiuto(mm){ if (!aiutoOk()) return; if (guida >= 0){ fineGuida(); COACH_TB = -1; } aiutoStop(); const m = mm || mossaBuona(), turno = S.turno; SUONI.suona('tocco'); try { RITORNO.traccia && RITORNO.traccia('aiuto', {mi: MI}); } catch(e){}
   const punto = id => () => puntoU(id);
   let fase = '';
-  const giro = () => { if (!AIUTO) return; if (!S || S.esito || V || S.turno !== turno || ovAperto){ aiutoStop(); return; }
+  const giro = () => { if (!AIUTO) return; if (!S || S.esito || V || S.turno !== turno || ovAperto || (infoDett && sel)){ aiutoStop(); return; } /* se legge le regole, la mano non copre la scheda */
     let f, cfg;
     if (m.k === 'fine'){ f = 'fine'; const resta = S.dif.some(x => !x.mosso && TIPI[x.tipo].passo); cfg = {testo: '<b>Tocca qui</b>', dove: () => el('tbFine')}; }
     else { const d = S.dif.find(x => x.id === m.d.id); if (!d || (m.k === 'colpisci' ? d.agito : d.mosso)){ aiutoStop(); return; }
@@ -8103,6 +8113,13 @@ function info(){
       { const st2 = stat(u.tipo); stato += `<span class="tbst tbreg">${st2.passo ? '👣 ' + (st2.passo === 1 ? '1 passo per turno' : st2.passo + ' passi per turno · può passare sopra i compagni, non sopra nemici e barricate') : '📍 Non si muove'}${T.costruisce ? '<br>🔨 Barricata: su un incrocio accanto. Non sul posto da difendere né dove arrivano i nemici' : st2.gittata > 1 ? '<br>🏹 Colpisce fino a ' + (st2.gittata > 9 ? 'ogni punto della mappa' : st2.gittata + ' tratti') : ''}</span>`; } }
     else { const pot = T.arm ? '<b>Armatura</b> · ' : T.vola ? '<b>Vola</b> · ' : T.nascosto ? (visibileNem(S, u, null) ? '<b>Spia scoperta</b> · ' : '<b>Nascosta</b> · ') : ''; const mio = prev.filter(e => e.id === u.id || e.da === u.id); const f = mio.find(e => e.k === 'colpo'), p = mio.filter(e => e.k === 'passo');
       stato = `<span class="tbst">${pot}Prossima mossa: ${f ? (f.a === 'porta' ? 'colpisce ' + M.metaNome + ' (−' + f.danno + ')' : 'attacca (−' + f.danno + ')') : p.length ? 'va verso ' + NODI[p[p.length-1].a].nome : u.fermo ? 'è fermo per l’incantesimo' : 'aspetta'}</span>`; }
+    /* le regole del soldato: ritratto grande, una frase e pochi simboli (gli stessi delle carte). I tasti stanno fuori, qui si legge soltanto */
+    if (!T.nemico && infoDett && carteOn()){ const st3 = stat(u.tipo), mx = u.max || T.hp, sp = specialeDi(S, u), pezzo = (i, t) => `<span><i>${i}</i><b>${t}</b></span>`;
+      const frase = (RUOLO[u.tipo] || T.corto || T.desc || '').replace(/^[^\p{L}\d<]+/u, '');
+      const F = [pezzo(C_IC.passo, st3.passo ? st3.passo + (st3.passo === 1 ? ' passo' : ' passi') : 'Sta fermo'), T.costruisce ? pezzo(C_IC.costruisci, 'Legno: ' + S.legname) : T.ferma ? '' : pezzo(C_IC.azione, st3.gittata > 9 ? 'Tira ovunque' : st3.gittata > 1 ? 'Tira a ' + st3.gittata + ' passi' : 'Da vicino'), !u.mosso && !u.agito && u.hp < mx ? pezzo(C_IC.cuore, 'Riposa: +1 vita') : ''].join('');
+      if (!metti(box, `<div class="rgs"><div class="rgs-a"><canvas></canvas></div><div class="rgs-b"><b class="rgs-n">${T.nome}</b><span class="rgs-v" aria-label="vita ${u.hp} su ${mx}">${Array.from({length: mx}, (_, i) => i < u.hp ? C_IC.cuore : C_IC.cuore.replace('<svg', '<svg style="opacity:.25"')).join('')}</span><p>${frase}</p></div></div><div class="rgs-f">${F}</div>${T.costruisce ? '<p class="rgs-s">La barricata va su un incrocio libero, qui accanto.</p>' : ''}${sp ? `<p class="rgs-s"><b>${SPECIALI[sp].nome}:</b> ${SPECIALI[sp].desc}</p>` : ''}<button type="button" class="tbi" id="tbI" aria-label="Chiudi le regole">✕</button>`)) return;
+      box.querySelector('#tbI').onclick = () => { infoDett = false; SUONI.suona('tocco'); render(); };
+      const c3 = box.querySelector('canvas'), im3 = IMG[u.tipo]; c3.width = im3.width; c3.height = im3.height; c3.getContext('2d').drawImage(im3, 0, 0); return; }
     if (!metti(box, `<div class="tbu"><canvas data-im="${u.tipo}"></canvas><div><b class="tbn">${T.nome}${T.nemico ? '' : ' <small class="rar" style="background:' + RARITA[rarDi(u.tipo)].col + '">' + RARITA[rarDi(u.tipo)].nome + ' · liv. ' + livDi(u.tipo) + '</small>'}</b><span class="tbh">${cuori(u.hp, u.max || T.hp, T.nemico ? '#ff5a3c' : '#58c838')}</span><button type="button" class="tbi" id="tbI" aria-label="Mostra le regole">${infoDett ? '✕' : 'i'}</button>${stato}${T.nemico ? `<span class="tbd">${T.corto || T.desc}</span>` : ''}</div></div>`)) return;
     box.querySelectorAll('[data-mc]').forEach(bt => bt.onclick = () => { modoC = bt.dataset.mc === '1'; render(); });
     { const bi = box.querySelector('#tbI'); if (bi) bi.onclick = () => { infoDett = !infoDett; SUONI.suona('tocco'); render(); }; }
