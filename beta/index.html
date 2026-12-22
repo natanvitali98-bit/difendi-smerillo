@@ -7768,12 +7768,13 @@ function render(T = performance.now()/1000){
   const R = V || S; if (!R) return;
   // la rete delle strade del gioco
   g.lineCap = g.lineJoin = 'round';
-  for (const [a,c,w] of ARCHI){ const wz = VIA[a+'|'+c]; g.lineWidth = 5; g.strokeStyle = 'rgba(10,10,16,.38)'; polilinea(wz); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(244,231,191,.9)'; polilinea(wz); g.stroke(); }
+  for (const [a,c,w] of ARCHI){ const wz = VIA[a+'|'+c]; g.lineWidth = 8; g.strokeStyle = 'rgba(20,20,40,.62)'; polilinea(wz); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#f8edc9'; polilinea(wz); g.stroke(); } /* strade più larghe e con il bordo scuro: si leggono sopra le case */
   // incroci
   const selD = !V && sel && sel.k === 'dif' ? S.dif.find(x => x.id === sel.id) : null;
   const costrS = selD && TIPI[selD.tipo].costruisce;
   const mosse = selD && !(costrS && modoC) ? mossePer(S, selD) : [], bers = selD && !(costrS && !modoC) ? bersagli(S, selD) : [];
   const pul = riduci ? 1 : .75 + .25*Math.sin(T*6);
+  if (selD && mosse.length){ const ok = new Set([selD.nodo, ...mosse.filter(m => m.k === 'passo').map(m => m.nodo)]); for (const [a,c] of ARCHI) if (ok.has(a) && ok.has(c)){ const wz = VIA[a+'|'+c]; g.lineWidth = 4; g.strokeStyle = '#7be04f'; polilinea(wz); g.stroke(); } } /* la strada che può fare il soldato scelto si accende di verde */
   for (const N of Object.values(NODI)){ const [x,y] = scr(N.e, N.n, N.z);
     if (N.id === META){ g.fillStyle = '#f8d048'; g.strokeStyle = '#14141e'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 21, 12, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#c0301e'; g.beginPath(); g.ellipse(x, y, 9, 5.5, 0, 0, 7); g.fill(); continue; }
     if (N.arrivo){ const f = ICOC.bandiera; g.imageSmoothingEnabled = false; g.drawImage(f, Math.round(x - 3), Math.round(y - f.height*3 + 2), f.width*3, f.height*3); }
@@ -7782,7 +7783,7 @@ function render(T = performance.now()/1000){
   for (const m of mosse){ const [x,y] = scrN(m.nodo);
     if (m.k === 'scambio'){ if (!modoS) continue; g.strokeStyle = '#7cc4ff'; g.lineWidth = 3; g.setLineDash([5,3]); g.beginPath(); g.ellipse(x, y, 21, 12, 0, 0, 7); g.stroke(); g.setLineDash([]); etichetta(x, y + 22, 'Scambia', '#14141e', '#7cc4ff', 11, 'scambia'); continue; }
     g.fillStyle = m.k === 'scatto' ? `rgba(160,230,120,${.3*pul})` : `rgba(88,200,56,${.45*pul})`; g.strokeStyle = '#9cf27a'; g.lineWidth = 3; if (m.k === 'scatto') g.setLineDash([5,3]);
-    g.beginPath(); g.ellipse(x, y, 17, 10, 0, 0, 7); g.fill(); g.stroke(); g.setLineDash([]); if (m.k === 'scatto') etichetta(x, y + 20, 'Scatto', '#14141e', '#c8f0b0', 11); }
+    g.beginPath(); g.ellipse(x, y, 19, 11.5, 0, 0, 7); { const c0 = g.strokeStyle; g.save(); g.setLineDash([]); g.lineWidth = 7; g.strokeStyle = 'rgba(20,20,40,.75)'; g.stroke(); g.restore(); g.strokeStyle = c0; } g.fill(); g.stroke(); g.setLineDash([]); if (m.k === 'scatto') etichetta(x, y + 20, 'Scatto', '#14141e', '#c8f0b0', 11); }
   // l'anteprima: cosa faranno i nemici
   let sommaDanni = null;
   if (!V && S && !S.esito){
@@ -7807,7 +7808,7 @@ function render(T = performance.now()/1000){
   if (FANT.length){ const t_ = adesso(); FANT = FANT.filter(f => f.fino > t_); }
   const tutte = [...R.bar.map(u => [u,'bar']), ...R.dif.map(u => [u,'dif']), ...R.nem.map(u => [u,'nem']), ...FANT.filter(f => NODI[f.u.nodo] && !R.nem.some(q => q.id === f.u.id)).map(f => [f.u,'nem'])].sort((a, c) => NODI[c[0].nodo].n - NODI[a[0].nodo].n);
   for (const [u,k] of tutte) disegnaUnita(u, k, T);
-  if (sommaDanni) for (const [nodo, d] of Object.entries(sommaDanni)){ const [x,y] = scrN(nodo), o = occ(S, nodo), im = o && IMG[o.u.tipo], h = im ? im.height*K*sc*1.1*scalaU : 30, mx = o ? (o.u.max || (TIPI[o.u.tipo] ? TIPI[o.u.tipo].hp : 2)) : 2; spada(x + mx*4 + 20, y - h - 4, '−' + d); }
+  if (sommaDanni) for (const [nodo, d] of Object.entries(sommaDanni)){ const [x,y] = scrN(nodo), o = occ(S, nodo), im = o && IMG[o.u.tipo], h = im ? im.height*K*sc*1.1*scalaU : 30, mx = o ? (o.u.max || (TIPI[o.u.tipo] ? TIPI[o.u.tipo].hp : 2)) : 2; spada(x + mx*4 + 31, y - h - 3, '−' + d); } /* il danno sta di fianco alla vita del soldato, staccato (prima la copriva) */
   for (const b of bers){ const [x,y] = scrN(b.nodo);
     if (b.k === 'attacca'){ g.strokeStyle = '#ff3a2a'; g.lineWidth = 3; const r = 14 + 2*pul; g.beginPath(); g.arc(x, y - 14, r, 0, 7); g.moveTo(x - r - 5, y - 14); g.lineTo(x - r + 6, y - 14); g.moveTo(x + r - 6, y - 14); g.lineTo(x + r + 5, y - 14); g.moveTo(x, y - 14 - r - 5); g.lineTo(x, y - 14 - r + 6); g.moveTo(x, y - 14 + r - 6); g.lineTo(x, y - 14 + r + 5); g.stroke(); }
     else { g.fillStyle = `rgba(248,208,72,${.45*pul})`; g.strokeStyle = '#f8d048'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 17, 10, 0, 0, 7); g.fill(); g.stroke(); etichetta(x, y + 18, 'Barricata', '#14141e', '#f8d048', 11); } }
