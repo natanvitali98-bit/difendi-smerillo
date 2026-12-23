@@ -3273,6 +3273,13 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 #tb#tb.carte #tbBar #tbFine:not(.tempo){background:var(--oro)!important}
 #tb#tb.carte #tbBar #tbFine>*{display:none}
 #tb#tb.carte #tbBar #tbFine:disabled{filter:grayscale(.9) brightness(.8)}
+/* turno dei nemici: tasto rosso premuto, bordo rosso sulla mappa, cartello grande */
+#tb#tb.carte.nemici #tbBar #tbFine:disabled{filter:none;opacity:1;background:#c33a2c!important;color:#fff!important;box-shadow:inset 0 3px 0 #8f2419!important;transform:translateY(3px)}
+#tb.nemici #tbInfo.mini{visibility:hidden}
+#tb.nemici #tbStage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 4px #e2412f,inset 0 0 46px rgba(226,65,47,.55);animation:fnBordo .25s ease-out}@keyframes fnBordo{from{opacity:0}}
+#tb#tb.carte #tbBanner{font-size:min(23px,5.9vw)!important;padding:10px 18px 12px!important;border:3px solid #121632;border-radius:16px;box-shadow:0 5px 0 #121632}
+#tbFine.no{animation:fnNo .36s ease-in-out!important}@keyframes fnNo{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@media (prefers-reduced-motion:reduce){#tb.nemici #tbStage::after,#tbFine.no{animation:none!important}}
 #tb#tb.carte #tbBar #tbFine.tempo::after{top:-14px!important;right:-6px!important;left:auto!important;bottom:auto!important;width:auto!important;transform:none!important}
 #tb#tb.carte #tbBar #tbUndo,#tb#tb.carte #tbBar #tbShop{position:absolute;top:-55px;min-height:0;height:44px;border:3px solid var(--k)!important;text-shadow:none!important}
 #tb#tb.carte #tbBar #tbUndo{left:10px;width:46px;min-width:0;padding:0!important;border-radius:12px!important;font-size:0!important;background:linear-gradient(var(--s1),var(--s2))!important;box-shadow:inset 0 2px 0 var(--sh),0 3px 0 var(--k)!important}
@@ -7027,6 +7034,7 @@ const EPICO = (() => {
 window.EPICO_ = EPICO; /* serve anche al tempo reale, che sta fuori da questo blocco */
 let ARRIVO = new Set(), M = MISSIONI[0], MI = 0, NODI = {}, ARCHI = [], ADJ = {}, VIA = {}, DISTP = {}, NEXT = {}, META = 'porta';
 function caricaMissione(i){
+  try { coda = []; ev = null; V = null; FN = null; } catch(e){} /* cambia la mappa: le mosse dei nemici della partita di prima si fermano */
   if (typeof i === 'object'){ MI = -1; M = i; } else { MI = i; M = MISSIONI[i]; } META = M.meta; ARCHI = M.archi; const SMA = M.luogo === 'sm', AZ = SMA ? SM.alt : M.luogo === 'ce' ? CE.alt : altB; NODI = {}; ADJ = {}; VIA = {}; DISTP = {[META]:0}; NEXT = {};
   for (const k in M.nodi){ NODI[k] = Object.assign({}, M.nodi[k], {id:k, z:AZ(M.nodi[k].e, M.nodi[k].n)}); ADJ[k] = []; }
   const giaFatte = [];
@@ -7702,10 +7710,16 @@ function perche(d, nodo){ const T = TIPI[d.tipo], st = stat(d.tipo), nome = T.no
 function annulla(){ if (ev || !storia.length || !mioTurno()) return; POS.clear(); COLP.clear(); FANT = []; S = storia.pop(); sel = null; aggiornaAnteprima(); render(); if (online()) invia({t:'stato', S}); }
 function fineTurno(){
   if (!S || ev || S.esito || ovAperto) return; piazza = null;
-  if (MI === 0 && !RUN && !SFIDA && !M.evento && !online() && S.prova == null && S.avvisoFine !== S.turno && S.dif.some(d => !d.agito && !TIPI[d.tipo].costruisce && bersagli(S, d).length)){ S.avvisoFine = S.turno; try { aiuto(); toastMenu('Aspetta! Puoi ancora colpire un nemico.'); } catch(e){} return; }
+  if (MI === 0 && !RUN && !SFIDA && !M.evento && !online() && S.prova == null && S.avvisoFine !== S.turno && S.dif.some(d => !d.agito && !TIPI[d.tipo].costruisce && bersagli(S, d).length)){ S.avvisoFine = S.turno; try { aiuto(); annuncia('⚔️ Puoi ancora colpire!', 'io'); toastMenu('Per passare lo stesso, premi di nuovo Fine turno.'); const fb = el('tbFine'); fb.classList.remove('no'); void fb.offsetWidth; fb.classList.add('no'); setTimeout(() => fb.classList.remove('no'), 400); } catch(e){} return; }
   if (online() && fineTurnoOnline()) return; annotaTurno(S);
-  uccisiT = 0; V = clona(S); sel = null; storia = []; coda = faseNemici(S); ev = null; evT = 0; prossimo(); render();
+  uccisiT = 0; V = clona(S); sel = null; storia = []; coda = faseNemici(S); ev = null; evT = 0;
+  /* prima il cartello, poi i nemici uno alla volta e più piano: a velocità piena durava mezzo secondo e sembrava non succedere niente */
+  { const mosse = coda.filter(e => e.k !== 'cura' && e.k !== 'aspetta' && e.k !== 'bloccato'); FN = {vel: mosse.length > 14 ? 1 : mosse.length > 8 ? .8 : .6}; FN_vuoto = !mosse.length; coda.unshift({k:'via'}); coda.push({k:'torna'});
+    const td = document.getElementById('mnToast'); if (td) td.classList.remove('on'); try { SUONI.suona('banner'); } catch(e){}
+    if (sc > fitS*1.05) fitCam(); }
+  prossimo(); render();
 }
+let FN = null, FN_vuoto = false;
 function tempoTurno(){ if (RUN || online() || MI < 2 || M.evento || !S) return 0; const base = 10 + 4*S.dif.length; return Math.round(S.difficile ? base*.75 : base); }
 function nuovoTempo(){ tempoMax = tempoTurno(); tempoT = tempoMax; tempoUlt = -1; const f = el('tbFine'); if (f){ f.classList.toggle('tempo', !!tempoMax); f.classList.remove('poco'); f.style.setProperty('--t', 1); f.dataset.s = tempoMax ? tempoMax + ' s' : ''; } }
 function aggiornaTempo(dt){ const f = el('tbFine'); if (!f || !tempoMax){ if (f) f.classList.remove('tempo', 'poco'); return; }
@@ -7717,7 +7731,7 @@ function prossimo(){
   ev = coda.shift() || null; evT = 0;
   if (!ev){ V = null; nuovoTempo(); aggiornaAnteprima(); render(); if (S.esito){ festaVittoria(); setTimeout(fine, S.esito === 'vinto' ? 1750 : 500); } }
 }
-const DUR = {masso:.45, boom:.3, passo:.34, colpo:.34, cade:.32, cura:.25, arriva:.3, aspetta:.12, bloccato:.3};
+const DUR = {via:.56, torna:.12, masso:.45, boom:.3, passo:.34, colpo:.34, cade:.32, cura:.25, arriva:.3, aspetta:.12, bloccato:.3};
 // reazioni dei personaggi: evviva (saltella), festa (salta di gioia a fine missione), paura (trema con il punto esclamativo)
 const REAZ = new Map(); let ULT_DA = null;
 function reagisci(id, k, d = .8, ritardo = 0){ if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; REAZ.set(id, {k, t0:adesso() + ritardo, d}); }
@@ -7817,7 +7831,7 @@ function disegnaUnita(u, k, T){
   if (celata) g.globalAlpha = .35;
   const w = im.width*s, h = im.height*s, flip = k === 'nem';
   g.save(); g.translate(Math.round(x), Math.round(y + 2 + bob)); g.scale((flip ? -1 : 1)*(2 - squash)*pop, squash*pop); g.translate(0, -h);
-  if (!celata && !flash && BIANCHI[u.tipo]){ const o = Math.max(1.5, s*.55), c = spriteBordato(u.tipo, im, w, h, o); g.drawImage(c, Math.round(-w/2) - c._o, -c._o); } // contorno bianco già pronto: un solo disegno per unità
+  if (!celata && !flash && BIANCHI[u.tipo] && w >= 1 && h >= 1){ const o = Math.max(1.5, s*.55), c = spriteBordato(u.tipo, im, w, h, o); g.drawImage(c, Math.round(-w/2) - c._o, -c._o); } // contorno bianco già pronto: un solo disegno per unità
   else { if (!celata && BIANCHI[u.tipo]){ const o = Math.max(1.5, s*.55); for (const [dx, dy] of [[-o,0],[o,0],[0,-o],[0,o]]) g.drawImage(BIANCHI[u.tipo], Math.round(-w/2 + dx), dy, w, h); }
     g.drawImage(flash ? BIANCHI[u.tipo] : im, Math.round(-w/2), 0, w, h); }
   g.restore();
@@ -7845,7 +7859,7 @@ function bordoMorbido(sf){ if (sf._morb) return sf._morb; const c = document.cre
   cg.putImageData(im, 0, 0);
   sf._morb = c; return c; }
 function render(T = performance.now()/1000){
-  if (!attivo) return; consiglioRupe();
+  if (!attivo) return; { const R0 = V || S; if (R0 && [...R0.dif, ...R0.nem, ...R0.bar].some(u => !NODI[u.nodo])) return; } /* mappa nuova già caricata ma soldati della partita vecchia: si aspetta */ consiglioRupe();
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = false; if (!(render.k = ((render.k || 0) + 1) % 30) || !TOP_TB){ try { const hb = document.querySelector('#tb .tbhud'); TOP_TB = hb ? Math.max(0, hb.getBoundingClientRect().bottom - cvt.getBoundingClientRect().top) : 0; } catch(e){} }
   // personaggi più piccoli quando le fermate sono vicine sullo schermo (così non si coprono)
   if (ARCHI.length){ const L = ARCHI.map(([a,c]) => { const [x1,y1] = scrN(a), [x2,y2] = scrN(c); return Math.hypot(x2-x1, y2-y1); }).sort((p, q) => p - q); const tip = L[Math.floor(L.length*.2)], h0 = 11*K*sc*1.1; scalaU = Math.max(.62, Math.min(1, tip*1.05/h0)); }
@@ -7910,6 +7924,7 @@ function render(T = performance.now()/1000){
   // unità, da nord a sud
   if (FANT.length){ const t_ = adesso(); FANT = FANT.filter(f => f.fino > t_); }
   const tutte = [...R.bar.map(u => [u,'bar']), ...R.dif.map(u => [u,'dif']), ...R.nem.map(u => [u,'nem']), ...FANT.filter(f => NODI[f.u.nodo] && !R.nem.some(q => q.id === f.u.id)).map(f => [f.u,'nem'])].sort((a, c) => NODI[c[0].nodo].n - NODI[a[0].nodo].n);
+  if (FN && ev && ev.k === 'passo'){ const w = VIA[ev.da + '|' + ev.a]; if (w){ polilinea(w); g.lineWidth = 9; g.strokeStyle = 'rgba(20,20,40,.7)'; g.stroke(); polilinea(w); g.lineWidth = 5; g.strokeStyle = '#ff4a36'; g.stroke(); } }
   if (PUNTA_N && NODI[PUNTA_N] && !V && !(sel && sel.k === 'dif' && (S.dif.find(d => d.id === sel.id) || {}).nodo === PUNTA_N)){ const [x, y] = scrN(PUNTA_N); for (const o of riduci ? [.35] : [0, .5]){ const q = riduci ? o : (T*.75 + o) % 1; g.globalAlpha = (1 - q)*.9; g.strokeStyle = '#ffc52e'; g.lineWidth = 4 - 2*q; g.beginPath(); g.ellipse(x, y + 1, 17 + 20*q, 8.5 + 10*q, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
   for (const [u,k] of tutte) disegnaUnita(u, k, T);
   if (sommaDanni) for (const [nodo, d] of Object.entries(sommaDanni)){ const [x,y] = scrN(nodo), o = occ(S, nodo), im = o && IMG[o.u.tipo], h = im ? im.height*K*sc*1.1*scalaU : 30, mx = o ? (o.u.max || (TIPI[o.u.tipo] ? TIPI[o.u.tipo].hp : 2)) : 2; spada(x + mx*4 + 31, y - h - 3, '−' + d); } /* il danno sta di fianco alla vita del soldato, staccato (prima la copriva) */
@@ -8050,13 +8065,13 @@ function disegnaPiazza(){ if (!piazza || !S || V || S.turno > 1) return; const t
   for (const n of Object.keys(NODI)){ if (!postoFalcoOk(n)) continue; const [x, y] = scrN(n); g.strokeStyle = '#ffd03a'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y, 13 + Math.sin(t*5)*2, 8, 0, 0, 7); g.stroke(); g.fillStyle = 'rgba(255,208,58,.22)'; g.fill(); } }
 // chi deve muovere adesso: per la scritta in alto e per il cartello grande al centro
 function statoTurno(){ if (!S) return null;
-  if (V) return {k: S.turno + '|nem', t: '⚔️ Turno dei nemici', p: '⚔️ Nemici', c: 'nem'};
+  if (V) return {k: S.turno + '|nem', t: FN && FN_vuoto ? '⚔️ I nemici aspettano' : '⚔️ Turno dei nemici', p: '⚔️ Nemici', c: 'nem'};
   if (!online()) return {k: S.turno + '|io', t: '🟢 Tocca a te!', p: '🟢 Tocca a te', c: 'io'};
   if (mioTurno()) return {k: S.turno + '|' + S.fase, t: NET.modo === 'vs' && NET.ruolo === 'a' ? '🐴 Tocca a te: manda i nemici!' : '🟢 Tocca a te!', p: '🟢 Tocca a te', c: 'io'};
   return {k: S.turno + '|' + S.fase, t: '⏳ Tocca a ' + NET.amico, p: '⏳ ' + NET.amico.slice(0, 10), c: 'lui'}; }
 let annT = 0, annDa = 0, annQ = 0; function annuncia(t, c){ const b = el('tbBanner'); if (!b) return;
   /* ogni cartello resta almeno 0,8 s: prima "Turno dei nemici" poteva lampeggiare per un fotogramma e subito diventare "Tocca a te!" */
-  clearTimeout(annQ); const resta = annDa + 800 - performance.now(); if (resta > 0 && b.classList.contains('on')){ annQ = setTimeout(() => annuncia(t, c), resta); return; } annDa = performance.now(); b.textContent = t; b.className = 'on ' + c; clearTimeout(annT); annT = setTimeout(() => b.className = c, 1500);
+  clearTimeout(annQ); const resta = annDa + 800 - performance.now(); if (resta > 0 && b.classList.contains('on')){ annQ = setTimeout(() => annuncia(t, c), resta); return; } annDa = performance.now(); b.textContent = t; b.className = 'on ' + c; clearTimeout(annT); annT = setTimeout(() => b.className = c, FN && c === 'nem' ? 780 : 1500); /* sparisce prima che i nemici partano: in alto li copriva */
   if (c === 'io' && online()){ SUONI.suona('arriva'); try { navigator.vibrate && navigator.vibrate(120); } catch(e){} } }
 /* ===== CARTE: i soldati in basso, con le mosse che restano (stile scelto: A, blu notte) ===== */
 const CARTE = new Map(), C_IC = {passo:'<svg class="ic" width="16" height="12" viewBox="0 0 8 6" shape-rendering="crispEdges"><rect x="2" y="0" width="1" height="1" fill="#fff"/><rect x="3" y="0" width="1" height="1" fill="#fff"/><rect x="4" y="0" width="1" height="1" fill="#fff"/><rect x="2" y="1" width="1" height="1" fill="#fff"/><rect x="3" y="1" width="1" height="1" fill="#fff"/><rect x="4" y="1" width="1" height="1" fill="#fff"/><rect x="2" y="2" width="1" height="1" fill="#fff"/><rect x="3" y="2" width="1" height="1" fill="#fff"/><rect x="4" y="2" width="1" height="1" fill="#fff"/><rect x="2" y="3" width="1" height="1" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#fff"/><rect x="4" y="3" width="1" height="1" fill="#fff"/><rect x="5" y="3" width="1" height="1" fill="#fff"/><rect x="1" y="4" width="1" height="1" fill="#fff"/><rect x="2" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="4" y="4" width="1" height="1" fill="#fff"/><rect x="5" y="4" width="1" height="1" fill="#fff"/><rect x="6" y="4" width="1" height="1" fill="#fff"/><rect x="7" y="4" width="1" height="1" fill="#fff"/><rect x="1" y="5" width="1" height="1" fill="#fff"/><rect x="2" y="5" width="1" height="1" fill="#fff"/><rect x="3" y="5" width="1" height="1" fill="#fff"/><rect x="4" y="5" width="1" height="1" fill="#fff"/><rect x="5" y="5" width="1" height="1" fill="#fff"/><rect x="6" y="5" width="1" height="1" fill="#fff"/><rect x="7" y="5" width="1" height="1" fill="#fff"/></svg>', azione:'<svg class="ic" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="5" y="0" width="1" height="1" fill="#fff"/><rect x="6" y="0" width="1" height="1" fill="#fff"/><rect x="5" y="1" width="1" height="1" fill="#fff"/><rect x="6" y="1" width="1" height="1" fill="#fff"/><rect x="4" y="2" width="1" height="1" fill="#fff"/><rect x="5" y="2" width="1" height="1" fill="#fff"/><rect x="0" y="3" width="1" height="1" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#fff"/><rect x="4" y="3" width="1" height="1" fill="#fff"/><rect x="1" y="4" width="1" height="1" fill="#fff"/><rect x="2" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="1" y="5" width="1" height="1" fill="#fff"/><rect x="2" y="5" width="1" height="1" fill="#fff"/><rect x="0" y="6" width="1" height="1" fill="#fff"/><rect x="3" y="6" width="1" height="1" fill="#fff"/></svg>', costruisci:'<svg class="ic" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="1" fill="#fff"/><rect x="2" y="0" width="1" height="1" fill="#fff"/><rect x="3" y="0" width="1" height="1" fill="#fff"/><rect x="4" y="0" width="1" height="1" fill="#fff"/><rect x="5" y="0" width="1" height="1" fill="#fff"/><rect x="1" y="1" width="1" height="1" fill="#fff"/><rect x="2" y="1" width="1" height="1" fill="#fff"/><rect x="3" y="1" width="1" height="1" fill="#fff"/><rect x="4" y="1" width="1" height="1" fill="#fff"/><rect x="5" y="1" width="1" height="1" fill="#fff"/><rect x="1" y="2" width="1" height="1" fill="#fff"/><rect x="2" y="2" width="1" height="1" fill="#fff"/><rect x="3" y="2" width="1" height="1" fill="#fff"/><rect x="4" y="2" width="1" height="1" fill="#fff"/><rect x="5" y="2" width="1" height="1" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#fff"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="5" width="1" height="1" fill="#fff"/><rect x="3" y="6" width="1" height="1" fill="#fff"/></svg>', ok:'<svg class="ic" width="14" height="12" viewBox="0 0 7 6" shape-rendering="crispEdges"><rect x="6" y="0" width="1" height="1" fill="#fff"/><rect x="5" y="1" width="1" height="1" fill="#fff"/><rect x="6" y="1" width="1" height="1" fill="#fff"/><rect x="0" y="2" width="1" height="1" fill="#fff"/><rect x="4" y="2" width="1" height="1" fill="#fff"/><rect x="5" y="2" width="1" height="1" fill="#fff"/><rect x="0" y="3" width="1" height="1" fill="#fff"/><rect x="1" y="3" width="1" height="1" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#fff"/><rect x="4" y="3" width="1" height="1" fill="#fff"/><rect x="1" y="4" width="1" height="1" fill="#fff"/><rect x="2" y="4" width="1" height="1" fill="#fff"/><rect x="3" y="4" width="1" height="1" fill="#fff"/><rect x="2" y="5" width="1" height="1" fill="#fff"/></svg>', cuore:'<svg class="ic" width="10" height="10" viewBox="0 0 5 5" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="1" fill="#ff5a4c"/><rect x="3" y="0" width="1" height="1" fill="#ff5a4c"/><rect x="0" y="1" width="1" height="1" fill="#ff5a4c"/><rect x="1" y="1" width="1" height="1" fill="#ff5a4c"/><rect x="2" y="1" width="1" height="1" fill="#ff5a4c"/><rect x="3" y="1" width="1" height="1" fill="#ff5a4c"/><rect x="4" y="1" width="1" height="1" fill="#ff5a4c"/><rect x="0" y="2" width="1" height="1" fill="#ff5a4c"/><rect x="1" y="2" width="1" height="1" fill="#ff5a4c"/><rect x="2" y="2" width="1" height="1" fill="#ff5a4c"/><rect x="3" y="2" width="1" height="1" fill="#ff5a4c"/><rect x="4" y="2" width="1" height="1" fill="#ff5a4c"/><rect x="1" y="3" width="1" height="1" fill="#ff5a4c"/><rect x="2" y="3" width="1" height="1" fill="#ff5a4c"/><rect x="3" y="3" width="1" height="1" fill="#ff5a4c"/><rect x="2" y="4" width="1" height="1" fill="#ff5a4c"/></svg>'}; let carteK = '';
@@ -8067,7 +8082,7 @@ function carteVia(){ for (const c of CARTE.values()) c.remove(); CARTE.clear(); 
 function carte(){ const tb = el('tb'), on = carteOn(); if (tb.classList.contains('carte') !== on){ tb.classList.toggle('carte', on); carteK = ''; if (on) requestAnimationFrame(() => { try { fitCam(); render(); } catch(e){} }); }
   if (!on) return; const fermo = !!V || !!S.esito, R = V || S; el('tbInfo').classList.toggle('dif', !!sel && sel.k === 'dif');
   const k = [S.turno, fermo, sel && sel.k + sel.id, S.legname, Object.keys(S.usati || {}).length, ...R.dif.map(d => d.id + d.nodo + d.hp + !!d.mosso + !!d.agito), '|', ...R.nem.map(x => x.nodo + x.hp)].join(); if (k === carteK) return; carteK = k;
-  const box = el('tbCarte'), vivi = new Set(); let tot = 0, pos = 0; tb.classList.toggle('nemici', fermo); box.dataset.n = Math.min(6, R.dif.length);
+  const box = el('tbCarte'), vivi = new Set(); let tot = 0, pos = 0; tb.classList.toggle('nemici', fermo); { const fb = el('tbFine'), tx = fermo ? 'Nemici' : 'Fine turno'; if (fb._tx !== tx){ fb._tx = tx; fb.innerHTML = tx + (fermo ? '' : ' ' + ico('play')); } } box.dataset.n = Math.min(6, R.dif.length);
   for (const d of R.dif){ vivi.add(d.id); const T = TIPI[d.tipo]; let c = CARTE.get(d.id);
     if (!c || !c.isConnected || c._t !== d.tipo){ if (c) c.remove(); c = document.createElement('button'); c.type = 'button'; c.className = 'crtsold'; c._t = d.tipo;
       c.innerHTML = `<span class="crtsold-a"><canvas></canvas><span class="crtsold-v"></span></span><span class="crtsold-n"></span><span class="crtsold-m"><i data-k="p">${C_IC.passo}<em>${C_IC.ok}</em></i><i data-k="a"><s></s><em>${C_IC.ok}</em></i></span><span class="crtsold-ok">${C_IC.ok}</span>`;
@@ -8818,7 +8833,7 @@ function esci(ev){ if (root.classList.contains('sopra')){ root.classList.remove(
 const punti = new Map(); let tr = null, dP = 0, mP = null;
 const zoomA = (f, x, y) => { const wx = camX + (x - SW/2)/sc, wy = camY + (y - SH/2)/sc; sc *= f; limitaCam(); camX = wx - (x - SW/2)/sc; camY = wy - (y - SH/2)/sc; limitaCam(); }; // zoom tenendo fermo il punto sotto le dita
 const rel = (p) => { const r = cvt.getBoundingClientRect(); return [p[0] - r.left, p[1] - r.top]; };
-cvt.addEventListener('pointerdown', e => { if (e.isPrimary) punti.clear(); try { cvt.setPointerCapture(e.pointerId); } catch(_){} punti.set(e.pointerId, [e.clientX, e.clientY]);
+cvt.addEventListener('pointerdown', e => { if (FN && V && ev && ev.k !== 'via') FN.vel = 2.5; /* chi ha fretta tocca la mappa e i nemici accelerano */ if (e.isPrimary) punti.clear(); try { cvt.setPointerCapture(e.pointerId); } catch(_){} punti.set(e.pointerId, [e.clientX, e.clientY]);
   if (punti.size === 1) tr = {x:e.clientX, y:e.clientY, cx:camX, cy:camY, m:false};
   if (punti.size === 2){ const [a,c] = [...punti.values()]; dP = Math.hypot(a[0]-c[0], a[1]-c[1]); mP = [(a[0]+c[0])/2, (a[1]+c[1])/2]; if (tr) tr.m = true; } });
 cvt.addEventListener('pointermove', e => { if (!punti.has(e.pointerId)) return; punti.set(e.pointerId, [e.clientX, e.clientY]);
@@ -8842,7 +8857,8 @@ new ResizeObserver(() => { if (attivo){ const s0 = sc/fitS; fitCam(); sc = fitS*
 
 function frame(T, dt){
   if (!attivo) return;
-  if (ev){ evT += dt; if (evT >= (DUR[ev.k] || .2)){ applica(ev); prossimo(); } }
+  if (!V) FN = null;
+  if (ev){ evT += dt*(FN ? FN.vel : 1); if (evT >= (DUR[ev.k] || .2)){ applica(ev); prossimo(); } }
   scossa = Math.max(0, scossa - dt*28); aggiornaTempo(dt);
   for (const f of fx){ f.t += dt; if (f.t < 0) continue; if (f.k === 'p'){ f.x += f.dx*dt; f.y += f.dy*dt; f.dy += 160*dt; } else if (f.k === 'f'){ f.x += f.dx*dt; f.y += f.dy*dt; f.dx *= .92; f.dy *= .92; } }
   fx = fx.filter(f => f.t < (f.k === 't' ? 1.1 : f.k === 'g' ? .9 : f.k === 'proj' ? f.d : f.k === 'ring' ? .35 : .7)); if (fx.length > 400) fx.splice(0, fx.length - 400);
@@ -11961,7 +11977,9 @@ window.toastMenu = toastMenu;
 // (il controllo delle versioni nuove ora è in RITORNO: legge version.json, che pubblica.py aggiorna a ogni pubblicazione)
 
 let last = performance.now(), T = 0;
-function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; T += dt;
+/* il fotogramma dopo si prenota PRIMA di disegnare: se un disegno fallisce il gioco va avanti, non si congela */
+function loop(now){ requestAnimationFrame(loop); unGiro(now); }
+function unGiro(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; T += dt;
   if (S && !S.fine && !S.attesaCarta && !S.pausa){ let rall = 1; if (S.rallenty > 0){ S.rallenty -= dt; rall = S.rallenty > .25 ? .25 : .25 + (.25 - Math.max(0, S.rallenty))*3; } /* rallentatore quando cade un boss */
     const af = autoVeloce(dt), m = S.vel * rall * af, pz = Math.max(1, Math.ceil(m / 3)); for (let k = 0; k < pz && S && !S.fine; k++) update(dt * m / pz); } /* niente attesa: finché nessuna difesa può colpire, il gioco va da solo 3 volte più veloce */
   else autoSpia(false);
@@ -11973,7 +11991,7 @@ function loop(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); la
   if (S && S.camT){ const fz = S.zoomT ? 1.8 : 6; camX += (S.camT.x - camX)*Math.min(1, dt*fz); camY += (S.camT.y - camY)*Math.min(1, dt*fz); limita(); if (Math.hypot(S.camT.x - camX, S.camT.y - camY) < 1) S.camT = null; }
   if (S && Math.floor(T*4) !== Math.floor((T-dt)*4)) aggiornaTorri();
   if (TB.attivo) TB.frame(T, dt); else if (CQ.attivo) CQ.frame(T, dt); else if (!$('#title').hidden){ const vel = document.getElementById('titleVelo'), coperto = vel && vel.style.opacity === '1' && $('#title').classList.contains('cr-on'), LDC = document.getElementById('caricamento'), sottoCaricamento = LDC && !LDC.classList.contains('via') && TIT_ULT > 0; if (!sottoCaricamento && T - TIT_ULT >= (coperto ? .5 : 1/30 - .002)){ TIT_ULT = T; disegnaTitolo(T); } /* sotto la schermata di caricamento il menu non si vede: si disegna una volta sola, così il gioco si apre prima */ } else { draw(T); if (ANELLO) posAnello(); }
-  requestAnimationFrame(loop); }
+  }
 new ResizeObserver(fit).observe($('#stage'));
 // ===== tastiera (versione PC) =====
 const PC_TASTI_CL = '<kbd>Spazio</kbd>ondata · <kbd>N</kbd>negozio · <kbd>1</kbd>–<kbd>9</kbd>difese<br><kbd>F</kbd>falco · <kbd>R</kbd>frana · <kbd>V</kbd>velocità · <kbd>P</kbd>pausa';
