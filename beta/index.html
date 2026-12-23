@@ -3350,6 +3350,19 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 @media (min-width:900px){#tbOv > .fna.fna,.fna-fantasma > .fna.fna{max-width:430px!important;padding:46px 20px 21px!important}.fno-a{height:96px}.fno-a :is(canvas,img,svg){height:72px!important}.fna.fna.fna > h2{font-size:30px!important}}
 @media (max-width:360px){#tbOv > .fna.fna{padding-left:11px!important;padding-right:11px!important}.fna.fna .fnb{font-size:15px;gap:6px}.fna-pt{gap:5px}.fna-pt > *{padding:0 5px;font-size:13.5px}.fna-pt b{font-size:18px}.fna-ob{font-size:15px}}
 @media (max-height:620px){#tbOv > .fna.fna{gap:9px!important}.fno-a{height:60px}.fno-a :is(canvas,img,svg){height:44px!important}.fna.fna .big{min-height:52px!important}.fna.fna .fnb{min-height:48px}}
+/* ===== MENU su schermi larghi: due colonne. In una sola, sui portatili "Gioca", "Mappa" e "Sfida" finivano sotto la barra */
+@media (min-width:980px) and (min-aspect-ratio:6/5){
+  #title .cr-pg.cr-arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);grid-template-rows:repeat(4,auto);column-gap:44px;row-gap:13px;align-content:safe center;padding:6px max(36px,calc((100% - 1130px)/2)) 14px}
+  #title .cr-pg.cr-arena[hidden]{display:none}
+  #title .cr-arena > *{grid-column:1/-1;margin:0}
+  #title .cr-arena > .logo{grid-column:1;grid-row:1;align-self:end;margin:0!important;min-width:0}
+  #title .cr-arena > .logo .lg-svg{width:100%;max-width:540px;margin:0 auto}
+  #title .cr-arena > .cr-luogo{grid-column:1;grid-row:2;justify-self:center}
+  #title .cr-arena > .gp-row{grid-column:1;grid-row:3}
+  #title .cr-arena > .pv-box{grid-column:1;grid-row:4}
+  #title .cr-arena > .gp-card{grid-column:2;grid-row:1/5;align-self:center}
+}
+@media (min-width:980px) and (min-aspect-ratio:6/5) and (max-height:620px){#title .cr-pg.cr-arena{row-gap:8px}#title .cr-arena .pv-box{display:none!important}#title .cr-arena > .logo{display:block!important}#title .cr-arena > .cr-luogo{display:flex!important}#title .cr-arena > .logo .lg-svg{max-width:430px}}
 /* etichetta della guida */
 #coachEti{position:fixed;left:0;top:0;z-index:100001;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #coachEti[hidden],#coachSalta[hidden]{display:none}
