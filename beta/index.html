@@ -7541,6 +7541,9 @@ function faseNemici(S){
       colpisci(S, o, T.danno, evs, x.id); if (o.k === 'bar' && !VO && S.nem.includes(x)){ evs.push({k:'spine', nodo:x.nodo}); colpisci(S, {k:'nem', u:x}, 1, evs, null); } break;
     }
   }
+  /* mappa vuota? l'ondata dopo entra subito: prima passavano turni in cui non succedeva niente */
+  if (S.porta > 0 && !S.nem.length && S.coda.length){ const salto = Math.min(...S.coda.map(c => c.turno)) - S.turno; if (salto > 0) for (const c of S.coda) c.turno -= salto;
+    const primi = S.coda.filter(c => c.turno <= S.turno); if (primi.every(c => occ(S, c.nodo))){ const c = primi[0], n = ingressoScoperto(S, c.tipo); if (n) c.nodo = n; } } /* e se la sua entrata è occupata, ne usa un'altra libera */
   if (S.porta > 0) for (const c of S.coda.filter(c => c.turno <= S.turno)){ if (c.adatta){ const n = ingressoScoperto(S, c.tipo); if (n) c.nodo = n; } const o = occ(S, c.nodo);
     if (!o){ arriva(S, c, evs); S.coda = S.coda.filter(q => q !== c); }
     else { if (o.k !== 'nem') colpisci(S, o, 1, evs, null); c.turno = S.turno + 1; evs.push({k:'bloccato', nodo:c.nodo}); } }
