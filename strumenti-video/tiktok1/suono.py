@@ -1,6 +1,6 @@
 import numpy as np,librosa,soundfile as sf,subprocess
 from scipy.signal import butter,sosfilt
-R=48000;D=17.2;N=int(D*R);rng=np.random.default_rng(7)
+R=48000;D=16.7;N=int(D*R);rng=np.random.default_rng(7)
 def bp(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=R,output='sos'),x)
 def lp(x,a): return sosfilt(butter(2,a,'low',fs=R,output='sos'),x)
 fx=np.zeros((N+R,2))
@@ -32,16 +32,25 @@ metti(12.98,soffio(1.1,300,2400,.7),.55)
 for i,q in enumerate([13.68,13.78,13.87,13.95,14.02,14.08]): metti(q,nota(587*2**(i*2/12),.12,.03),.15)
 for q,p in ((14.2,-.3),(14.35,0),(14.5,.25)): metti(q+.26,tonfo(150,.16),.45,p);metti(q+.26,legno(),.22,p)
 metti(15.4,tonfo(52,.8),.9);[metti(15.4,nota(f,1.2,.4),.12) for f in (392,493.9,587.3,784)]
+G=int(.15*R);fx=np.concatenate([np.zeros((G,2)),fx])   # tutto il gioco parte 0,15 s dopo
+fx[:int(1.4*R)]=0
+for q,p,f in ((0.0,0,46),(.40,-.45,60),(.62,.45,56)): metti(q,tonfo(f,.7),1.5,p);metti(q,legno(),.9,p);metti(q,bp(rum(.35),90,900)*np.exp(-T(.35)/.09),.8,p)
+metti(.98,soffio(.46,240,2600,.85),1.0);metti(1.42,tonfo(44,.8),1.5)
+metti(2.67,tonfo(50,.7),1.1);metti(2.67,bp(rum(.5),80,1400)*np.exp(-T(.5)/.1),.7);metti(2.7,legno(),.5,-.3);metti(2.76,legno(),.45,.3)
 fx=fx[:N]
-v,_=librosa.load('/tmp/claude-0/out/enzo-video1.mp3',sr=R,mono=True);V=np.zeros(N);V[:min(N,len(v))]=v[:N]
+v,_=librosa.load('/tmp/claude-0/out/enzo-video1.mp3',sr=R,mono=True);v=v[int(.56*R):];v[:240]*=np.linspace(0,1,240);V=np.zeros(N);o=int(.71*R);V[o:o+len(v)]=v[:N-o]
+# voce piu presente
+V=V+.35*bp(V,2200,5200);V=V/np.abs(V).max()
 m,_=librosa.load('/tmp/claude-0/mus/fma-komiku-battle-theme.mp3',sr=R,mono=False)
 y=librosa.to_mono(m);y2=librosa.resample(y,orig_sr=R,target_sr=22050);tempo,b=librosa.beat.beat_track(y=y2,sr=22050,units='time');rms=librosa.feature.rms(y=y2,hop_length=22050)[0]
 print('bpm',tempo,'rms',np.round(rms[::4],2)); be=[q for q in b if 20<q<110]
 def forza(s): i=int(s);return rms[i:i+17].mean()
 # un battito cade sulla barricata (4.72)
-ini=max((q-4.72 for q in be if q>25),key=lambda s:forza(s));print('musica da',ini);M=m[:,int(ini*R):int(ini*R)+N].T.copy()
-env=lp(np.abs(V),6);duc=1-.62*np.clip(env/.05,0,1);duc=lp(duc,5)
-g=np.interp(np.arange(N)/R,[0,.05,6.2,6.4,12.6,13.0,13.9,15.35,15.45,16.4,17.2],[0,.34,.34,.3,.3,.16,.2,.26,.42,.34,0]);M=M/np.abs(M).max()*(g*duc)[:,None]
-mix=np.stack([V,V],1)*1.0+M*1.25+fx*.42;mix=np.tanh(mix*1.05);sf.write('audio_.wav',mix,R)
+ini=max((q-4.87 for q in be if q>25),key=lambda s:forza(s));print('musica da',ini);M=m[:,int(ini*R):int(ini*R)+N].T.copy()
+parla=np.interp(np.arange(N)/R,[0,.6,.72,15.0,15.2,16.7],[0,0,1,1,0,0])
+M=M/np.abs(M).max();medie=np.stack([bp(M[:,k],320,4200) for k in (0,1)],1);M=M-medie*(.72*parla)[:,None]
+g=np.interp(np.arange(N)/R,[0,.02,.6,.74,15.0,15.3,16.2,16.7],[0,.42,.42,.085,.085,.42,.34,0]);M=M*g[:,None]
+fx=fx*(1-.45*parla)[:,None]
+mix=np.stack([V,V],1)*.62+M*1.0+fx*.36;mix=np.tanh(mix*1.05);sf.write('audio_.wav',mix,R)
 subprocess.run(['ffmpeg','-v','error','-y','-i','audio_.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9','-ar','48000','audio.wav'])
-for n,a in (('voce',V),('musica',M.mean(1)),('suoni',fx.mean(1)*.42)): print(n,'rms durante voce %.4f'%np.sqrt((a[int(1.7*R):int(3.3*R)]**2).mean()))
+for n,a in (('voce',V*.62),('musica',M.mean(1)),('suoni',fx.mean(1)*.36)): print(n,'rms durante voce %.4f'%np.sqrt((a[int(1.7*R):int(3.3*R)]**2).mean()))
