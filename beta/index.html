@@ -3499,8 +3499,9 @@ body:has(#tb:not([hidden])) #coach.solo:has(.co-ok) .co-ok{margin:11px auto 0!im
 @media (max-height:620px){#cqOv#cqOv:not(.scelta):has(> .fnw),#app#app .overlay:has(> .fnw){padding-top:30px!important;padding-bottom:10px!important}.fnw-c{gap:9px}.fnw.fnw .fnw-c > .big:not(.mini),.fnw.fnw .dlgfoot > .big{min-height:48px;font-size:19px!important}}
 @media (min-width:900px){.dlg.box.fnw.fnw.fnw{max-width:500px!important}.fnw-c{--pl:20px}}
 /* con una finestra aperta (inizio missione, pausa, fine) le informazioni della partita non si vedono: tornano quando si gioca */
-#tb .tbhud > *,#app > .hud,#cq .cq-hud{transition:opacity .16s ease-out}
-#tb:has(#tbOv:not([hidden])) .tbhud > *,#app#app#app:has(> #stage > :is(#pausa,#cards,#end):not([hidden])) > .hud,#cq:has(#cqOv:not([hidden])) :is(.cq-hud,#cqPan,.cq-bar){opacity:0!important;visibility:hidden!important}
+#tb .tbhud,#app > .hud,#cq .cq-hud{transition:opacity .16s ease-out}
+#tb:has(#tbOv:not([hidden])) .tbhud.tbhud,#app#app#app:has(> #stage > :is(#pausa,#cards,#end):not([hidden])) > .hud,#cq:has(#cqOv:not([hidden])) :is(.cq-hud,#cqPan,.cq-bar){opacity:0!important;visibility:hidden!important}
+#tb:not(.sopra):has(#tbOv:not([hidden])){background:#14241c!important} /* i bordi della mappa sfocata non lasciano vedere il blu dietro */
 /* fine carte */
 </style>
 
@@ -5698,6 +5699,9 @@ function draw(T){
   ctx.imageSmoothingEnabled = false;
   const tre = S && S.shake > 0 && !riduci && !S.attesaCarta && !S.pausa && !S.fine ? S.shake : 0, /* a gioco fermo (scelta del dono, pausa, fine) lo schermo non trema */ dx = (Math.random()-.5)*tre*2, dy = (Math.random()-.5)*tre*2;
   ctx.drawImage(buf, Math.round((ox+dx)*dpr), Math.round((oy+dy)*dpr), Math.round(W*scale*dpr), Math.round(H*scale*dpr));
+  /* oltre il bordo in alto e in basso la mappa continua specchiata: niente striscia scura sotto la barra */
+  if (!BORGHI_BG){ const X = Math.round((ox+dx)*dpr), Y = Math.round((oy+dy)*dpr), LW = Math.round(W*scale*dpr), LH = Math.round(H*scale*dpr), sp = (y0, h, asse) => { if (h < 1) return; ctx.save(); ctx.beginPath(); ctx.rect(0, y0, cv.width, h); ctx.clip(); ctx.translate(0, 2*asse); ctx.scale(1, -1); ctx.drawImage(buf, X, Y, LW, LH); ctx.restore(); };
+    sp(0, Y, Y); sp(Y + LH, cv.height - Y - LH, Y + LH); }
   { const A = anelloMondo(); if (A){ const fa = Math.min(1, (performance.now() - (A._t || 0))/600); if (fa < 1) ctx.globalAlpha = fa; } if (A) ctx.drawImage(A, Math.round((ox + dx - A._m*scale)*dpr), Math.round((oy + dy - A._m*scale)*dpr), Math.round(A.width*scale*dpr), Math.round(A.height*scale*dpr)); ctx.globalAlpha = 1; } /* PC: intorno al paese la mappa vera dei borghi, non il vuoto */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if (S && S.miss === 2 && !MOD){ ctx.fillStyle = 'rgba(14,22,70,.32)'; ctx.fillRect(0, 0, SW, SH); } // di notte
@@ -10243,6 +10247,9 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
   if (S){ const q = STAG(); if (q !== QV){ QT = QV < 0 ? -9e9 : performance.now(); QP = QV; QV = q; } passoStagioni(q); const k = Math.min(1, (performance.now() - QT)/1400), ora = STC[q], prima = QP >= 0 ? STC[QP] : null;
     if (ora && k < 1 && prima) ctx.drawImage(prima, cam.x, cam.y, WW*cam.s, WH*cam.s); else if (!ora && prima) ctx.drawImage(prima, cam.x, cam.y, WW*cam.s, WH*cam.s);
     if (ora){ ctx.globalAlpha = k; ctx.drawImage(ora, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.globalAlpha = 1; } }
+  /* sotto la barra in alto e sotto i tasti la mappa continua specchiata, senza striscia scura */
+  if (cam.x <= 0 && cam.x + WW*cam.s >= W){ const im = S && STC[STAG()] || cB, y1 = cam.y + WH*cam.s, sp = (y0, h, asse) => { ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, h); ctx.clip(); ctx.translate(0, 2*asse); ctx.scale(1, -1); ctx.drawImage(im, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.restore(); };
+    if (cam.y > 0 && cam.y <= INS.t + 60) sp(0, cam.y, cam.y); if (y1 < H && H - y1 <= INS.b + 60) sp(y1, H - y1, y1); }
   bordoMondo(); ctx.imageSmoothingEnabled = false;
   if (!ter) return;
   stagioneMappa(); creaCicatrici(ter); ctx.drawImage(cC, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.imageSmoothingEnabled = false;
