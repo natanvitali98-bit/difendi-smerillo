@@ -1,0 +1,5 @@
+const fs=require('fs');const FPS=+(process.argv[2]||4),DA=+(process.argv[3]||0),A=+(process.argv[4]||17.6),dir=process.argv[5]||'f';(async()=>{const {b,p}=await require('./base.js')();
+await p.addScriptTag({content:fs.readFileSync('regia.js','utf8')});const foto='data:image/jpeg;base64,'+fs.readFileSync('foto.jpg').toString('base64');await p.evaluate(f=>window.REGIA(f),foto);
+if(fs.existsSync('logo.png'))await p.evaluate(async f=>{const i=new Image();i.src=f;await i.decode();window.__logoI=i},'data:image/png;base64,'+fs.readFileSync('logo.png').toString('base64'));
+fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir);let k=0;const sotto=Math.max(1,Math.round(30/FPS));for(let i=0;i<A*FPS;i++){const t=i/FPS;for(let j=1;j<sotto;j++)if(i)await p.evaluate(t=>window.FOTOGRAMMA(t,0),t-(sotto-j)/FPS/sotto);const s=t>=DA;const d=await p.evaluate(([t,q])=>window.FOTOGRAMMA(t,q),[t,s?.93:0]);if(s)fs.writeFileSync(dir+'/'+String(k++).padStart(5,'0')+'.jpg',Buffer.from(d.split(',')[1],'base64'))}
+console.log('fatti',k);await b.close()})();
