@@ -1328,7 +1328,7 @@ img.pxe{height:1.1em;width:auto;vertical-align:-.18em;image-rendering:pixelated;
 .tr-velo.stend::before{content:'';position:absolute;left:0;right:0;top:100%;height:28px;background:linear-gradient(135deg,#b3301f 50%,transparent 50%) 0 0/28px 28px repeat-x,linear-gradient(225deg,#b3301f 50%,transparent 50%) 0 0/28px 28px repeat-x;filter:drop-shadow(0 4px 0 #141433)}
 .tr-velo.stend::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 3px,transparent 3px 22px);pointer-events:none}
 .tr-velo.stend .st-logo{width:min(80vw,360px);margin:0 auto 10px;opacity:0;transform:scale(.7);will-change:transform,opacity}
-.tr-velo.stend .st-logo{animation:stLogo .46s cubic-bezier(.3,1.5,.5,1) .2s forwards,stBob 1.8s ease-in-out .7s infinite alternate}
+.tr-velo.stend.st-va .st-logo{animation:stLogo .46s cubic-bezier(.3,1.5,.5,1) .2s forwards,stBob 1.8s ease-in-out .7s infinite alternate}
 @keyframes stLogo{0%{opacity:0;transform:scale(.7) translateY(14px)}60%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes stBob{from{transform:none}to{transform:translateY(-5px)}}
 .tr-velo.stend .ld2-t,.tr-velo.stend .ld2-bar,.tr-velo.stend .ld2-tip{transform:translateY(10px);transition:opacity .3s ease-out,transform .38s cubic-bezier(.2,.9,.3,1)}
@@ -3502,6 +3502,12 @@ body:has(#tb:not([hidden])) #coach.solo:has(.co-ok) .co-ok{margin:11px auto 0!im
 #tb .tbhud,#app > .hud,#cq .cq-hud{transition:opacity .16s ease-out}
 #tb:has(#tbOv:not([hidden])) .tbhud.tbhud,#app#app#app:has(> #stage > :is(#pausa,#cards,#end):not([hidden])) > .hud,#cq:has(#cqOv:not([hidden])) :is(.cq-hud,#cqPan,.cq-bar){opacity:0!important;visibility:hidden!important}
 #tb:not(.sopra):has(#tbOv:not([hidden])){background:#14241c!important} /* i bordi della mappa sfocata non lasciano vedere il blu dietro */
+/* tenda rossa del caricamento: un solo strato già pronto, senza ombre da ricalcolare; sotto tutto fermo finché scende */
+.tr-velo.stend{will-change:transform;contain:layout style}
+.tr-velo.stend::before,.tr-velo.stend .st-logo .lg-svg{filter:none}
+.tr-velo.tr-velo.stend{bottom:0} /* ferma copre tutto: dai dentini in basso si vedeva cambiare la mappa */
+body.rt-pc #app#app #torri .chip.shop{height:69px!important;min-height:0!important}
+body.tenda-giu :is(#title,#tb,#cq,#app) *{animation-play-state:paused!important}
 /* fine carte */
 </style>
 
@@ -4032,6 +4038,13 @@ function casaAltezza(R, pts){
     else piani = v < .4 ? 3 : 4;
     return piani*3 + 1 + R()*.6; } const a = Math.abs(area(pts)); return a < 40 ? 6 + R()*2 : a < 120 ? 8 + R()*3 : 10 + R()*4; }
 
+/* dove il terreno finisce la mappa aveva un buco verde scuro: qui diventa bosco (preso dalla mappa stessa) e la strada continua fino al bordo */
+function riempiBordi(c, bosco, strade){ const w = c.width, h = c.height, g = c.getContext('2d'), im = g.getImageData(0, 0, w, h), d = im.data, src = new Uint8ClampedArray(d), [bx, by, bw, bh] = bosco;
+  const vuoto = i => Math.abs(src[i] - 34) < 3 && Math.abs(src[i+1] - 64) < 3 && Math.abs(src[i+2] - 30) < 3, sp = (v, n) => { v %= 2*n; return v < n ? v : 2*n - 1 - v; };
+  for (let x = 0; x < w; x++){ let y = 0; while (y < h){ if (!vuoto((y*w + x)*4)){ y++; continue; } let f = y; while (f < h && vuoto((f*w + x)*4)) f++;
+      const riga = f - y <= 4 && y > 0 && f < h; for (let k = y; k < f; k++){ const j = (k*w + x)*4, q = riga ? ((y - 1)*w + x)*4 : ((by + sp(k, bh))*w + bx + sp(x, bw))*4; d[j] = src[q]; d[j+1] = src[q+1]; d[j+2] = src[q+2]; } y = f; } }
+  g.putImageData(im, 0, 0); g.imageSmoothingEnabled = false; for (const [x, y, lar, dx, fino] of strade){ const t = document.createElement('canvas'); t.width = lar; t.height = 1; t.getContext('2d').drawImage(c, x, y, lar, 1, 0, 0, lar, 1); const v = fino > y ? 1 : -1; for (let k = y; k !== fino; k += v) g.drawImage(t, Math.round(x + dx*Math.abs(k - y)), k); }
+  return c; }
 function creaScena(){
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'); const R = rng(77);
@@ -4578,7 +4591,7 @@ const SM = (() => {
         col = col.map(x => Math.max(0, Math.min(255, Math.round(x*luce))));
         const [x,y] = P(e, n, z), [, yS] = P(e, n-1, zS), h = Math.max(1, Math.min(32, Math.ceil(yS - y) + 1));
         g.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
-        if (h <= 3){ g.fillRect(Math.round(x), Math.round(y), 3, h); continue; }
+        if (h <= 5){ g.fillRect(Math.round(x), Math.round(y), 3, h); continue; }
         g.fillRect(Math.round(x), Math.round(y), 3, 2);
         const base = EST[k] ? [58,92,46] : [92,120,62];
         for (let yy = 2; yy < h; yy++){ const Y = Math.round(y) + yy, w = hash(Math.round(x)*3 + (Y>>1), Y*7 + (Math.round(x)>>2)); let f = .8 - (yy/h)*.14 + (w - .5)*.14, cc = base;
@@ -5260,6 +5273,7 @@ function seguiBattaglia(){ const x = S.nemici.filter(m => !m.morto).sort((a, b) 
   const [a, b] = P(x.e, x.n, x.z || 0), sx = ox + a*scale, sy = oy + b*scale; if (sx > 50 && sx < SW - 50 && sy > 70 && sy < SH - 130) return;
   const L = S.luoghi.find(q => q.lvl); let tx = a, ty = b; if (L){ const [c, d] = P(L.e, L.n, L.z); tx = (a + c)/2; ty = (b + d)/2; } S.camT = {x: tx, y: ty + 30/scale}; }
 // ===== la Difesa in tempo reale nelle frazioni: stessa mappa e stesse strade vere della modalità a turni =====
+const creaSM = () => riempiBordi(SM.crea(), [410,92,96,66], [[472,528,15,.05,620]]), creaCE = () => riempiBordi(CE.crea(), [440,8,66,56], []);
 let RTMAP = null; const RT0 = {W, H, vie: VIE.map(v => v.map(p => p.slice())), viez: VIEZ.map(v => v.map(p => p.slice()))};
 function pianoVie(n){ const k = VIE.length, base = [[0],[1],[0,1],[2],[1,2],[0,2],[3],[0,3],[1,2,3],[2,4],[0,1,3],[0,1,2,3,4]]; return [...new Set(base[n-1].map(i => i % k))]; }
 function mappaRT(cm){ const def = CMISSIONI[cm];
@@ -5272,7 +5286,7 @@ function mappaRT(cm){ const def = CMISSIONI[cm];
   for (const a of ing){ const pts = []; let x = a, g = 0; while (x && x !== META2 && g++ < 60){ const y = NEXT2[x], w = VIA2[x + '|' + y] || [[NODI2[x].e, NODI2[x].n, NODI2[x].z], [NODI2[y].e, NODI2[y].n, NODI2[y].z]]; for (const q of w){ const l = pts[pts.length - 1]; if (!l || Math.hypot(l[0] - q[0], l[1] - q[1]) > .3) pts.push([q[0], q[1], q[2] ?? LG.alt(q[0], q[1])]); } x = y; }
     if (pts.length > 1){ VIEZ.push(pts); VIE.push(pts.map(q => [q[0], q[1]])); } }
   const Mt = NODI2[META2];
-  RTMAP = {cm, scena: LG.crea(), centro: [Mt.e, Mt.n]}; W = LG.W; H = LG.H; buf.width = W; buf.height = H; b.imageSmoothingEnabled = false; CACHE_COSTR = null; POSTI = null; primo = true; fit(); }
+  RTMAP = {cm, scena: def.luogo === 'sm' ? TB.scenaSM() : TB.scenaCE(), centro: [Mt.e, Mt.n]}; W = LG.W; H = LG.H; buf.width = W; buf.height = H; b.imageSmoothingEnabled = false; CACHE_COSTR = null; POSTI = null; primo = true; fit(); }
 /* rotella e touchpad del PC: distingue lo scorrimento a due dita (sposta la mappa) dal pizzico e dalla rotella (zoom) */
 window.rotella = function(e){ const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX*k, dy = e.deltaY*k;
   if (e.ctrlKey) return {f: Math.max(.8, Math.min(1.25, Math.exp(-dy*0.01)))};
@@ -5285,7 +5299,7 @@ function limita(){
     ox = SW/2 - camX*scale; oy = SH/2 - camY*scale; return; }
   scale = Math.max(scale, SW/W, SH/H); scale = Math.min(scale, Math.max(2.6, SW/W, SH/H)); /* prima 4: troppo vicino, quadrettoni sfocati */
   // sul telefono la mappa può andare un po' oltre i bordi: così anche i posti sotto la barra in alto o sotto i bottoni si possono toccare
-  const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 245) : 0, pL = 0, pR = oriz ? 180 : 0; // ai lati no: si vedrebbe il bordo scuro
+  const oriz = ORIZ && document.body.classList.contains("rt-oriz"), pT = ORIZ ? (oriz ? 110 : 60) : 0, pB = ORIZ ? (oriz ? 90 : 245) : 0, pL = 0, pR = oriz && !document.body.classList.contains('rt-pc') ? 180 : 0; // ai lati no: si vedrebbe il bordo scuro
   camX = Math.max((SW/2 - pL)/scale, Math.min(W - (SW/2 - pR)/scale, camX)); camY = Math.max((SH/2 - pT)/scale, Math.min(H - (SH/2 - pB)/scale, camY));
   ox = SW/2 - camX*scale; oy = SH/2 - camY*scale;
 }
@@ -5593,7 +5607,7 @@ function disegnaNemico(x, T){
 }
 // PC largo: la mappa dei borghi (quella di Conquista) intorno al paese del tempo reale, con un buco sfumato dove si gioca
 let BORGHI_BG = null, BORGHI_NO = 0;
-function anelloMondo(){ if (BORGHI_BG) return BORGHI_BG; if (RTMAP || MOD || innerWidth < 1000 || !matchMedia('(pointer:fine)').matches) return null; const ora = performance.now(); if (ora - BORGHI_NO < 800) return null; BORGHI_NO = ora;
+function anelloMondo(){ if (RTMAP) return null; /* la cornice è fatta per la mappa di Smerillo */ if (BORGHI_BG) return BORGHI_BG; if (MOD || innerWidth < 1000 || !matchMedia('(pointer:fine)').matches) return null; const ora = performance.now(); if (ora - BORGHI_NO < 800) return null; BORGHI_NO = ora;
   let BD = null, PS = null; try { CQ.preparaMondo(); if (!CQ.mondo()) return null; BD = CQ.bordo(); PS = CQ.scene.smerillo; } catch(e){ return null; } if (!BD || !PS) return null;
   const M = 760, c = document.createElement('canvas'); c.width = W + 2*M; c.height = H + 2*M; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(BD, -(PS.x + BD._mg - M), -(PS.y + BD._mg - M));
   const im = g.getImageData(M, M, W, H), D = im.data, hs = (a, b) => { let n = (a*374761393 + b*668265263) | 0; n = (n ^ (n >>> 13))*1274126177; return ((n ^ (n >>> 16)) >>> 0)/4294967295; };
@@ -5700,8 +5714,8 @@ function draw(T){
   const tre = S && S.shake > 0 && !riduci && !S.attesaCarta && !S.pausa && !S.fine ? S.shake : 0, /* a gioco fermo (scelta del dono, pausa, fine) lo schermo non trema */ dx = (Math.random()-.5)*tre*2, dy = (Math.random()-.5)*tre*2;
   ctx.drawImage(buf, Math.round((ox+dx)*dpr), Math.round((oy+dy)*dpr), Math.round(W*scale*dpr), Math.round(H*scale*dpr));
   /* oltre il bordo in alto e in basso la mappa continua specchiata: niente striscia scura sotto la barra */
-  if (!BORGHI_BG){ const X = Math.round((ox+dx)*dpr), Y = Math.round((oy+dy)*dpr), LW = Math.round(W*scale*dpr), LH = Math.round(H*scale*dpr), sp = (y0, h, asse) => { if (h < 1) return; ctx.save(); ctx.beginPath(); ctx.rect(0, y0, cv.width, h); ctx.clip(); ctx.translate(0, 2*asse); ctx.scale(1, -1); ctx.drawImage(buf, X, Y, LW, LH); ctx.restore(); };
-    sp(0, Y, Y); sp(Y + LH, cv.height - Y - LH, Y + LH); }
+  { const terra = RTMAP ? RTMAP.scena : BORGHI_BG ? null : scena; if (terra){ const X = Math.round((ox+dx)*dpr), Y = Math.round((oy+dy)*dpr), LW = Math.round(W*scale*dpr), LH = Math.round(H*scale*dpr);
+    for (let q = -1; q < 2; q++) for (let k = -1; k < 2; k++){ const x0 = X + q*LW, y0 = Y + k*LH; if (!q && !k || x0 >= cv.width || y0 >= cv.height || x0 + LW <= 0 || y0 + LH <= 0) continue; ctx.save(); ctx.translate(q ? x0 + LW : x0, k ? y0 + LH : y0); ctx.scale(q ? -1 : 1, k ? -1 : 1); ctx.drawImage(terra, 0, 0, LW, LH); ctx.restore(); } } }
   { const A = anelloMondo(); if (A){ const fa = Math.min(1, (performance.now() - (A._t || 0))/600); if (fa < 1) ctx.globalAlpha = fa; } if (A) ctx.drawImage(A, Math.round((ox + dx - A._m*scale)*dpr), Math.round((oy + dy - A._m*scale)*dpr), Math.round(A.width*scale*dpr), Math.round(A.height*scale*dpr)); ctx.globalAlpha = 1; } /* PC: intorno al paese la mappa vera dei borghi, non il vuoto */
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if (S && S.miss === 2 && !MOD){ ctx.fillStyle = 'rgba(14,22,70,.32)'; ctx.fillRect(0, 0, SW, SH); } // di notte
@@ -6294,24 +6308,24 @@ function CARICA(fn, testo, ev){
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
   const v = document.createElement('div'); v.className = 'tr-velo ld2 stend';
   v.innerHTML = `<i class="st-luce"></i><div class="ld2-in"><div class="st-logo">${window.logoSVG ? logoSVG(window.CG_LINGUA === 'en' ? 'DEFEND' : 'DIFENDI') : ''}</div><span class="tr-ic"></span><b class="ld2-t">${testo || 'Carico…'}</b><span class="ld2-bar"><i></i></span><small class="ld2-tip">${CONSIGLI_CARICA[Math.floor(Math.random()*CONSIGLI_CARICA.length)]}</small></div>`;
-  document.body.append(v); try { v.querySelector('.tr-ic').append(TB.icona('lanciere', 4)); } catch(e){}
-  try { SUONI.suona('flip'); } catch(e){}
+  window.TENDA = 'giu'; document.body.classList.add('tenda-giu'); document.body.append(v);
   const bar = v.querySelector('.ld2-bar i'); let fine = false, tMin = 0;
-  const stato = CARICA_ON = {estendi(){ tMin = performance.now() + 500; }};
-  const chiudi = () => { if (fine) return; fine = true; CARICA_ON = null; if (bar) bar.classList.add('fine');
-    if (lento || !v.animate){ v.remove(); return; }
+  const stato = CARICA_ON = {estendi(){ tMin = performance.now() + 500; }}, sparisci = () => { v.remove(); if (!CARICA_ON){ window.TENDA = ''; try { TH_CONTRASTO.dopo(); } catch(e){} } };
+  const chiudi = () => { if (fine) return; fine = true; CARICA_ON = null; if (bar) bar.classList.add('fine'); try { TH_CONTRASTO(); } catch(e){}
+    if (lento || !v.animate){ sparisci(); return; }
     // prima si vede la barra piena, poi il contenuto sale e lo stendardo si raccoglie verso l'alto
     setTimeout(() => { v.classList.add('st-esce'); v.style.clipPath = 'none';
-      v.animate([{transform:'translateY(0)', easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'translateY(2.5%)', offset:.22, easing:'cubic-bezier(.55,0,.85,.35)'}, {transform:'translateY(-114%)'}], {duration:540, delay:40, fill:'forwards'}).onfinish = () => v.remove(); }, 130); }; // lo stendardo risale e scopre la partita
+      v.animate([{transform:'translateY(0)', easing:'cubic-bezier(.3,0,.5,1)'}, {transform:'translateY(2.5%)', offset:.22, easing:'cubic-bezier(.55,0,.85,.35)'}, {transform:'translateY(-114%)'}], {duration:540, delay:40, fill:'forwards'}).onfinish = sparisci; }, 130); }; // lo stendardo risale e scopre la partita
   // aspetta che le immagini si muovano lisce: 12 fotogrammi di fila sotto i 34 ms (al massimo 7 secondi)
   const aspetta = () => { const t0 = performance.now(); tMin = t0 + 550; let ult = t0, buoni = 0;
     const giro = now => { if (fine) return; const dt = now - ult; ult = now; buoni = dt < 50 ? buoni + 1 : 0; const t = now - t0; /* prima: 12 fotogrammi sotto 34 ms o 7 secondi; su PC e telefoni lenti si aspettava sempre 7 s */
-      if ((now > tMin && buoni >= 6) || t > 2500) chiudi(); else requestAnimationFrame(giro); };
+      if ((now > tMin && buoni >= 6) || t > 1900) chiudi(); else requestAnimationFrame(giro); };
     requestAnimationFrame(giro); };
-  const vai = () => { v.classList.add('ld2-vedi'); requestAnimationFrame(() => requestAnimationFrame(() => { try { fn(); } catch(e){ console.error(e); } aspetta(); })); };
+  const vai = () => { window.TENDA = 'ferma'; document.body.classList.remove('tenda-giu'); v.classList.add('ld2-vedi'); requestAnimationFrame(() => requestAnimationFrame(() => { try { fn(); } catch(e){ console.error(e); } aspetta(); })); };
   if (lento || !v.animate){ v.style.clipPath = 'none'; vai(); return; }
   // uno stendardo rosso scende dall'alto, pesante: tocca, rimbalza piano e si ferma
-  v.style.clipPath = 'none'; v.animate([{transform:'translateY(-114%)', easing:'cubic-bezier(.45,0,.9,.6)'}, {transform:'translateY(1.8%)', offset:.62, easing:'cubic-bezier(.2,.7,.4,1)'}, {transform:'translateY(-.8%)', offset:.82, easing:'ease-in-out'}, {transform:'translateY(0)'}], {duration:520, fill:'forwards'}).onfinish = vai;
+  /* due fotogrammi per preparare la tenda fuori schermo, poi scende liscia */
+  v.style.clipPath = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { v.classList.add('st-va'); try { SUONI.suona('flip'); } catch(e){} v.animate([{transform:'translateY(-114%)', easing:'cubic-bezier(.45,0,.9,.6)'}, {transform:'translateY(1.8%)', offset:.62, easing:'cubic-bezier(.2,.7,.4,1)'}, {transform:'translateY(-.8%)', offset:.82, easing:'ease-in-out'}, {transform:'translateY(0)'}], {duration:520, fill:'forwards'}).onfinish = vai; }));
 }
 window.CARICA = CARICA;
 /* la barra Oggi/Imprese/Conquista sa quando è attaccata in alto */
@@ -7786,7 +7800,7 @@ function fitCam(){
   const tp = 64, bp = el('tb').classList.contains('carte') && SH > SW ? 214 : 120; fitS = Math.min(SW/(x1-x0), (SH-tp-bp)/(y1-y0)); if (M && M.luogo === 'ce' && SH > SW){ fitS = Math.min(SW/((x1-x0)*.45), (SH-tp-bp)/(y1-y0)); sc = fitS; const C = NODI[META] || Object.values(NODI)[0]; const [cx] = P(C.e, C.n, C.z); camX = cx; camY = (y0+y1)/2 - (tp-bp)/2/fitS; limitaCam(); return; } // Ceresola è larga: sul telefono si vede più grande e si scorre di lato
   sc = fitS; camX = (x0+x1)/2; camY = (y0+y1)/2 - (tp-bp)/2/fitS; limitaCam(); // tutte le altre mappe: si vedono intere
 }
-let SCENA_SM = null, SCENA_CE = null; const sfondo = () => M && M.luogo === 'sm' ? (SCENA_SM || (SCENA_SM = SM.crea())) : M && M.luogo === 'ce' ? (SCENA_CE || (SCENA_CE = CE.crea())) : (scena || (scena = creaScena()));
+let SCENA_SM = null, SCENA_CE = null; const sfondo = () => M && M.luogo === 'sm' ? (SCENA_SM || (SCENA_SM = creaSM())) : M && M.luogo === 'ce' ? (SCENA_CE || (SCENA_CE = creaCE())) : (scena || (scena = creaScena()));
 function limitaCam(){ const LG = M && M.luogo === 'sm' ? SM : M && M.luogo === 'ce' ? CE : null, W = LG ? LG.W : 480, H = LG ? LG.H : 690; sc = Math.max(fitS*.8, Math.min(fitS*2.5, sc)); /* prima ×3: troppo vicino, la mappa diventava sfocata */ camX = Math.max(0, Math.min(W, camX)); { const hw = SW/2/sc, hh = SH/2/sc; if (W > 2*hw) camX = Math.max(hw, Math.min(W - hw, camX)); else camX = W/2; /* schermo più largo della mappa (PC): la mappa sta al centro, niente metà vuota */ { const mt = (el('tb').classList.contains('carte') ? 60 : 70)/sc, mb = (el('tb').classList.contains('carte') && SH > SW ? 230 : 150)/sc; camY = Math.max(hh - mt, Math.min(H - hh + mb, camY)); } } /* si può trascinare oltre il bordo: niente resta sotto i bottoni */ ox = SW/2 - camX*sc; oy = SH/2 - camY*sc; }
 const scr = (e, n, z) => { const [x,y] = P(e, n, z); return [ox + x*sc, oy + y*sc]; };
 const scrN = id => { const N = NODI[id]; return scr(N.e, N.n, N.z); };
@@ -8896,7 +8910,7 @@ function finaleNatan(poi, anteprima){ if (document.getElementById('natFin')) ret
     <div class="nf-fine" hidden><b>Difendi Smerillo</b><p>Grazie di aver giocato.</p><small>un gioco di Natan · Smerillo Portal</small><em>Tocca per tornare</em></div>
     <i class="nf-banda su"></i><i class="nf-banda giu"></i>`;
   document.body.append(ov); try { SUONI.ferma(); } catch(e){}
-  { const bc = ov.querySelector('.nf-borgo'); try { const sc = creaScena(); bc.width = sc.width; bc.height = sc.height; bc.getContext('2d').drawImage(sc, 0, 0); } catch(e){ bc.remove(); } }
+  { const bc = ov.querySelector('.nf-borgo'); try { const sc = scena || creaScena(); bc.width = sc.width; bc.height = sc.height; bc.getContext('2d').drawImage(sc, 0, 0); } catch(e){ bc.remove(); } }
   const cv = ov.querySelector('.nf-io'), g = cv.getContext('2d'), box = ov.querySelector('.nf-box'), txt = ov.querySelector('.nf-txt'), recEl = ov.querySelector('.nf-rec'), giu = ov.querySelector('.nf-giu');
   const CACHE = {}, fr = (b, o, s2) => CACHE[b + o + s2] || (CACHE[b + o + s2] = natFrame(b, o, s2));
   let espr = 'chiusa', occhi = 'aperti', saluta = false, bocca = false, vivo = true, t0 = performance.now(), tap = null, scrivendo = false, finisci = null;
@@ -9298,7 +9312,7 @@ function sfidaDiOggi(){ const g = oggi(), r = leggiRec(); let max = 0; while (ma
 function riepilogo(){ const r = leggiRec(); return {missioni: MISSIONI.map(m => ({num:m.num, titolo:m.titolo, stelle:(r['m' + m.num] || {}).stelle || 0})), sfida: sfidaDiOggi()}; }
 const prossima = () => { const r = leggiRec(); let i = 0; while (i + 1 < MISSIONI.length && r['m' + MISSIONI[i].num]) i++; return MISSIONI[i]; };
 const contaDif = () => { const c = leggiCol(); return DIFENSORI.filter(t => c[t]).length + ' di ' + DIFENSORI.length; };
-return {esci: () => esci(), resetGuida: () => { guida = 0; COACH_TB = -1; }, rete: () => ({trasporto, mioNome, nomeAccount, dentroClaude}), eventoAttivo, scenaSM: () => SCENA_SM || (SCENA_SM = SM.crea()), scenaCE: () => SCENA_CE || (SCENA_CE = CE.crea()), preparaSM: () => { if (!SCENA_SM) SCENA_SM = SM.crea(); }, ruotaPronta, preparaCE: () => { if (!SCENA_CE) SCENA_CE = CE.crea(); }, apri, frame, prossima, contaDif, apriSopra, premiaSopra, infoProssima, righeInc, ritiraInc, giraRuota, get RUOTA(){ return RUOTA; }, SCRIGNI, listaDif: () => { const c = leggiCol(); return DIFENSORI.map(t => ({t, nome: TIPI[t].nome, rar: RARITA[rarDi(t)], liv: c[t] ? c[t].liv : 0})); }, talismani: () => leggiTal(), TAL, incOggi: () => { const d = leggiInc(); return incDiOggi().map(q => ({t:q.t, v:Math.min(q.n, d.oggi.c[q.k] || 0), n:q.n, preso:d.oggi.presi.includes(q.id)})); }, ico, riepilogo, statoInc, icona, get attivo(){ return attivo; }, _test:{set DIF(v){ DIFFICILE = v; }, OBI, memDbg: () => { const m = memMappa(); return m && [...ARRIVO].map(n => [n, presidio(m, n), viaDi(n).join('>')]); }, get NET(){ return NET; }, piazzaAtt, get ARRIVO(){ return ARRIVO; }, fine, usaSpeciale, specialeDi, get RUN(){ return RUN; }, set RUN(v){ RUN = v; }, set SEME(v){ SEME_FISSO = v; }, ondateCasuali, CARTE_RUN, nuovoMembro, MAPPE:[MAPPA_NORD, MAPPA_CENTRO, MAPPA_ROCCA], get S(){ return S; }, set S(v){ S = v; }, get NODI(){ return NODI; }, get ADJ(){ return ADJ; }, get DISTP(){ return DISTP; }, get NEXT(){ return NEXT; }, get VIA(){ return VIA; }, get META(){ return META; }, caricaMissione, gioca, MISSIONI, gdist, dopoAzione, faseNemici, attacca, raggiungibili, bersagli, tocca, fineTurno, annulla, scrN, nuovo, clona, occ, TIPI, get prev(){ return prev; }, get ev(){ return ev; }}};
+return {esci: () => esci(), resetGuida: () => { guida = 0; COACH_TB = -1; }, rete: () => ({trasporto, mioNome, nomeAccount, dentroClaude}), eventoAttivo, scenaSM: () => SCENA_SM || (SCENA_SM = creaSM()), scenaCE: () => SCENA_CE || (SCENA_CE = creaCE()), preparaSM: () => { if (!SCENA_SM) SCENA_SM = creaSM(); }, ruotaPronta, preparaCE: () => { if (!SCENA_CE) SCENA_CE = creaCE(); }, apri, frame, prossima, contaDif, apriSopra, premiaSopra, infoProssima, righeInc, ritiraInc, giraRuota, get RUOTA(){ return RUOTA; }, SCRIGNI, listaDif: () => { const c = leggiCol(); return DIFENSORI.map(t => ({t, nome: TIPI[t].nome, rar: RARITA[rarDi(t)], liv: c[t] ? c[t].liv : 0})); }, talismani: () => leggiTal(), TAL, incOggi: () => { const d = leggiInc(); return incDiOggi().map(q => ({t:q.t, v:Math.min(q.n, d.oggi.c[q.k] || 0), n:q.n, preso:d.oggi.presi.includes(q.id)})); }, ico, riepilogo, statoInc, icona, get attivo(){ return attivo; }, _test:{set DIF(v){ DIFFICILE = v; }, OBI, memDbg: () => { const m = memMappa(); return m && [...ARRIVO].map(n => [n, presidio(m, n), viaDi(n).join('>')]); }, get NET(){ return NET; }, piazzaAtt, get ARRIVO(){ return ARRIVO; }, fine, usaSpeciale, specialeDi, get RUN(){ return RUN; }, set RUN(v){ RUN = v; }, set SEME(v){ SEME_FISSO = v; }, ondateCasuali, CARTE_RUN, nuovoMembro, MAPPE:[MAPPA_NORD, MAPPA_CENTRO, MAPPA_ROCCA], get S(){ return S; }, set S(v){ S = v; }, get NODI(){ return NODI; }, get ADJ(){ return ADJ; }, get DISTP(){ return DISTP; }, get NEXT(){ return NEXT; }, get VIA(){ return VIA; }, get META(){ return META; }, caricaMissione, gioca, MISSIONI, gdist, dopoAzione, faseNemici, attacca, raggiungibili, bersagli, tocca, fineTurno, annulla, scrN, nuovo, clona, occ, TIPI, get prev(){ return prev; }, get ev(){ return ev; }}};
 })();
 
 // ===== Conquista: scegli il tuo borgo, rinforzalo e conquista gli altri (a turni, contro il computer) =====
@@ -9870,7 +9884,7 @@ function* generaMondo(){
   yield .7;
   // le tre mappe vere, con i bordi sfumati nella campagna
   const sc = {smerillo: (typeof scena !== 'undefined' && scena) || creaScena()}; yield .78;
-  sc.sanmartino = TB.scenaSM ? TB.scenaSM() : SM.crea(); yield .86; sc.ceresola = TB.scenaCE ? TB.scenaCE() : CE.crea(); yield .93;
+  sc.sanmartino = TB.scenaSM ? TB.scenaSM() : creaSM(); yield .86; sc.ceresola = TB.scenaCE ? TB.scenaCE() : creaCE(); yield .93;
   for (const f of Object.keys(SCENE)){ const P = SCENE[f], src = sc[f], tg = P.taglio, w = src.width - 2*tg, h = src.height - 2*tg, t = document.createElement('canvas'); t.width = w; t.height = h;
     const tc = t.getContext('2d'); tc.drawImage(src, -tg, -tg); const id = tc.getImageData(0, 0, w, h), A = id.data, F = 46;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){ const d = Math.min(x, y, w - 1 - x, h - 1 - y), k = (y*w + x)*4; if (d < F){ const a = d/F, n = hash(x >> 1, y >> 1, 77)*.35; A[k + 3] = Math.max(0, Math.min(255, 255*(a*a*(3 - 2*a)*1.25 - n + .1))); } }
@@ -12152,10 +12166,10 @@ const ACC = window.ACC = (() => {
         const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') continue; if (e.disabled || e.closest('button:disabled')) continue;
         const f = col(cs.color), b = fondo(e); if (!f || b == null) continue; const cr = contr(f.l, b);
         if (cr < 3.6){ e.style.setProperty('color', b > .35 ? '#1c1c3c' : '#eef1ff', 'important'); e.setAttribute('data-ac', ''); } } } }
-  let t = null, t2 = null; const pianifica = () => { if (!t) t = setTimeout(() => { t = null; try { sistema(); } catch(er){} }, 60); clearTimeout(t2); t2 = setTimeout(() => { try { sistema(); } catch(er){} }, 450); }; // un secondo giro dopo le transizioni
+  let t = null, t2 = null; const pianifica = () => { if (window.TENDA) return; /* con la tenda in movimento niente controlli: si fa quando è ferma e quando è sparita */ if (!t) t = setTimeout(() => { t = null; try { sistema(); } catch(er){} }, 60); clearTimeout(t2); t2 = setTimeout(() => { try { sistema(); } catch(er){} }, 450); }; // un secondo giro dopo le transizioni
   const avvia = () => { new MutationObserver(ms => { for (const m of ms){ if (m.type === 'attributes' && m.attributeName === 'data-ac') continue; if (m.type === 'attributes' && m.attributeName === 'style' && m.target.hasAttribute && m.target.hasAttribute('data-ac')) continue; pianifica(); return; } }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'aria-checked', 'aria-pressed', 'aria-selected', 'hidden', 'disabled']}); pianifica(); document.addEventListener('transitionend', e => { if (e.target.closest && e.target.closest(SEL)) pianifica(); }, true); document.addEventListener('animationend', e => { if (e.target.closest && e.target.closest(SEL)) pianifica(); }, true); };
   if (document.body) avvia(); else addEventListener('DOMContentLoaded', avvia);
-  window.TH_CONTRASTO = sistema;
+  window.TH_CONTRASTO = sistema; sistema.dopo = () => pianifica();
 })();
 // un avviso piccolo nel menu (per spiegare stelle e talismani)
 function toastMenu(t){ { const co = document.getElementById('coach'); if (co && !co.hidden && co.getBoundingClientRect().height > 4) return; } /* un messaggio alla volta: se c'è già la guida, niente avviso sopra */ let d = document.getElementById('mnToast'); if (!d){ d = document.createElement('div'); d.id = 'mnToast'; document.body.append(d); } d.textContent = t; { let lim = innerHeight - 96; /* sopra la scheda del soldato e i tasti in basso, non sopra le scritte */ for (const e of document.querySelectorAll('#tbInfo, #tbBar, #cqPan, .cq-bar, #negozio, #pannello, #coach:not([hidden])')){ const r = e.getBoundingClientRect(); if (r.height > 4 && r.top > innerHeight*.4 && r.top < innerHeight) lim = Math.min(lim, r.top - 10); } d.style.bottom = (innerHeight - lim) + 'px'; } d.classList.add('on'); clearTimeout(toastMenu.tm); toastMenu.tm = setTimeout(() => d.classList.remove('on'), 3200); }
@@ -12165,7 +12179,7 @@ window.toastMenu = toastMenu;
 
 let last = performance.now(), T = 0;
 /* il fotogramma dopo si prenota PRIMA di disegnare: se un disegno fallisce il gioco va avanti, non si congela */
-function loop(now){ requestAnimationFrame(loop); unGiro(now); }
+function loop(now){ requestAnimationFrame(loop); if (window.TENDA === 'giu') return; /* sotto la tenda che scende non si disegna: così scende liscia */ unGiro(now); }
 function unGiro(now){ const dt = Math.max(0, Math.min(.05, (now - last)/1000)); last = now; T += dt;
   if (S && !S.fine && !S.attesaCarta && !S.pausa){ let rall = 1; if (S.rallenty > 0){ S.rallenty -= dt; rall = S.rallenty > .25 ? .25 : .25 + (.25 - Math.max(0, S.rallenty))*3; } /* rallentatore quando cade un boss */
     const af = autoVeloce(dt), m = S.vel * rall * af, pz = Math.max(1, Math.ceil(m / 3)); for (let k = 0; k < pz && S && !S.fine; k++) update(dt * m / pz); } /* niente attesa: finché nessuna difesa può colpire, il gioco va da solo 3 volte più veloce */
