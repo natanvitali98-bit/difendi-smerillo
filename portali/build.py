@@ -6,7 +6,11 @@ import re, os, sys, zipfile
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(QUI, '..', 'crazygames'))
 PORTALI = sys.argv[1:] or ['y8', 'gamejolt', 'newgrounds']
-NOMI = {'y8':'Y8', 'gamejolt':'Game Jolt', 'newgrounds':'Newgrounds', 'itch':'itch.io'}
+NOMI = {'y8':'Y8', 'gamejolt':'Game Jolt', 'newgrounds':'Newgrounds', 'itch':'itch.io', 'kongregate':'Kongregate', 'armorgames':'Armor Games', 'addictinggames':'Addicting Games'}
+# siti che non vogliono sistemi di account esterni: qui niente account e niente classifica, restano le stanze con gli amici e (solo con il sì) il conteggio anonimo
+SENZA_ACCOUNT = {'kongregate', 'armorgames', 'addictinggames'}
+NOACC = bool(set(PORTALI) & SENZA_ACCOUNT)
+if NOACC and set(PORTALI) - SENZA_ACCOUNT: sys.exit('Costruisci a parte i siti senza account')
 GDID = ''
 s = open(os.path.join(QUI, '..', 'beta', 'index.html'), encoding='utf-8').read()
 
@@ -28,6 +32,8 @@ window.CG_BUILD = true; window.GD_BUILD = true;
   const f0 = window.fetch.bind(window);
   window.fetch = (u, o) => blocca(u && u.url || u) ? Promise.resolve(new Response('null', {status: 503, headers: {'Content-Type': 'application/json'}})) : f0(u, o);
   window.open = () => null;
+  // nessun clic porta fuori dal sito che ospita il gioco
+  addEventListener('click', e => { const l = e.target.closest && e.target.closest('a[href]'); if (l && /^https?:/i.test(l.getAttribute('href'))) e.preventDefault(); }, true);
   try { localStorage.setItem('difendi-smerillo-home', '1'); localStorage.setItem('difendi-smerillo-voto', 'cg'); } catch(e){}
 })();
 </script>
@@ -126,6 +132,18 @@ sost("function apri(dopo){ APRI_DOPO = dopo || null;", "function apri(dopo){ try
 
 sost("set muto(v){ muto = v;", "set muto(v){ if (!v && window.CG_MUTO) return; muto = v;")
 
+if NOACC:
+    sost("const permesso = u => consenso() && /supabase\\.co\\/rest\\/v1\\/rpc\\//.test(u);", "const permesso = u => /supabase\\.co\\/rest\\/v1\\/rpc\\/ds_stanza_[a-z_]+$/.test(u) || consenso() && /supabase\\.co\\/rest\\/v1\\/rpc\\/ds_traccia$/.test(u);")
+    sost("  function apri(tab, op = {}){ if (provaAttiva()){", "  function apri(tab, op = {}){ if (window.CG_BUILD) return; if (provaAttiva()){")
+    sost("['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]];", "['amici', 'amici', 'Amici', false], ['classifica', 'coppa', 'Classifica', false]].filter(x => x[0] !== 'classifica');")
+    sost("pgs = [...c.querySelectorAll('.cr-pg')];", "pgs = [...c.querySelectorAll('.cr-pg')].filter(p => p.dataset.tab !== 'classifica' || (p.remove(), false));")
+    sost(".fd-inv, .st-cond, [onclick*", ".cr-tab[data-tab=\"classifica\"], #pfAcc, .cl-card, #hmProf .pf-acc, .fd-inv, .st-cond, [onclick*")
+    sost("'Server e classifica' : 'Server and leaderboard'", "'Statistiche' : 'Statistics'")
+    sost("['Progressi e account', 'I progressi si salvano sul tuo dispositivo. Se crei un account (facoltativo), il nome che scegli e i progressi si salvano anche sul nostro server, per non perderli e per la classifica. Puoi cancellarlo quando vuoi.']", "['Progressi', 'I progressi e le impostazioni si salvano solo sul tuo dispositivo.']")
+    sost("['Progress and account', 'Progress is saved on your device. If you create an account (optional), the name you choose and your progress are also saved on our server, so you don\\'t lose them and for the leaderboard. You can delete it any time.']", "['Progress', 'Your progress and settings are saved only on your device.']")
+    sost("Classifica, account (facoltativo) e statistiche anonime usano il nostro server (Supabase, UE). Nessun nome reale, nessuna pubblicità. Se dici no il gioco funziona lo stesso, ma senza classifica e senza account: nessun dato viene inviato.", "Possiamo contare le visite in modo anonimo sul nostro server (Supabase, UE)? Ci aiuta a migliorare il gioco. Se dici no il gioco funziona uguale e non contiamo niente.")
+    sost("Leaderboard, (optional) account and anonymous statistics use our server (Supabase, EU). No real names, no ads. If you say no the game works the same, without leaderboard and account: no data is sent.", "May we count visits anonymously on our own server (Supabase, EU)? It helps us improve the game. If you say no, the game works just the same and nothing is counted.")
+
 # 6) testi in inglese (CrazyGames chiede l'inglese come lingua principale)
 from traduci import traduci_html
 s_en, n = traduci_html(s)
@@ -172,6 +190,10 @@ Y8JS = r"""<script>
 for P in PORTALI:
   rep = lambda t, L: t.replace('@@LINGUA@@', L).replace('@@PORTALE@@', P).replace('@@NOMEP@@', NOMI.get(P, P))
   s_it, s_en2 = rep(BASE_IT, 'it'), rep(BASE_EN, 'en')
+  if P == 'addictinggames':
+    # regola del sito: nessun tracciamento. Niente avviso e niente conteggio, restano solo le stanze con gli amici
+    NT = "<script>try { localStorage.setItem('difendi-smerillo-server', 'no'); } catch(e){}</script>"
+    s_it, s_en2 = [x.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + NT, 1).replace("|| consenso() && /supabase", "|| false && /supabase") for x in (s_it, s_en2)]
   if P == 'y8':
     # SDK minimo di Y8 (richiesto dal portale): solo inizializzazione, niente pubblicità e niente login automatico
     gid, aid = os.environ.get('Y8_GAME_ID', ''), os.environ.get('Y8_APP_ID', '')

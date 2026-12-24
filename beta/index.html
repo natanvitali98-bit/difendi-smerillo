@@ -10262,9 +10262,11 @@ function disegna(Tm, dt){ const ter = VISTA || (S && S.terre); passoVolo(dt);
     if (ora && k < 1 && prima) ctx.drawImage(prima, cam.x, cam.y, WW*cam.s, WH*cam.s); else if (!ora && prima) ctx.drawImage(prima, cam.x, cam.y, WW*cam.s, WH*cam.s);
     if (ora){ ctx.globalAlpha = k; ctx.drawImage(ora, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.globalAlpha = 1; } }
   /* sotto la barra in alto e sotto i tasti la mappa continua specchiata, senza striscia scura */
-  if (cam.x <= 0 && cam.x + WW*cam.s >= W){ const im = S && STC[STAG()] || cB, y1 = cam.y + WH*cam.s, sp = (y0, h, asse) => { ctx.save(); ctx.beginPath(); ctx.rect(0, y0, W, h); ctx.clip(); ctx.translate(0, 2*asse); ctx.scale(1, -1); ctx.drawImage(im, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.restore(); };
-    if (cam.y > 0 && cam.y <= INS.t + 60) sp(0, cam.y, cam.y); if (y1 < H && H - y1 <= INS.b + 60) sp(y1, H - y1, y1); }
-  bordoMondo(); ctx.imageSmoothingEnabled = false;
+  let spec = false; { const im = S && STC[STAG()] || cB, lw = WW*cam.s, lh = WH*cam.s, x1 = W - cam.x - lw, y1 = H - cam.y - lh;
+    if (cam.x <= INS.l + 60 && x1 <= INS.r + 60 && cam.y <= INS.t + 60 && y1 <= INS.b + 60 && (cam.x > 0 || x1 > 0 || cam.y > 0 || y1 > 0)) { spec = true; for (let q = -1; q < 2; q++) for (let k = -1; k < 2; k++){ const a = cam.x + q*lw, b = cam.y + k*lh; if (!q && !k || a >= W || b >= H || a + lw <= 0 || b + lh <= 0) continue; ctx.save(); ctx.translate(q ? a + lw : a, k ? b + lh : b); ctx.scale(q ? -1 : 1, k ? -1 : 1); ctx.drawImage(im, 0, 0, lw, lh); ctx.restore(); }
+      const v = (x0, y0, xx, yy, x, y, w, h) => { if (w <= 0 || h <= 0) return; const g = ctx.createLinearGradient(x0, y0, xx, yy); g.addColorStop(0, 'rgba(12,22,48,0)'); g.addColorStop(.3, 'rgba(12,22,48,.6)'); g.addColorStop(1, 'rgba(12,22,48,.88)'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); }, z = 110;
+      v(cam.x, 0, cam.x - z, 0, 0, 0, cam.x, H); v(W - x1, 0, W - x1 + z, 0, W - x1, 0, x1, H); v(0, cam.y, 0, cam.y - z, 0, 0, W, cam.y); v(0, H - y1, 0, H - y1 + z, 0, H - y1, W, y1); } }
+  if (!spec) bordoMondo(); ctx.imageSmoothingEnabled = false;
   if (!ter) return;
   stagioneMappa(); creaCicatrici(ter); ctx.drawImage(cC, cam.x, cam.y, WW*cam.s, WH*cam.s); ctx.imageSmoothingEnabled = false;
   creaTinta(); ctx.drawImage(cT, cam.x, cam.y, WW*cam.s, WH*cam.s); disegnaNebbia();

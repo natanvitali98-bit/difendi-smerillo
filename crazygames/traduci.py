@@ -35,6 +35,9 @@ FISSI = [
     ("'🟡 <b>Costruisci</b> (legno ' + S.legname + ')' : T.ferma ? '🎯 <b>Ferma</b>' : '🎯 <b>Colpisci</b> il rosso'", "'🟡 <b>Build</b> (wood ' + S.legname + ')' : T.ferma ? '🎯 <b>Block</b>' : '🎯 <b>Hit</b> the red one'"),
     ("' Passo' + (m ? ' · <b>Scatto</b>: ancora 1' : '') : m ? '🟢 <b>Vai</b> sul verde' : '–'} · ${u.agito ? ico('ok') + ' Azione'", "' Step' + (m ? ' · <b>Dash</b>: 1 more' : '') : m ? '🟢 <b>Go</b> to green' : '–'} · ${u.agito ? ico('ok') + ' Action'"),
     ("'Legno finito' : 'Nessuno vicino'}", "'No wood left' : 'Nobody near'}"),
+    ("strokeText('tregua'", "strokeText('truce'"),
+    ("fillText('tregua'", "fillText('truce'"),
+    ("c.className = 'mis-new'; c.textContent = 'nuovo'", "c.className = 'mis-new'; c.textContent = 'new'"),
     ("logoSVG('BENVENUTO A')", "logoSVG('WELCOME TO')"),
     ('<span>Ogni 5 tappe arriva un capo: il <b>Cavaliere Nero</b> o il <b>Gatto Mammone</b>.</span>', '<span>Every 5 stages a boss arrives: the <b>Black Knight</b> or the <b>Mammone Cat</b>.</span>'),
     ('<span>Dalla tappa 4 si combatte anche a <b>San Martino</b> e a <b>Ceresola</b>.</span>', '<span>From stage 4 you also fight in <b>San Martino</b> and <b>Ceresola</b>.</span>'),
@@ -54,10 +57,9 @@ FISSI = [
     ("replace(/^(Simbolo|Colore|Forma) /, '')", "replace(/ (symbol|colour|shape)$/, '')", 2),
     ("replace(/^(Stemma|Scudo) «(.*)»$/, '$2')", "replace(/^(Crest|Shield) «(.*)»$/, '$2')"),
     ("'DIFENDI'", "'DEFEND'", 5),
-    ("t = '<b>▶︎ Via!</b>'", "t = '<b>▶︎ Go!</b>'"),
+    ("t = '<b>Via!</b>'", "t = '<b>Go!</b>'"),
     ("bottone:'▶︎ Via!'}", "bottone:'▶︎ Go!'}"),
     ("<small>Salta prova</small>", "<small>Skip trial</small>"),
-    ('<div class="ld-logo"><span>Difendi</span>', '<div class="ld-logo"><span>Difendi\u200b</span>'),   # il titolo del gioco resta "Difendi Smerillo"
     ("strDet(st.str, 'danneggiato', 'danneggiata')", "strDet(st.str, 'damaged', 'damaged')"),
     ("strDet(dn.k, 'distrutto', 'distrutta')", "strDet(dn.k, 'destroyed', 'destroyed')"),
     ("strDet(dn.k, 'danneggiato', 'danneggiata')", "strDet(dn.k, 'damaged', 'damaged')"),
@@ -69,6 +71,29 @@ PLURALI = {('stagione','stagioni'):('season','seasons'), ('soldato','soldati'):(
     ('diserta','disertano'):('deserts','desert'), ('volta','volte'):('time','times'), ('turno','turni'):('turn','turns'), ('tappa','tappe'):('stage','stages'),
     ('piano','piani'):('floor','floors'), ('persa','perse'):('lost','lost'), ('pensa','pensano'):('thinks','think'), ('moneta','monete'):('coin','coins'),
     ('difesa','difese'):('held','held'), ('brigante','briganti'):('bandit','bandits'), ('nemico','nemici'):('enemy','enemies')}
+
+# parole di collegamento rimaste da sole tra due valori (su, e, a, da): il traduttore a frasi non le vede
+def parole_dopo(s):
+    def pezzo(inizio, fine, nuovo):
+        nonlocal s
+        i = s.find(inizio); j = s.find(fine, i)
+        if i < 0 or j < 0: sys.exit('ERRORE parole_dopo: ' + inizio[:50])
+        s = s[:i] + nuovo + s[j + len(fine):]
+    pezzo("const vicinoA = () =>", "'a ');", "const vicinoA = () => 'at ' + M.metaNome;")
+    pezzo("const daM = s =>", "'da ' + s;", "const daM = s => 'from ' + s;")
+    for a, b in [("un’alleanza'", "an alliance'"), ("sangue:'un <b>", "sangue:'a <b>"), ("riparat${FEM_STR.includes(st.str) ? 'a' : 'o'}", "repaired"),
+        ("rebelled${st.ribDa ? ' a ' + (st.ribDa === S.io ? 'te'", "rebelled${st.ribDa ? ' against ' + (st.ribDa === S.io ? 'you'"), ("? ' da ' + r.dispositivo", "? ' from ' + r.dispositivo"),
+        ("takes ${T.nome} a ${FZ[vs]", "takes ${T.nome} from ${FZ[vs]"), ("the bandits'} a ${TERRE[t].nome}", "the bandits'} in ${TERRE[t].nome}"), ("'soldiers go'} da ${", "'soldiers go'} to ${"),
+        (" : 1 || 0)) + ' a ' + (T.", None), ("</b> a <b>", "</b> to <b>"), ("</b> o <b>", "</b> or <b>"), ("</b> e <b>", "</b> and <b>"), ("'Upgrade' : 'Build'} a ${", "'Upgrade' : 'Build'} in ${"),
+        ("${sol(n)} a ${TERRE[dove]", "${sol(n)} to ${TERRE[dove]"), ("(lv + 1) : ''} a ${TERRE[t].nome}`); }", "(lv + 1) : ''} in ${TERRE[t].nome}`); }"), ("diCas() + ' a ' + FZ", "diCas() + ' in ' + FZ"),
+        ("points}", None), ("' lands'} e ${", "' lands'} and ${"), ("<b>${pt} a ${+am.p", "<b>${pt} to ${+am.p"), (" for the level ${l + 1}", " for level ${l + 1}")]:
+        if b is None: continue
+        if a not in s: sys.exit('ERRORE parole_dopo: ' + a[:60])
+        s = s.replace(a, b)
+    s = re.sub(r"(: 0\)\)) \+ ' a ' \+ \(T\.", r"\1 + ' to ' + (T.", s)
+    s = re.sub(r"\} su (?=\$\{)", "} of ", s); s = s.replace("' su ' +", "' of ' +").replace("} su ${", "} of ${")
+    s = re.sub(r"\} e (?=\$\{)", "} and ", s); s = s.replace("join(' e ')", "join(' and ')").replace("? ' e ' :", "? ' and ' :")
+    return s
 
 def traduci_html(s):
     for x in FISSI:
@@ -105,4 +130,5 @@ def traduci_html(s):
     rep.sort(reverse=True)
     for a, b, n in rep: s = s[:a] + n + s[b:]
     s = s.replace('<html lang="it"', '<html lang="en"')
+    s = parole_dopo(s)
     return s, len(rep)
