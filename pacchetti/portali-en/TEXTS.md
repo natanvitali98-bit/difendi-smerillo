@@ -20,6 +20,6 @@ You can also open a room and play with a friend.
 Mouse or touch for everything. Space: end turn / start wave. P: pause. Z: undo a move.
 
 **Use of AI:**
-I am a solo developer. The code and the graphics were made with the help of AI tools (Claude). The village, the map and the ideas come from the real Smerillo, where I live.
+I am a solo developer. The code and the graphics were made with the help of AI tools (Claude). The village, the map and the ideas come from the real Smerillo.
 
 **Playable link:** https://natanvitali98-bit.github.io/difendi-smerillo/portali/armorgames/
