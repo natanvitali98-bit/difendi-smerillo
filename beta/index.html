@@ -3342,7 +3342,7 @@ body.rt-kr #torri .chip .cl,#torri .chip .cl{font-size:12.5px!important}
 .fno:not(:disabled):active{transform:translateY(4px)}.fno:disabled{cursor:default;background:#c9c8cc;box-shadow:none}.fno:disabled .fno-a{filter:grayscale(.85) brightness(.85)}.fno:disabled em{background:#7d849c;box-shadow:inset 0 3px 0 #a9afc4}.fno em.poco{color:#ffd2c9}
 @media (prefers-reduced-motion:no-preference){.fno,.fna-pau .fnb{animation:fnaSu .26s cubic-bezier(.23,1,.32,1) backwards}.fno:nth-child(2),.fna-pau .fnb:nth-child(2){animation-delay:.04s}.fno:nth-child(3),.fna-pau .fnb:nth-child(3){animation-delay:.08s}.fno:nth-child(4),.fna-pau .fnb:nth-child(4){animation-delay:.12s}}@keyframes fnaSu{from{opacity:0;transform:translateY(12px)}}
 /* inizio missione */
-.fna.fna.fna-mis{text-align:left}.fna.fna.fna-mis > .indietro{align-self:flex-start;min-height:38px!important;margin:-8px 0 -4px!important;padding:0 12px 0 9px!important;border:0!important;border-radius:11px!important;background:#141a38!important;color:#dbe2f7!important;font-size:15px!important;box-shadow:none!important}
+.fna.fna.fna-mis{text-align:left}.fna.fna.fna-mis > .indietro{align-self:flex-start;min-height:38px!important;margin:8px 0 0!important;padding:0 12px 0 9px!important;border:0!important;border-radius:11px!important;background:#141a38!important;color:#dbe2f7!important;font-size:15px!important;box-shadow:none!important}
 .fna.fna .mis-goal{background:#141a38!important;border:0!important;box-shadow:none!important;color:#fff!important;text-align:left;justify-content:flex-start;border-radius:14px!important}.fna.fna .mis-goal b{color:#ffc52e}.fna.fna .mis-goal small{color:#dbe2f7!important}
 .fna.fna :is(.mis-tip,.mis-piu){background:#141a38!important;border:0!important;box-shadow:none!important;border-radius:13px!important;color:#dbe2f7!important}.fna.fna .mis-tip b{color:#fff}
 .fna.fna .mis-h{text-align:left;color:#fff!important}.fna.fna .mis-row{align-items:flex-start;text-align:left;margin:0!important}
@@ -3498,6 +3498,9 @@ body:has(#tb:not([hidden])) #coach.solo:has(.co-ok) .co-ok{margin:11px auto 0!im
 @media (max-width:360px){.fnw-c{--pl:10px}.fnw.fnw .cq-stfoot .big{font-size:17px!important;padding-left:4px!important;padding-right:4px!important}.fnw .cq-pzr{grid-template-columns:minmax(0,1fr) 38px 32px 38px 38px;gap:4px}.fnw .cq-pzr small{font-size:11px}}
 @media (max-height:620px){#cqOv#cqOv:not(.scelta):has(> .fnw),#app#app .overlay:has(> .fnw){padding-top:30px!important;padding-bottom:10px!important}.fnw-c{gap:9px}.fnw.fnw .fnw-c > .big:not(.mini),.fnw.fnw .dlgfoot > .big{min-height:48px;font-size:19px!important}}
 @media (min-width:900px){.dlg.box.fnw.fnw.fnw{max-width:500px!important}.fnw-c{--pl:20px}}
+/* con una finestra aperta (inizio missione, pausa, fine) le informazioni della partita non si vedono: tornano quando si gioca */
+#tb .tbhud > *,#app > .hud,#cq .cq-hud{transition:opacity .16s ease-out}
+#tb:has(#tbOv:not([hidden])) .tbhud > *,#app#app#app:has(> #stage > :is(#pausa,#cards,#end):not([hidden])) > .hud,#cq:has(#cqOv:not([hidden])) :is(.cq-hud,#cqPan,.cq-bar){opacity:0!important;visibility:hidden!important}
 /* fine carte */
 </style>
 
