@@ -42,11 +42,13 @@ metti(9.6,soffio(.7,300,1100,.8),.6)
 for k,q in enumerate((10.12,10.62,11.12,11.62,12.12)): metti(q,botto(36,1.0),1.5+.14*k);metti(q,legno(),.3)
 metti(12.75,soffio(.5,300,2600,.9),.9)
 fx=fx[:N]
-w,_=librosa.load('/tmp/claude-0/rt/c2.wav',sr=R,mono=True);V=np.zeros(N);k=1.07
-SEG=[(0,1.2,.08),(1.68,2.16,1.3),(2.43,3.98,1.71),(4.49,5.63,3.2),(6.19,7.76,4.5),(8.29,9.02,6.33),(9.26,10.87,7.03),(11.39,11.90,9.84),(12.25,12.66,10.48),(12.84,14.20,10.98),(14.47,15.68,12.28)]
-SEG=[(s0/k,s1/k,d) for s0,s1,d in SEG]
+Wf,_=librosa.load('/tmp/claude-0/rt/f2.wav',sr=R,mono=True);Wc,_=librosa.load('/tmp/claude-0/rt/c2.wav',sr=R,mono=True);V=np.zeros(N);k1=.93;k2=1.07
+forte=lambda x:np.sqrt(np.mean(np.sort(x**2)[-len(x)//2:]))
+SEG=[(Wf,s0/k1,s1/k1,d) for s0,s1,d in ((0,.86,.1),(1.03,1.42,1.2),(1.63,3.21,1.66),(3.44,4.74,3.36),(4.81,6.05,4.82),(6.48,7.10,6.4),(7.36,8.36,7.08),(8.80,9.33,9.84),(9.98,10.45,10.44))]
+ff=forte(Wf[int(8.8/k1*R):int(10.4/k1*R)]);cc=forte(Wc[int(12.9/k2*R):int(15.6/k2*R)]);print('pareggio finale',ff/cc);Wc=Wc*min(2.,max(.6,ff/cc))
+SEG+=[(Wc,12.84/k2,14.20/k2,11.0),(Wc,14.47/k2,15.68/k2,12.27)]
 PAR=[]
-for s0,s1,d in SEG:
+for w,s0,s1,d in SEG:
     q=w[int(s0*R):int(s1*R)].copy();n=int(.02*R);q[:n]*=np.linspace(0,1,n);q[-n:]*=np.linspace(1,0,n);o=int(d*R);V[o:o+len(q)]+=q[:N-o];PAR.append((d,d+len(q)/R))
 # voce piu presente
 V=V+.35*bp(V,2200,5200);V=V/np.abs(V).max()

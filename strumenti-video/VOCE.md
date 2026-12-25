@@ -10,3 +10,8 @@
 - Stile che si capisce meglio: friendly and lively, very clear articulation, every word fully pronounced to the last syllable, medium pace, native Italian, small pause after each sentence
 - Prima si fa la voce, poi i tempi delle scene. La trascrizione va provata sul MIX finale, non solo sulla voce: deve essere uguale al testo.
 - Sotto la voce: effetti -84%, musica -88%. I colpi grossi cadono nelle pause.
+
+## Correzione 25/12/2026, piu tardi
+- Lo stile "very clear articulation... medium pace" Natan lo trova troppo PIATTO. Vuole sentimento.
+- Stile giusto: relaxed but urgent, telling a friend what is happening right now in a game, amused, quick natural Italian pace, big emotional swings: (dire l'emozione di ogni frase). Nel testo vanno bene "!" e "...".
+- Fare 3 prove, misurare l'escursione del tono con misura_voce.py (meglio 19-20 semitoni) e trascrivere. Se una frase si capisce male, prenderla da un'altra prova con la stessa voce.
