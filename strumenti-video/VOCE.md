@@ -15,3 +15,8 @@
 - Lo stile "very clear articulation... medium pace" Natan lo trova troppo PIATTO. Vuole sentimento.
 - Stile giusto: relaxed but urgent, telling a friend what is happening right now in a game, amused, quick natural Italian pace, big emotional swings: (dire l'emozione di ogni frase). Nel testo vanno bene "!" e "...".
 - Fare 3 prove, misurare l'escursione del tono con misura_voce.py (meglio 19-20 semitoni) e trascrivere. Se una frase si capisce male, prenderla da un'altra prova con la stessa voce.
+
+## Scelta finale 25/12/2026
+- A Natan piace di piu la PRIMA voce (b), stile: relaxed but urgent, telling a friend what is happening right now in a game, amused, quick natural Italian pace, short punchy sentences. USARE QUESTO.
+- Non si capiva per i rumori sopra, non per la voce: voce resa uniforme e molto sopra musica ed effetti (vedi tempo-reale/suono_rt.py).
+- I reel devono avere un finale vero (scontro, vittoria, logo), non chiudersi di colpo: circa 24 secondi.
