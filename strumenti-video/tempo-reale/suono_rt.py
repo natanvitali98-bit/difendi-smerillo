@@ -1,11 +1,12 @@
 import numpy as np,librosa,soundfile as sf,subprocess
 from scipy.signal import butter,sosfilt
-R=48000;D=13.2;N=int(D*R);rng=np.random.default_rng(7)
+R=48000;D=14.8;N=int(D*R);rng=np.random.default_rng(7)
 def bp(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=R,output='sos'),x)
 def lp(x,a): return sosfilt(butter(2,a,'low',fs=R,output='sos'),x)
 fx=np.zeros((N+R,2))
+WR=np.array([[0,0],[1.2,1.2],[3.1,2.55],[4.5,3.95],[6,5.45],[8.55,7.95],[9.75,9.1],[10.4,9.75],[11,10.12],[13.1,12.2],[14.8,13.2]]);inv=lambda t:float(np.interp(t,WR[:,1],WR[:,0]))
 def metti(t,s,v=1,pan=0):
-    i=int(t*R);s=s*v;fx[i:i+len(s),0]+=s[:len(fx)-i]*np.sqrt((1-pan)/2)*1.41;fx[i:i+len(s),1]+=s[:len(fx)-i]*np.sqrt((1+pan)/2)*1.41
+    i=int(inv(t)*R);s=s*v;fx[i:i+len(s),0]+=s[:len(fx)-i]*np.sqrt((1-pan)/2)*1.41;fx[i:i+len(s),1]+=s[:len(fx)-i]*np.sqrt((1+pan)/2)*1.41
 T=lambda d:np.arange(int(d*R))/R
 rum=lambda d:rng.normal(size=int(d*R))
 def passo(): x=T(.09);return bp(rum(.09),180,1100)*np.exp(-x/.018)*.9
@@ -36,13 +37,14 @@ metti(7.38,soffio(.57,2400,160,.92),1.2);metti(7.95,botto(34,1.5),2.3);metti(7.9
 x=T(1.0);metti(8.0,bp(rum(1.0),50,420)*np.exp(-x/.45)*(.6+.4*np.sin(2*np.pi*11*x)),1.7,.2)
 for k in range(14): metti(8.02+k*.07,legno(),.35*(1-k/18),rng.uniform(-.7,.7))
 for k in range(10): metti(8.3+k*.08,nota([1046.5,1318.5,1568][k%3],.16,.04),.07,rng.uniform(-.7,.7))
-x=T(3.4);metti(9.75,(np.sin(2*np.pi*49*x)+.6*np.sin(2*np.pi*51.5*x)+.4*np.sin(2*np.pi*73*x))*np.minimum(1,x/.8)*np.minimum(1,(3.4-x)/.4),.42)
+x=T(4.2);metti(9.75,(np.sin(2*np.pi*49*x)+.6*np.sin(2*np.pi*51.5*x)+.4*np.sin(2*np.pi*73*x))*np.minimum(1,x/.8)*np.minimum(1,(4.2-x)/.4),.42)
 metti(9.6,soffio(.7,300,1100,.8),.6)
 for k,q in enumerate((10.12,10.62,11.12,11.62,12.12)): metti(q,botto(36,1.0),1.5+.14*k);metti(q,legno(),.3)
 metti(12.75,soffio(.5,300,2600,.9),.9)
 fx=fx[:N]
-w,_=librosa.load('/tmp/claude-0/rt/b.wav',sr=R,mono=True);V=np.zeros(N)
-SEG=[(0,.86,.12),(1.02,2.52,1.18),(2.99,4.56,2.66),(4.76,5.90,4.34),(6.42,7.34,5.62),(7.40,8.62,6.56),(9.24,9.80,9.16),(10.46,10.80,9.82),(11.18,12.18,10.3)]
+w,_=librosa.load('/tmp/claude-0/rt/c2.wav',sr=R,mono=True);V=np.zeros(N);k=1.07
+SEG=[(0,1.2,.08),(1.68,2.16,1.3),(2.43,3.98,1.71),(4.49,5.63,3.2),(6.19,7.76,4.5),(8.29,9.02,6.33),(9.26,10.87,7.03),(11.39,11.90,9.84),(12.25,12.66,10.48),(12.84,14.20,10.98),(14.47,15.68,12.28)]
+SEG=[(s0/k,s1/k,d) for s0,s1,d in SEG]
 PAR=[]
 for s0,s1,d in SEG:
     q=w[int(s0*R):int(s1*R)].copy();n=int(.02*R);q[:n]*=np.linspace(0,1,n);q[-n:]*=np.linspace(1,0,n);o=int(d*R);V[o:o+len(q)]+=q[:N-o];PAR.append((d,d+len(q)/R))
@@ -50,12 +52,12 @@ for s0,s1,d in SEG:
 V=V+.35*bp(V,2200,5200);V=V/np.abs(V).max()
 m,_=librosa.load('/tmp/claude-0/mus/fma-komiku-action-chasing.mp3',sr=R,mono=False)
 y=librosa.to_mono(m);y2=librosa.resample(y,orig_sr=R,target_sr=22050);tempo,b=librosa.beat.beat_track(y=y2,sr=22050,units='time');rms=librosa.feature.rms(y=y2,hop_length=22050)[0];print('bpm',tempo,'dur',len(y)/R,np.round(rms[::5],2))
-ini=max((q-2.78 for q in b if 12<q<len(y)/R-16),key=lambda s:rms[int(s):int(s)+13].mean());print('musica da',ini);M=m[:,int(ini*R):int(ini*R)+N].T.copy()
+ini=max((q-inv(2.78) for q in b if 12<q<len(y)/R-18),key=lambda s:rms[int(s):int(s)+13].mean());print('musica da',ini);M=m[:,int(ini*R):int(ini*R)+N].T.copy()
 tt=np.arange(N)/R;parla=np.zeros(N)
-for p0,p1 in PAR: parla=np.maximum(parla,np.interp(tt,[p0-.1,p0-.01,p1,p1+.18],[0,1,1,0],left=0,right=0))
+for p0,p1 in PAR: parla=np.maximum(parla,np.interp(tt,[p0-.14,p0-.03,p1,p1+.16],[0,1,1,0],left=0,right=0))
 M=M/np.abs(M).max();medie=np.stack([bp(M[:,k],320,4200) for k in (0,1)],1);M=M-medie*(.7*parla)[:,None]
-g=np.interp(tt,[0,1.1,1.25,2.6,2.75,7.85,7.97,8.6,9.6,9.8,10.1,12.8,13.2],[.36,.36,.16,.2,.36,.4,.1,.3,.3,.02,.16,.2,.3])*(1-.84*parla);M=M*g[:,None]
-fx=fx*(1-.74*parla)[:,None]
-mix=np.stack([V,V],1)*.62+M*1.0+fx*.36;mix=np.tanh(mix*1.05);sf.write('audio_.wav',mix,R)
+g=np.interp(tt,[inv(q) for q in (0,1.1,1.25,2.6,2.75,7.85,7.97,8.6,9.6,9.8,10.1,12.8,13.2)],[.36,.36,.16,.2,.36,.4,.1,.3,.3,.02,.16,.2,.3])*(1-.88*parla);M=M*g[:,None]
+fx=fx*(1-.84*parla)[:,None]
+mix=np.stack([V,V],1)*.8+M*1.0+fx*.36;mix=np.tanh(mix*1.05);sf.write('audio_.wav',mix,R)
 subprocess.run(['ffmpeg','-v','error','-y','-i','audio_.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=9','-ar','48000','audio.wav'])
-for n,a in (('voce',V*.62),('musica',M.mean(1)),('suoni',fx.mean(1)*.36)): print(n,'rms durante voce %.4f'%np.sqrt((a[int(2.7*R):int(4.1*R)]**2).mean()))
+for n,a in (('voce',V*.62),('musica',M.mean(1)),('suoni',fx.mean(1)*.36)): print(n,'rms durante voce %.4f'%np.sqrt((a[int(3.2*R):int(5.8*R)]**2).mean()))

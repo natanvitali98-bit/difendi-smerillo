@@ -66,6 +66,6 @@ window.FOTOGRAMMA=(v,q)=>{const dt=Math.max(0,v-ult);ult=v;NOW=1e5+v*1000;
  const fine=io((v-12.8)/.36);if(fine>0){nebbia(v,fine*2,'206,190,246');c.fillStyle=`rgba(200,184,240,${fine*fine})`;c.fillRect(0,0,W,H)}
  const vg=c.createLinearGradient(0,0,0,720);vg.addColorStop(0,`rgba(12,12,44,${.55*(1-fine)})`);vg.addColorStop(1,'rgba(12,12,44,0)');c.fillStyle=vg;c.fillRect(0,0,W,720);
  const ORO=['#ffe98a','#ffb01f'],VIO=['#f0dcff','#bd86ff'];
- scr(v,0,1.12,[['ARRIVANO',208,0]]);scr(v,1.42,2.5,[['NESSUNA DIFESA',150,0]]);scr(v,2.7,3.86,[['COSTRUISCI!',176,0]]);scr(v,4.28,5.5,[['PAGHI IN',118,-30],['CASTAGNE',196,122,ORO]]);
- scr(v,7.97,9.0,[['FRANA!',240,30]]);scr(v,9.12,9.68,[['FINITO?',190,20]]);scr(v,10.2,11.55,[['RE DELLA',126,-30],['NEBBIA',210,128,VIO]]);scr(v,11.85,12.95,[['TU LO FERMI?',186,20]]);
+ scr(v,0,1.12,[['ARRIVANO',208,0]]);scr(v,1.42,2.5,[['NESSUNA DIFESA',150,0]]);scr(v,2.68,3.86,[['COSTRUISCI!',176,0]]);scr(v,4.28,5.5,[['PAGHI IN',118,-30],['CASTAGNE',196,122,ORO]]);
+ scr(v,7.97,9.0,[['FRANA!',240,30]]);scr(v,9.12,9.68,[['FINITO?',190,20]]);scr(v,10.24,12.0,[['RE DELLA',126,-30],['NEBBIA',210,128,VIO]]);scr(v,12.17,12.95,[['TU LO FERMI?',186,20]]);
  return out.toDataURL('image/jpeg',q)}};
