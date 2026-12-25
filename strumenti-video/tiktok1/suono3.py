@@ -34,9 +34,15 @@ metti(8.35,tonfo(55,.6),.8);metti(8.35,nota(392,.7,.25),.16);metti(8.35,nota(587
 def quadri(t0,sale):
     for i in range(7): metti(t0+i*.075,nota((440 if sale else 330)*2**(i*2/12),.12,.03),.12,-.4+i*.13)
     metti(t0,soffio(.7,300,2400,.6),.45)
-quadri(9.88,1);quadri(12.88,1)
-for i,f in enumerate([523.3,587.3,659.3,784,880,1046.5]): metti(10.25+i*.13,nota(f,.6,.2),.13,-.5+i*.2)
-metti(11.77,tonfo(70,.35),.6)
+quadri(9.96,1);quadri(12.88,1)
+# la luce corre: soffio che sale e note leggere, sempre piu fitte, poi l'accordo quando e tutto acceso
+metti(9.32,soffio(1.95,260,3200,.82),.75)
+S5=[392,440,523.3,587.3,659.3,784,880,1046.5,1174.7,1318.5,1568]
+for i in range(16): metti(9.42+1.72*(i/16)**.85,nota(S5[min(10,int(i*.7))]*(1 if i%2 else .5),.4,.12),.1,-.6+(i*7%12)/10)
+metti(11.2,tonfo(60,.6),.6);[metti(11.2+k*.03,nota(f,.9,.35),.1,-.3+k*.2) for k,f in enumerate((523.3,659.3,784,1046.5))]
+metti(11.5,soffio(.36,400,1900,.6),.45)
+metti(11.72,lama(),.6);metti(11.91,metallo(),.34);metti(11.91,tonfo(82,.35),1.0);metti(12.1,soffio(.34,900,2600,.3),.4,.3);metti(12.44,tonfo(100,.28),.8);metti(12.44,legno(),.35)
+for k,f in enumerate((659.3,784,1046.5)): metti(12.6+k*.08,nota(f,.4,.14),.1,-.2+k*.2)
 for q,p in ((14.11,.35),(14.26,.2),(14.41,0)): metti(q,tonfo(150,.16),.45,p);metti(q,legno(),.22,p)
 metti(15.4,tonfo(52,.8),.9);[metti(15.4,nota(f,1.2,.4),.12) for f in (392,493.9,587.3,784)]
 fx=fx[:N]

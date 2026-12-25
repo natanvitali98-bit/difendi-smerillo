@@ -3,7 +3,7 @@ window.REGIA_MAPPA=async(fotoURL)=>{const T=window.__T;const $=k=>k;
 await Promise.all([document.fonts.load('80px "Lilita One"'),document.fonts.load('700 40px "Atkinson Hyperlegible"')]);
 // tutte le strade del paese, dalle tre mappe
 const TUTTE=[];for(const m of [0,2,4]){T.gioca(m);for(const [a,c] of T.ARCHI)TUTTE.push(T.VIA[a+'|'+c].map(p=>p.slice()))}
-T.gioca(3);window.__film=1;T.pulisci();T.misura(540,960);window.__W={};
+window.__vie=TUTTE;T.gioca(3);window.__film=1;T.pulisci();T.misura(540,960);window.__W={};
 const foto=new Image();foto.src=fotoURL;await foto.decode();
 let now=0;performance.now=()=>now*1000+5000;
 const N=T.NODI,S=T.S;S.turno=3;S.usati={};
@@ -19,7 +19,7 @@ const ALTRI=[['a1','fante','caduti','spietro',9.0],['a2','cavaliere','caduti','s
 const posa=(id,d)=>{const u=S.nem.find(x=>x.id===id);if(!u)return;let i=0;d=Math.max(0,Math.min(tot-.01,d));while(d>seg[i]){d-=seg[i];i++}u.nodo=d/seg[i]<.5?PERC[i]:PERC[i+1];window.__W[id]={da:PERC[i],a:PERC[i+1],q:d/seg[i],f:0}};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),io=x=>{x=cl(x);return x*x*x*(x*(6*x-15)+10)},out=x=>1-Math.pow(1-cl(x),3),mix=(a,b,t)=>a+(b-a)*t;
 // camera: chiavi [t,x,y,zoom]
-const CAM=[[0,272,138,5.2],[1.5,304,160,4.2],[3.4,262,222,3.35],[4.6,236,246,3.5],[6.3,238,252,3.1],[8.1,244,322,1.46],[11.3,248,312,1.68],[12.75,254,296,2.05],[14.5,254,296,2.05]];
+const CAM=[[0,272,138,5.2],[1.5,304,160,4.2],[3.4,262,222,3.35],[4.6,236,246,3.5],[6.3,238,252,3.1],[8.1,254,442,3.2],[9.8,254,436,3.3],[10.3,252,356,3.05],[10.98,262,272,1.8],[11.3,262,274,1.83],[11.72,262,284,3.55],[12.4,262,286,3.75],[13.6,262,284,3.5]];
 const cam=t=>{let i=0;while(i<CAM.length-2&&t>CAM[i+1][0])i++;const P=[CAM[Math.max(0,i-1)],CAM[i],CAM[i+1],CAM[Math.min(CAM.length-1,i+2)]],h=P[2][0]-P[1][0],u=cl((t-P[1][0])/h);
  return [1,2,3].map(k=>{const f=k===3?Math.log:x=>x,m0=(f(P[2][k])-f(P[0][k]))/Math.max(.01,P[2][0]-P[0][0]),m1=(f(P[3][k])-f(P[1][k]))/Math.max(.01,P[3][0]-P[1][0]);
   const mo=(a,b,m)=>{const d=b-a;return d*m<=0?0:Math.sign(d)*Math.min(Math.abs(m),2.2*Math.abs(d)/h)};const a=f(P[1][k]),b=f(P[2][k]),A=mo(a,b,m0),B=mo(a,b,m1),u2=u*u,u3=u2*u;const v=(2*u3-3*u2+1)*a+(u3-2*u2+u)*h*A+(-2*u3+3*u2)*b+(u3-u2)*h*B;return k===3?Math.exp(v):v})};
@@ -39,7 +39,11 @@ quando(5.60,()=>{colpo('d1','n1','roma1');scossa=10;colpoZ=.08});
 quando(5.62,()=>{const a=nd('comune'),b=nd('roma1');T.pushfx({k:'proj',e:a.e,n:a.n,z:a.z,e1:b.e,n1:b.n,z1:b.z,t:0,d:.36})});
 quando(5.98,()=>{anello('roma1','#ffffff',1.7);cade('n2','roma1');scossa=7;colpoZ=.05;T.reagisci('d1','evviva',.8,.1);T.reagisci('d2','evviva',.8,.15)});
 for(const [id,tp,da,a,t0] of ALTRI)quando(t0-1.4,()=>S.nem.push(U(id,tp,da,2)));
-quando(11.75,()=>{for(const id of ['d1','d2','d3'])T.reagisci(id,'evviva',1,.1)});
+quando(11.5,()=>{T.POS.set('d1',{k:'affondo',a:'roma3',t0:now+5,d:.52})});
+quando(11.76,()=>{colpo('d1','a3','roma3');scossa=12;colpoZ=.1});
+quando(11.95,()=>{const a=nd('comune'),b=nd('roma3');T.pushfx({k:'proj',e:a.e,n:a.n,z:a.z,e1:b.e,n1:b.n,z1:b.z,t:0,d:.34})});
+quando(12.29,()=>{anello('roma3','#ffffff',1.7);cade('a4','roma3');scossa=8;colpoZ=.06});
+quando(12.42,()=>{for(const id of ['d1','d2','d3'])T.reagisci(id,'evviva',1,.1)});
 const PIX=[1,4,8,15,30,45];
 // scritte: [inizio, fine, testo, sotto, y, grandezza]
 const SCR=[[1.5,3.3,'DIFENDILO!',null,150],[3.56,4.3,'SPOSTA I SOLDATI',null,112],[4.5,6.2,'CHIUDI LE STRADE',null,112],[8.2,11.3,'SMERILLO','nelle Marche',176],[11.62,13.45,'VIENI A DIFENDERLO',null,108],[13.66,15.2,'E A VEDERLO DAL VIVO',null,98]];
@@ -63,10 +67,9 @@ function gancio(v){if(v>1.86)return;if(v<1.42){let sk=0;for(const n of NEM){cons
 window.MAPPA=(v,q)=>{const t=Math.max(0,v-.15);const dt=Math.max(0,t-ultimo);ultimo=t;now=t;for(const a of AZ)if(!a[2]&&t>=a[0]){a[2]=1;a[1]()}
  // la fila avanza e si ferma alla barricata
  const testa=mix(64,seg[0]+seg[1]+seg[2]+seg[3]-15,(x=>x<.72?x*1.08:.7776+(x-.72)*.7943)(cl(t/5.25)));const stop=t>5.25;FILA.forEach(([id,tp,ind],i)=>{let d=testa-ind;if(stop){const r=t-5.25;if(id==='n1'&&r<.25)d-=Math.sin(r/.25*Math.PI)*7;if(i>1)d-=out((r-.7)/2.5)*(16+i*5)}posa(id,d);if(window.__W[id])window.__W[id].f=t<5.25?t*3.2+i*.37:(i>1&&t>5.95&&t<8?t*3.6+i*.37:0)});
- for(const [id,tp,da,a,t0] of ALTRI){const u=S.nem.find(x=>x.id===id);if(!u)continue;const q=cl((t-t0+1.4)/6)*.9;window.__W[id]={da,a,q,f:t*3+t0};if(!T.VIA[da+'|'+a])delete window.__W[id]}
+ for(const [id,tp,da,a,t0] of ALTRI){const u=S.nem.find(x=>x.id===id);if(!u)continue;const q=id==='a3'?cl((t-9.2)/2.35)*.97:id==='a4'?(t<11.85?cl((t-9.2)/2.35)*.72:.72+cl((t-11.85)/.4)*.25):cl((t-t0+1.4)/6)*.9;window.__W[id]={da,a,q,f:t*3+t0};if(!T.VIA[da+'|'+a])delete window.__W[id]}
  const k=cam(t);if(scossa>0&&dt){scossa=Math.max(0,scossa-dt*34)}const sx=Math.sin(t*91)*scossa*.35/k[2],sy=Math.cos(t*77)*scossa*.35/k[2];
  colpoZ*=Math.exp(-dt*7);T.passo(t,dt,[k[0]+sx,k[1]+sy,k[2]*(1+colpoZ)]);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.imageSmoothingEnabled=false;c.drawImage(T.cvt,0,0);
- // le strade vere si accendono
- if(t>10.0&&t<13.6){const px=p=>{const [x,y]=T.P(...p);return [(270+(x-k[0])*k[2])*2,(480+(y-k[1])*k[2])*2]};const sp=1-cl((t-11.3)/.7);c.save();c.lineCap=c.lineJoin='round';
-  for(const w of TUTTE){const pts=w.map(px);const y0=(pts[0][1]+pts[pts.length-1][1])/2/H;const av=out((t-10.05-y0*.75)/.45);if(av<=0)continue;let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);for(const [lw,col,al] of [[30,'#ffb81f',.28],[17,'#ffc83a',.95],[7,'#fffbe0',1]]){c.globalAlpha=al*sp;c.lineWidth=lw;c.strokeStyle=col;c.setLineDash([L*av,L*2]);c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()}}c.restore()}
+ if(q===2){const o=[S.nem,S.dif,S.bar];S.nem=[];S.dif=[];S.bar=[];T.passo(t,0,[k[0]+sx,k[1]+sy,k[2]*(1+colpoZ)]);[S.nem,S.dif,S.bar]=o;window.__vuota=T.cvt}
+ window.__k=[k[0]+sx,k[1]+sy,k[2]*(1+colpoZ)];
  return cv}};
