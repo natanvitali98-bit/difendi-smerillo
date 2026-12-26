@@ -1,0 +1,1 @@
+const fs=require('fs');(async()=>{const {b,p}=await require('./base.js')();await p.addScriptTag({content:fs.readFileSync('scene.js','utf8')});const o=await p.evaluate(()=>window.NOZZE());o.forEach((d,i)=>fs.writeFileSync(`n${i+1}.jpg`,Buffer.from(d.split(',')[1],'base64')));await b.close()})()
