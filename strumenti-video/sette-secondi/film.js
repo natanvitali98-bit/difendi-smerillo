@@ -38,8 +38,8 @@ window.FOTOGRAMMA=(v,q)=>{let bat=null;if(!q)return 0;
  for(const [t0,t1,f,m] of [[3.18,3.95,[594,62,708,178],[257,158,303,215]],[4.23,4.95,[578,328,846,462],[258,281,325,318]],[5.23,6.3,[824,598,960,770],[279,474,295,488]]]){mirino(v,t0,t1,RF,f,[0,s-15]);mirino(v,t0+.07,t1,RM,m,[s+15,H])}
  // ombra in alto per leggere le scritte
  const g=c.createLinearGradient(0,0,0,760);g.addColorStop(0,'rgba(12,14,44,.42)');g.addColorStop(.6,'rgba(12,14,44,.2)');g.addColorStop(1,'rgba(12,14,44,0)');const om=v<2.75?1:v<6.4?1-cl((v-2.75)/.2):cl((v-6.4)/.4);c.globalAlpha=om;c.fillStyle=g;c.fillRect(0,0,W,760);c.globalAlpha=1;
- testo(v,0,1.2,[['QUESTO PAESE',130,-66],['ESISTE DAVVERO',150,72,1]],350);
- testo(v,1.42,2.72,[['ED È DENTRO',130,-66],['UN VIDEOGIOCO',150,72,1]],350);
+ testo(v,0,1.2,[['HO MESSO',150,-72],['IL MIO PAESE',150,72,1]],350);
+ testo(v,1.42,2.72,[['IN UN',140,-70],['VIDEOGIOCO!',164,74,1]],350);
  testo(v,3.16,3.93,[['LA CHIESA',134,0]],960);testo(v,4.18,4.93,[['LE CASE',134,0]],960);testo(v,5.18,6.3,[['LA TORRE ROSSA',134,0]],960);
- if(v>6.75)testo(v-6.75+.0001,.0001,99,[['QUESTO PAESE',130,-66],['ESISTE DAVVERO',150,72,1]],350);
+ if(v>6.75)testo(v-6.75+.0001,.0001,99,[['HO MESSO',150,-72],['IL MIO PAESE',150,72,1]],350);
  return cv.toDataURL('image/jpeg',q)}};
